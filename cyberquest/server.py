@@ -1,0 +1,683 @@
+"""Serwer FastAPI aplikacji Cyber Quest."""
+from __future__ import annotations
+
+import json
+import os
+import platform
+import random
+import sys
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+from . import gitops, importer, logic, timer
+from .plan_gen import DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint
+from .storage import Store
+from .vault import TEMPLATES, Vault, VaultError
+
+APP_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = APP_DIR / "static"
+QUIZ_PROMPT = "Odpytaj mnie z tych notatek: 5 pytań, po jednym, czekaj na moją odpowiedź."
+QUIZ_MAX_CHARS = 60000
+
+
+class App:
+    def __init__(self, base_dir: Path, data_dir: Path | None = None, rng: random.Random | None = None,
+                 clock=None):
+        self.base_dir = Path(base_dir)
+        self.store = Store(data_dir or self.base_dir / "data")
+        self.rng = rng or random.Random()
+        self.clock = clock or logic.now_local
+        self.store.backup()
+        self.lock = self.store.lock
+        # utwórz pliki, jeśli ich nie ma
+        self.plan
+        self.progress
+        self.timelog
+        self.settings
+
+    # ------------------------------------------------------------ dane ----
+    @property
+    def plan(self) -> dict:
+        return self.store.read("plan.json", generate_plan)
+
+    @property
+    def progress(self) -> dict:
+        return logic.ensure_progress(self.store.read("progress.json", logic.empty_progress))
+
+    @property
+    def timelog(self) -> dict:
+        tl = self.store.read("time_log.json", logic.empty_timelog)
+        tl.setdefault("entries", [])
+        tl.setdefault("active", None)
+        return tl
+
+    @property
+    def settings(self) -> dict:
+        return logic.ensure_settings(self.store.read("settings.json", logic.default_settings))
+
+    def save(self, *names: str) -> None:
+        objs = {"plan.json": self.plan, "progress.json": self.progress, "time_log.json": self.timelog,
+                "settings.json": self.settings}
+        for n in names:
+            self.store.write(n, objs[n])
+
+    def vault(self) -> Vault:
+        v = Vault(self.settings.get("vault_path") or "./vault", self.base_dir)
+        v.ensure()
+        return v
+
+    def now(self) -> datetime:
+        return self.clock()
+
+    # ------------------------------------------------------- grywalizacja ----
+    def _xp(self) -> int:
+        return logic.xp_breakdown(self.plan, self.progress, self.timelog)["total"]
+
+    @contextmanager
+    def mutation(self):
+        with self.lock:
+            before_xp = self._xp()
+            before_level = logic.level_info(before_xp)["level"]
+            ctx: dict[str, Any] = {"events": {}}
+            try:
+                yield ctx
+            except BaseException:
+                self.store.invalidate()  # wycofaj niezapisane zmiany w pamięci
+                raise
+            new_badges = logic.update_badges(self.plan, self.progress, self.timelog, self.settings, self.now())
+            if new_badges:
+                self.save("progress.json")
+            after_xp = self._xp()
+            lvl = logic.level_info(after_xp)
+            ctx["events"].update({
+                "xp_gain": after_xp - before_xp,
+                "level_up": lvl if lvl["level"] > before_level else None,
+                "new_badges": new_badges,
+            })
+
+    def summary(self) -> dict:
+        xp = logic.xp_breakdown(self.plan, self.progress, self.timelog)
+        td = logic.today_day(self.plan, self.progress)
+        return {
+            "xp": xp["total"], "level": logic.level_info(xp["total"]),
+            "streak": logic.streak_info(self.progress, self.timelog, self.settings, self.now().date()),
+            "paused": bool(self.settings.get("paused")),
+            "next_step": logic.next_step_banner(self.progress),
+            "today_id": td[2]["id"] if td else None,
+            "badges": len(self.progress.get("badges", {})), "badges_total": len(logic.BADGES),
+            "timer": timer.view(self.timelog, self.plan, self.now()),
+            "settings": self.settings,
+        }
+
+    def respond(self, ctx: dict | None = None, **extra) -> dict:
+        out = {"ok": True, **extra, "summary": self.summary()}
+        if ctx is not None:
+            out["events"] = ctx["events"]
+        return out
+
+    # ------------------------------------------------------------- dni ----
+    def day_payload(self, stage: dict, week: dict, day: dict) -> dict:
+        prog = self.progress
+        sd = prog.get("steps_done", {})
+        steps = []
+        for s in day.get("steps", []):
+            steps.append({**s, "done": s["id"] in sd, "hint": step_hint(day.get("type", ""), week.get("title", ""), s),
+                          "loot": prog.get("loot", {}).get(s["id"])})
+        all_days = [d for _, _, d in logic.iter_days(self.plan)]
+        index = next((i for i, d in enumerate(all_days) if d["id"] == day["id"]), 0)
+        return {
+            "stage": {k: stage.get(k) for k in ("id", "num", "title", "color", "boss")},
+            "week": {"id": week["id"], "num": week.get("num"), "title": week.get("title"), "can_do": week.get("can_do", ""),
+                     "days": [{"id": d["id"], "weekday": d.get("weekday"), "type": d.get("type"), "title": d.get("title"),
+                               "done": d["id"] in prog["days_done"]} for d in week.get("days", [])]},
+            "day": {**{k: v for k, v in day.items() if k != "steps"}, "steps": steps,
+                    "done": day["id"] in prog["days_done"],
+                    "weekday_label": WEEKDAY_LABELS.get(day.get("weekday"), ""),
+                    "minutes": sum(s.get("minutes", 0) for s in day.get("steps", []))},
+            "type_meta": DAY_TYPES.get(day.get("type"), {"label": "", "icon": "📌", "color": "#888"}),
+            "materials": list(stage.get("materials", [])),
+            "always_materials": list(self.plan.get("always_materials", [])),
+            "position": {"index": index + 1, "total": len(all_days)},
+        }
+
+
+def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: random.Random | None = None,
+               clock=None) -> FastAPI:
+    base_dir = Path(base_dir or APP_DIR)
+    A = App(base_dir, data_dir, rng, clock)
+    api = FastAPI(title="Cyber Quest", docs_url=None, redoc_url=None)
+    api.state.cq = A
+
+    @api.exception_handler(VaultError)
+    async def _vault_err(_: Request, exc: VaultError):
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    @api.exception_handler(timer.TimerError)
+    async def _timer_err(_: Request, exc: timer.TimerError):
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    @api.exception_handler(importer.ImportError_)
+    async def _imp_err(_: Request, exc: importer.ImportError_):
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    @api.exception_handler(gitops.GitError)
+    async def _git_err(_: Request, exc: gitops.GitError):
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    # --------------------------------------------------------- ogólne ----
+    @api.get("/api/ping")
+    def ping():
+        return {"app": "cyber-quest"}
+
+    @api.get("/api/summary")
+    def get_summary():
+        with A.lock:
+            return A.summary()
+
+    @api.get("/api/meta")
+    def meta():
+        return {"day_types": DAY_TYPES, "step_types": STEP_TYPES, "stage_colors": STAGE_COLORS,
+                "topic_ideas": TOPIC_IDEAS, "weekday_labels": WEEKDAY_LABELS,
+                "templates": {k: v["label"] for k, v in TEMPLATES.items()},
+                "level_titles": logic.LEVEL_TITLES, "platform": platform.system()}
+
+    @api.get("/api/today")
+    def get_today():
+        with A.lock:
+            td = logic.today_day(A.plan, A.progress)
+            return {"today": A.day_payload(*td) if td else None, "summary": A.summary()}
+
+    @api.get("/api/day/{day_id}")
+    def get_day(day_id: str):
+        with A.lock:
+            found = logic.find_day(A.plan, day_id)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego dnia")
+            return A.day_payload(*found)
+
+    # ----------------------------------------------------------- plan ----
+    @api.get("/api/plan")
+    def get_plan():
+        with A.lock:
+            p = A.progress
+            return {"plan": A.plan, "done": {"steps": list(p["steps_done"]), "days": list(p["days_done"]),
+                                             "exam": list(p["exam_done"]), "bosses": list(p["bosses_defeated"])}}
+
+    @api.put("/api/plan")
+    def put_plan(payload: dict = Body(...)):
+        plan = payload.get("plan")
+        importer.validate_plan(plan)
+        with A.mutation() as ctx:
+            A.store.write("plan.json", plan)
+            logic.cleanup_progress(plan, A.progress)
+            A.save("progress.json")
+        return A.respond(ctx)
+
+    @api.post("/api/steps/{step_id}")
+    def toggle_step(step_id: str, payload: dict = Body(...)):
+        with A.mutation() as ctx:
+            try:
+                res = logic.set_step_done(A.plan, A.progress, step_id, bool(payload.get("done")), A.now(), A.rng)
+            except KeyError:
+                raise HTTPException(404, "Nie ma takiego kroku") from None
+            A.save("progress.json")
+            ctx["events"].update({"loot": res["loot"], "day_completed": res["day_completed"]})
+        return A.respond(ctx)
+
+    @api.post("/api/steps/{step_id}/what")
+    def set_step_what(step_id: str, payload: dict = Body(...)):
+        with A.lock:
+            found = logic.find_step(A.plan, step_id)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego kroku")
+            found[3]["what"] = str(payload.get("what", ""))[:2000]
+            A.save("plan.json")
+        return {"ok": True}
+
+    @api.post("/api/days/{day_id}")
+    def toggle_day(day_id: str, payload: dict = Body(...)):
+        with A.mutation() as ctx:
+            try:
+                completed = logic.set_day_done(A.plan, A.progress, day_id, bool(payload.get("done")), A.now())
+            except KeyError:
+                raise HTTPException(404, "Nie ma takiego dnia") from None
+            A.save("progress.json")
+            ctx["events"]["day_completed"] = completed
+        return A.respond(ctx)
+
+    @api.post("/api/exam/{item_id}")
+    def toggle_exam(item_id: str, payload: dict = Body(...)):
+        with A.mutation() as ctx:
+            try:
+                res = logic.set_exam_done(A.plan, A.progress, item_id, bool(payload.get("done")), A.now())
+            except KeyError:
+                raise HTTPException(404, "Nie ma takiego punktu sprawdzianu") from None
+            A.save("progress.json")
+            ctx["events"]["boss_defeated"] = res["boss_defeated"]
+        return A.respond(ctx)
+
+    # ------------------------------------------------ import / eksport ----
+    def _apply_import(parsed: dict, apply: bool) -> dict:
+        if parsed["kind"] == "plan":
+            plan = importer.ensure_ids(parsed["plan"])
+            importer.validate_plan(plan)
+            weeks = sum(len(s.get("weeks", [])) for s in plan["stages"])
+            info = {"kind": "plan", "summary": [{"stages": len(plan["stages"]), "weeks": weeks}]}
+            if apply:
+                with A.mutation() as ctx:
+                    A.store.write("plan.json", plan)
+                    logic.cleanup_progress(plan, A.progress)
+                    A.save("progress.json")
+                return {**A.respond(ctx), **info, "applied": True}
+            return {**info, "applied": False}
+        res = importer.apply_weeks(A.plan, parsed["weeks"])
+        info = {"kind": "weeks", "summary": res["summary"]}
+        if apply:
+            with A.mutation() as ctx:
+                A.store.write("plan.json", res["plan"])
+                for sid in res["done_steps"]:
+                    logic.set_step_done(res["plan"], A.progress, sid, True, A.now(), A.rng)
+                logic.cleanup_progress(res["plan"], A.progress)
+                A.save("progress.json")
+            return {**A.respond(ctx), **info, "applied": True}
+        return {**info, "applied": False}
+
+    @api.post("/api/import/markdown")
+    def import_md(payload: dict = Body(...)):
+        weeks = importer.parse_markdown(str(payload.get("text", "")))
+        with A.lock:
+            return _apply_import({"kind": "weeks", "weeks": weeks}, bool(payload.get("apply")))
+
+    @api.post("/api/import/json")
+    def import_json(payload: dict = Body(...)):
+        data = payload.get("data")
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+            except json.JSONDecodeError as e:
+                raise HTTPException(400, f"Niepoprawny JSON: {e}") from None
+        parsed = importer.parse_json(data)
+        with A.lock:
+            return _apply_import(parsed, bool(payload.get("apply")))
+
+    @api.get("/api/export/markdown")
+    def export_md():
+        with A.lock:
+            text = importer.export_markdown(A.plan, A.progress)
+        return PlainTextResponse(text, media_type="text/markdown; charset=utf-8",
+                                 headers={"Content-Disposition": 'attachment; filename="cyber-quest-plan.md"'})
+
+    @api.get("/api/export/json")
+    def export_json():
+        with A.lock:
+            text = json.dumps(A.plan, ensure_ascii=False, indent=1)
+        return Response(text, media_type="application/json",
+                        headers={"Content-Disposition": 'attachment; filename="cyber-quest-plan.json"'})
+
+    # ----------------------------------------------------------- pauza ----
+    @api.post("/api/pause")
+    def set_pause(payload: dict = Body(...)):
+        on = bool(payload.get("on"))
+        with A.mutation() as ctx:
+            s, p = A.settings, A.progress
+            today = A.now().date().isoformat()
+            pauses = p.setdefault("pauses", [])
+            if on and not s.get("paused"):
+                pauses.append({"start": today, "end": None})
+            elif not on and s.get("paused"):
+                for pz in pauses:
+                    if not pz.get("end"):
+                        pz["end"] = today
+            s["paused"] = on
+            A.save("settings.json", "progress.json")
+        return A.respond(ctx)
+
+    # -------------------------------------------------------- ustawienia ----
+    @api.get("/api/settings")
+    def get_settings():
+        with A.lock:
+            s = dict(A.settings)
+            s["vault_resolved"] = str(A.vault().root)
+            s["data_dir"] = str(A.store.data_dir)
+            s["backups"] = [b.name for b in A.store.list_backups()]
+            return s
+
+    @api.put("/api/settings")
+    def put_settings(payload: dict = Body(...)):
+        allowed = {"sounds": bool, "calm": bool, "font_size": int, "vault_path": str, "notifications": bool,
+                   "min_days_per_week": int, "port": int}
+        with A.lock:
+            s = A.settings
+            for k, typ in allowed.items():
+                if k in payload:
+                    try:
+                        s[k] = typ(payload[k])
+                    except (TypeError, ValueError):
+                        raise HTTPException(400, f"Nieprawidłowa wartość: {k}") from None
+            s["font_size"] = max(12, min(24, s["font_size"]))
+            s["min_days_per_week"] = max(1, min(7, s["min_days_per_week"]))
+            if not s["vault_path"].strip():
+                s["vault_path"] = "./vault"
+            A.save("settings.json")
+            vault_root = str(A.vault().root)
+        return {**A.respond(), "vault_resolved": vault_root}
+
+    # ----------------------------------------------------------- timer ----
+    def _sync_ctx():
+        with A.mutation() as ctx:
+            results = timer.sync(A.timelog, A.plan, A.progress, A.now(), A.rng)
+            if results:
+                A.save("time_log.json", "progress.json")
+            ctx["events"].update(_timer_events(results))
+        return ctx
+
+    def _timer_events(results: list[dict]) -> dict:
+        return {
+            "completed_steps": [r["completed"]["text"] for r in results if r.get("completed")],
+            "loot": next((r["step_result"]["loot"] for r in results if r.get("step_result") and r["step_result"]["loot"]), None),
+            "day_completed": any(r.get("step_result") and r["step_result"]["day_completed"] for r in results),
+            "finished": any(r.get("finished") for r in results),
+            "entry": next((r["entry"] for r in results if r.get("entry")), None),
+        }
+
+    @api.get("/api/timer")
+    def get_timer():
+        ctx = _sync_ctx()
+        with A.lock:
+            return {**A.respond(ctx), "timer": timer.view(A.timelog, A.plan, A.now())}
+
+    @api.post("/api/timer/sync")
+    def post_sync():
+        return get_timer()
+
+    @api.post("/api/timer/start")
+    def timer_start(payload: dict = Body(...)):
+        with A.mutation() as ctx:
+            mode = payload.get("mode", "session")
+            day_id = payload.get("day_id")
+            if not day_id:
+                td = logic.today_day(A.plan, A.progress)
+                day_id = td[2]["id"] if td else None
+            timer.start(A.timelog, A.plan, mode, A.now(), day_id, str(payload.get("topic", "")),
+                        payload.get("start_step"), A.progress)
+            A.save("time_log.json")
+        return {**A.respond(ctx), "timer": timer.view(A.timelog, A.plan, A.now())}
+
+    @api.post("/api/timer/pause")
+    def timer_pause():
+        with A.lock:
+            timer.pause(A.timelog, A.now())
+            A.save("time_log.json")
+            return {**A.respond(), "timer": timer.view(A.timelog, A.plan, A.now())}
+
+    @api.post("/api/timer/resume")
+    def timer_resume():
+        with A.lock:
+            timer.resume(A.timelog, A.now())
+            A.save("time_log.json")
+            return {**A.respond(), "timer": timer.view(A.timelog, A.plan, A.now())}
+
+    @api.post("/api/timer/stop")
+    def timer_stop():
+        with A.mutation() as ctx:
+            entry = timer.stop(A.timelog, A.now())
+            A.save("time_log.json")
+            ctx["events"]["entry"] = entry
+            ctx["events"]["finished"] = True
+        return {**A.respond(ctx), "timer": timer.view(A.timelog, A.plan, A.now())}
+
+    @api.post("/api/timer/advance")
+    def timer_advance():
+        with A.mutation() as ctx:
+            res = timer.advance(A.timelog, A.plan, A.progress, A.now(), carry=False, rng=A.rng)
+            A.save("time_log.json", "progress.json")
+            ctx["events"].update(_timer_events([res]))
+        return {**A.respond(ctx), "timer": timer.view(A.timelog, A.plan, A.now())}
+
+    # ---------------------------------------------------- wpisy czasu ----
+    @api.get("/api/time")
+    def list_time(limit: int = 200):
+        with A.lock:
+            entries = sorted(A.timelog["entries"], key=lambda e: e["start"], reverse=True)[:limit]
+            return {"entries": entries}
+
+    @api.post("/api/time")
+    def add_time(payload: dict = Body(...)):
+        with A.mutation() as ctx:
+            try:
+                minutes = float(payload.get("minutes", 0))
+            except (TypeError, ValueError):
+                raise HTTPException(400, "Nieprawidłowe minuty") from None
+            if minutes <= 0:
+                raise HTTPException(400, "Podaj liczbę minut większą od zera")
+            start = payload.get("start") or logic.iso(A.now() - timedelta(minutes=minutes))
+            entry = timer.add_manual_entry(A.timelog, A.plan, start, minutes, payload.get("day_id") or "",
+                                           payload.get("topic") or "", payload.get("note") or "")
+            A.save("time_log.json")
+        return {**A.respond(ctx), "entry": entry}
+
+    @api.put("/api/time/{entry_id}")
+    def edit_time(entry_id: str, payload: dict = Body(...)):
+        with A.mutation() as ctx:
+            entry = timer.update_entry(A.timelog, A.plan, entry_id, payload)
+            A.save("time_log.json")
+        return {**A.respond(ctx), "entry": entry}
+
+    @api.delete("/api/time/{entry_id}")
+    def delete_time(entry_id: str):
+        with A.mutation() as ctx:
+            timer.delete_entry(A.timelog, entry_id)
+            A.save("time_log.json")
+        return A.respond(ctx)
+
+    # -------------------------------------------------------- dziennik ----
+    @api.post("/api/journal")
+    def journal(payload: dict = Body(...)):
+        fields = {k: str(payload.get(k, "")).strip() for k in ("did", "learned", "hard", "next")}
+        if not any(fields.values()):
+            raise HTTPException(400, "Wypełnij przynajmniej jedno pole")
+        with A.mutation() as ctx:
+            now = A.now()
+            day_id = payload.get("day_id") or ""
+            found = logic.find_day(A.plan, day_id) if day_id else None
+            title = found[2].get("title", "") if found else ""
+            path = A.vault().write_journal(fields, now.date(), title, day_id)
+            A.progress["journal"].append({"date": now.date().isoformat(), "ts": logic.iso(now), "day_id": day_id,
+                                          "next": fields["next"], "path": path})
+            A.save("progress.json")
+        return {**A.respond(ctx), "path": path}
+
+    # -------------------------------------------------------- notatki ----
+    @api.get("/api/notes/tree")
+    def notes_tree():
+        v = A.vault()
+        return {"tree": v.tree(), "root": str(v.root), "templates": {k: t["label"] for k, t in TEMPLATES.items()}}
+
+    @api.get("/api/notes/file")
+    def note_read(path: str):
+        return A.vault().read(path)
+
+    @api.put("/api/notes/file")
+    def note_write(payload: dict = Body(...)):
+        return A.vault().write(str(payload.get("path", "")), str(payload.get("content", "")))
+
+    @api.post("/api/notes/new")
+    def note_new(payload: dict = Body(...)):
+        template = payload.get("template") or "pusta"
+        with A.mutation() as ctx:
+            res = A.vault().create(payload.get("folder"), str(payload.get("title", "")), template,
+                                   str(payload.get("plan_day") or ""), A.now().date())
+            A.progress["notes_created"].append({"path": res["path"], "ts": logic.iso(A.now()), "kind": template})
+            A.save("progress.json")
+        return {**A.respond(ctx), **res}
+
+    @api.post("/api/notes/folder")
+    def note_folder(payload: dict = Body(...)):
+        return {"path": A.vault().mkdir(str(payload.get("path", "")))}
+
+    @api.post("/api/notes/rename")
+    def note_rename(payload: dict = Body(...)):
+        return {"path": A.vault().rename(str(payload.get("old", "")), str(payload.get("new", "")))}
+
+    @api.post("/api/notes/delete")
+    def note_delete(payload: dict = Body(...)):
+        return {"trashed": A.vault().delete(str(payload.get("path", "")))}
+
+    @api.post("/api/notes/link")
+    def note_link(payload: dict = Body(...)):
+        day_id = str(payload.get("day_id") or "")
+        if day_id and not logic.find_day(A.plan, day_id):
+            raise HTTPException(404, "Nie ma takiego dnia")
+        return A.vault().set_plan_day(str(payload.get("path", "")), day_id)
+
+    @api.get("/api/notes/search")
+    def note_search(q: str = ""):
+        return {"results": A.vault().search(q)}
+
+    @api.get("/api/notes/tags")
+    def note_tags():
+        return {"tags": A.vault().all_tags()}
+
+    @api.get("/api/notes/for-day/{day_id}")
+    def notes_for_day(day_id: str):
+        return {"notes": [{k: n[k] for k in ("path", "name")} for n in A.vault().notes_for_days({day_id})]}
+
+    @api.get("/api/days/list")
+    def days_list():
+        with A.lock:
+            out = []
+            for s, w, d in logic.iter_days(A.plan):
+                out.append({"id": d["id"], "label": f"E{s.get('num')} · T{w.get('num')} · {WEEKDAY_LABELS.get(d.get('weekday'), '')} — {d.get('title', '')}",
+                            "type": d.get("type"), "week_id": w["id"]})
+            return {"days": out}
+
+    # ----------------------------------------------------------- quiz ----
+    @api.get("/api/quiz")
+    def quiz():
+        with A.lock:
+            td = logic.today_day(A.plan, A.progress)
+            if td:
+                stage, week, _ = td
+            else:
+                stage = A.plan["stages"][-1]
+                week = stage["weeks"][-1] if stage["weeks"] else {"days": [], "title": ""}
+            day_ids = {d["id"] for d in week.get("days", [])}
+            now = A.now()
+        v = A.vault()
+        notes = {n["path"]: n for n in v.notes_for_days(day_ids)}
+        for n in v.notes_modified_since(now - timedelta(days=7)):
+            notes.setdefault(n["path"], n)
+        parts = [QUIZ_PROMPT, "", f"Temat tygodnia: {week.get('title', '')}", ""]
+        used = 0
+        for n in sorted(notes.values(), key=lambda n: n["path"]):
+            block = f"=== {n['path']} ===\n{n['content'].strip()}\n"
+            if sum(len(p) for p in parts) + len(block) > QUIZ_MAX_CHARS:
+                break
+            parts.append(block)
+            used += 1
+        if not used:
+            parts.append("(Brak notatek z tego tygodnia — zapytaj mnie o podstawy tematu tygodnia.)")
+        return {"prompt": "\n".join(parts), "notes": used, "week": week.get("title", "")}
+
+    # ------------------------------------------------------ portfolio ----
+    @api.get("/api/portfolio")
+    def get_portfolio():
+        with A.lock:
+            return {"items": A.progress["portfolio"]}
+
+    @api.put("/api/portfolio")
+    def put_portfolio(payload: dict = Body(...)):
+        items = payload.get("items")
+        if not isinstance(items, list):
+            raise HTTPException(400, "Oczekiwano listy elementów")
+        clean = []
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            status = it.get("status") if it.get("status") in ("todo", "doing", "done") else "todo"
+            clean.append({"id": str(it.get("id") or os.urandom(5).hex()), "title": str(it.get("title", ""))[:200],
+                          "status": status, "link": str(it.get("link", ""))[:500], "date": str(it.get("date", ""))[:10],
+                          "note": str(it.get("note", ""))[:2000]})
+        with A.mutation() as ctx:
+            A.progress["portfolio"] = clean
+            A.save("progress.json")
+        return A.respond(ctx)
+
+    # ------------------------------------------------ statystyki/odznaki ----
+    @api.get("/api/stats")
+    def stats():
+        with A.lock:
+            st = logic.compute_stats(A.plan, A.progress, A.timelog, A.now().date())
+            st["xp"] = logic.xp_breakdown(A.plan, A.progress, A.timelog)
+            st["streak"] = logic.streak_info(A.progress, A.timelog, A.settings, A.now().date())
+            return st
+
+    @api.get("/api/badges")
+    def badges():
+        with A.lock:
+            owned = A.progress.get("badges", {})
+            xp = A._xp()
+            return {
+                "badges": [{**b, "unlocked": owned.get(b["id"])} for b in logic.BADGES],
+                "level": logic.level_info(xp),
+                "ladder": [{"level": lvl, "title": t, "xp": logic.xp_for_level(lvl)} for lvl, t in logic.LEVEL_TITLES],
+                "loot": sorted(A.progress.get("loot", {}).values(), key=lambda l: l.get("ts", ""), reverse=True),
+                "bosses": [{"stage_id": s["id"], "num": s.get("num"), "boss": s.get("boss"), "color": s.get("color"),
+                            "defeated": A.progress["bosses_defeated"].get(s["id"])} for s in A.plan["stages"]],
+            }
+
+    # ------------------------------------------------------------- git ----
+    @api.get("/api/git/status")
+    def git_status():
+        v = A.vault()
+        return {**gitops.status(v.root), "root": str(v.root)}
+
+    @api.post("/api/git/init")
+    def git_init():
+        return gitops.init(A.vault().root)
+
+    @api.post("/api/git/commit")
+    def git_commit(payload: dict = Body(...)):
+        with A.mutation() as ctx:
+            res = gitops.commit(A.vault().root, str(payload.get("message", "")))
+            A.progress["commits"] = int(A.progress.get("commits", 0)) + 1
+            A.save("progress.json")
+        return {**A.respond(ctx), **res}
+
+    # ------------------------------------------------------- system ----
+    @api.post("/api/system/install-desktop")
+    def install_desktop():
+        if sys.platform.startswith("win") or sys.platform == "darwin":
+            raise HTTPException(400, "Plik .desktop jest tylko dla Linuxa")
+        from .desktop import install_desktop_entry
+        path = install_desktop_entry(APP_DIR)
+        return {"ok": True, "path": str(path)}
+
+    # -------------------------------------------------------- statyczne ----
+    if STATIC_DIR.exists():
+        api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    @api.get("/")
+    def index():
+        return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+    @api.get("/sw.js")
+    def sw():
+        return FileResponse(STATIC_DIR / "sw.js", media_type="application/javascript",
+                            headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+    @api.get("/manifest.webmanifest")
+    def manifest():
+        return FileResponse(STATIC_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+    @api.get("/favicon.ico")
+    def favicon():
+        return FileResponse(STATIC_DIR / "icons" / "icon-192.png", media_type="image/png")
+
+    return api

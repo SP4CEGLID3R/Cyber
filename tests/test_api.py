@@ -1,0 +1,137 @@
+import shutil
+
+import pytest
+
+
+def test_today_and_step_flow(client):
+    t = client.get("/api/today").json()["today"]
+    assert t["day"]["id"] == "t0-d1" and t["stage"]["num"] == 0 and t["position"]["index"] == 1
+    assert t["always_materials"] and t["day"]["steps"][0]["hint"]
+    for st in t["day"]["steps"]:
+        r = client.post(f"/api/steps/{st['id']}", json={"done": True}).json()
+    assert r["events"]["day_completed"] and r["events"]["xp_gain"] >= 60
+    assert r["summary"]["today_id"] == "t0-d2"
+    assert client.post("/api/steps/brak", json={"done": True}).status_code == 404
+    client.post("/api/steps/t0-d2-k1/what", json={"what": "Opcje zasilania"})
+    assert client.get("/api/day/t0-d2").json()["day"]["steps"][0]["what"] == "Opcje zasilania"
+
+
+def test_timer_flow_and_entries(client):
+    clock = client.app_state.clock
+    r = client.post("/api/timer/start", json={"mode": "session", "day_id": "t1-pon"}).json()
+    assert r["timer"]["active"]["step"]["text"] == "Rozgrzewka"
+    assert client.post("/api/timer/start", json={"mode": "free"}).status_code == 400
+    clock.tick(minutes=6)
+    r = client.get("/api/timer").json()
+    assert r["events"]["completed_steps"] == ["Rozgrzewka"]
+    assert r["timer"]["active"]["step"]["text"] == "Blok 1"
+    r = client.post("/api/timer/advance").json()
+    assert r["timer"]["active"]["step"]["text"] == "Przerwa"
+    client.post("/api/timer/pause")
+    clock.tick(minutes=100)
+    assert client.get("/api/timer").json()["timer"]["active"]["running"] is False
+    client.post("/api/timer/resume")
+    clock.tick(minutes=1)
+    r = client.post("/api/timer/stop").json()
+    assert r["events"]["entry"]["seconds"] == 7 * 60 and r["timer"]["active"] is None
+    assert r["events"]["entry"]["day_type"] == "lab"
+    # ręczne wpisy
+    e = client.post("/api/time", json={"minutes": 30, "topic": "Wireshark", "day_id": "t3-pon"}).json()["entry"]
+    assert client.put(f"/api/time/{e['id']}", json={"minutes": 45}).json()["entry"]["seconds"] == 2700
+    assert len(client.get("/api/time").json()["entries"]) == 2
+    assert client.delete(f"/api/time/{e['id']}").status_code == 200
+    assert client.post("/api/time", json={"minutes": 0}).status_code == 400
+    s = client.get("/api/stats").json()
+    assert s["total_hours"] == round(7 / 60, 2) and s["xp"]["parts"]["timer"] == 7
+
+
+def test_journal_next_step_and_notes(client):
+    r = client.post("/api/journal", json={"did": "Bandit", "learned": "ls -la", "hard": "", "next": "Bandit 6",
+                                          "day_id": "t1-pon"}).json()
+    assert r["summary"]["next_step"] == "Bandit 6" and r["path"].startswith("00-Dziennik/")
+    assert "first_journal" in [b["id"] for b in r["events"]["new_badges"]]
+    assert client.post("/api/journal", json={}).status_code == 400
+    n = client.post("/api/notes/new", json={"title": "Bandit 0", "template": "writeup", "plan_day": "t0-d1"}).json()
+    assert n["path"] == "30-Writeupy/Bandit 0.md"
+    assert {b["id"] for b in n["events"]["new_badges"]} >= {"first_note", "first_writeup"}
+    client.put("/api/notes/file", json={"path": n["path"], "content": n["content"] + "\n#ssh tunel\n"})
+    assert client.get("/api/notes/search", params={"q": "tunel"}).json()["results"][0]["path"] == n["path"]
+    assert any(t["tag"] == "ssh" for t in client.get("/api/notes/tags").json()["tags"])
+    assert client.get("/api/notes/for-day/t0-d1").json()["notes"][0]["path"] == n["path"]
+    q = client.get("/api/quiz").json()
+    assert q["prompt"].startswith("Odpytaj mnie z tych notatek: 5 pytań, po jednym, czekaj na moją odpowiedź.")
+    assert q["notes"] >= 2 and "tunel" in q["prompt"]
+    assert client.get("/api/notes/file", params={"path": "../data/plan.json"}).status_code == 400
+
+
+def test_pause_and_settings(client):
+    r = client.post("/api/pause", json={"on": True}).json()
+    assert r["summary"]["paused"] and r["summary"]["streak"]["frozen_now"]
+    r = client.post("/api/pause", json={"on": False}).json()
+    assert not r["summary"]["paused"]
+    s = client.put("/api/settings", json={"sounds": False, "font_size": 99, "vault_path": "moj-vault"}).json()
+    assert s["summary"]["settings"]["font_size"] == 24 and s["vault_resolved"].endswith("moj-vault")
+    assert (client.base / "moj-vault" / "00-Dziennik").is_dir()
+
+
+def test_plan_put_import_export(client):
+    plan = client.get("/api/plan").json()["plan"]
+    plan["stages"][0]["weeks"][0]["days"][0]["steps"].pop(0)
+    assert client.put("/api/plan", json={"plan": plan}).status_code == 200
+    assert len(client.get("/api/day/t0-d1").json()["day"]["steps"]) == 2
+    bad = {"stages": [{"id": "a", "weeks": [{"id": "a", "days": []}]}]}
+    assert client.put("/api/plan", json={"plan": bad}).status_code == 400
+    md = "## Tydzień 2\n### Pon\n- [x] Rozgrzewka (5 min)\n- [ ] Lab (55 min)\n"
+    prev = client.post("/api/import/markdown", json={"text": md}).json()
+    assert prev["applied"] is False and prev["summary"][0]["steps"] == 2
+    r = client.post("/api/import/markdown", json={"text": md, "apply": True}).json()
+    assert r["applied"] and r["events"]["xp_gain"] >= 10
+    assert [s["minutes"] for s in client.get("/api/day/t2-pon").json()["day"]["steps"]] == [5, 55]
+    assert client.post("/api/import/markdown", json={"text": "bzdura"}).status_code == 400
+    j = client.post("/api/import/json", json={"data": '{"num": 2, "days": [{"weekday": "wt", "steps": ["A (5 min)"]}]}',
+                                               "apply": True}).json()
+    assert j["applied"]
+    exp = client.get("/api/export/markdown")
+    assert exp.status_code == 200 and "## Tydzień 2" in exp.text and "attachment" in exp.headers["content-disposition"]
+    full = client.get("/api/export/json").json()
+    r = client.post("/api/import/json", json={"data": full, "apply": False}).json()
+    assert r["kind"] == "plan"
+
+
+def test_exam_portfolio_badges(client):
+    plan = client.get("/api/plan").json()["plan"]
+    items = plan["stages"][0]["exam"]
+    for q in items:
+        r = client.post(f"/api/exam/{q['id']}", json={"done": True}).json()
+    assert r["events"]["boss_defeated"] and "boss_1" in [b["id"] for b in r["events"]["new_badges"]]
+    port = client.get("/api/portfolio").json()["items"]
+    port[0]["status"] = "done"
+    r = client.put("/api/portfolio", json={"items": port}).json()
+    assert "portfolio_1" in [b["id"] for b in r["events"]["new_badges"]]
+    b = client.get("/api/badges").json()
+    assert len(b["badges"]) >= 30 and b["bosses"][0]["defeated"]
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="brak gita")
+def test_git_commit(client):
+    st = client.get("/api/git/status").json()
+    assert st["is_repo"] is False
+    assert client.post("/api/git/init").json()["is_repo"]
+    client.post("/api/notes/new", json={"title": "A", "template": "pojecie"})
+    st = client.get("/api/git/status").json()
+    assert any(c["path"].endswith("A.md") for c in st["changes"])
+    r = client.post("/api/git/commit", json={"message": "Notatki"}).json()
+    assert r["status"]["changes"] == [] and "first_commit" in [b["id"] for b in r["events"]["new_badges"]]
+    assert client.post("/api/git/commit", json={"message": "x"}).status_code == 400
+
+
+def test_backup_on_start(tmp_path):
+    from cyberquest.server import create_app
+    create_app(tmp_path, tmp_path / "data")
+    create_app(tmp_path, tmp_path / "data")
+    backups = list((tmp_path / "data" / "backups").iterdir())
+    assert len(backups) == 1 and (backups[0] / "plan.json").exists()
+
+
+def test_static_pages(client):
+    assert client.get("/api/ping").json() == {"app": "cyber-quest"}
