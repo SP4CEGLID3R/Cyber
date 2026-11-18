@@ -54,9 +54,15 @@ export async function render(root) {
         h('div', { class: 'row' }, installBtn),
         h('p', { class: 'tiny muted' }, 'W Chrome/Chromium/Edge: ikona instalacji w pasku adresu. Aplikacja PWA otwiera się pod tym samym adresem, więc najlepiej trzymać stały port.'),
         h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Preferowany port (od następnego uruchomienia)'), port),
-        isLinux ? h('div', { class: 'row', style: { marginTop: '.8rem' } }, h('button', { class: 'btn small', onClick: async () => {
-          try { const r = await POST('/api/system/install-desktop'); toast(h('div', {}, h('b', {}, 'Dodano do menu KDE'), h('div', { class: 'tiny mono' }, r.path)), { icon: '🐧' }); } catch (e) { toastError(e.message); }
-        } }, '🐧 Dodaj do menu KDE (.desktop)')) : null),
+        h('div', { class: 'row', style: { marginTop: '.8rem' } },
+          isLinux ? h('button', { class: 'btn small', onClick: async () => {
+            try { const r = await POST('/api/system/install-desktop'); toast(h('div', {}, h('b', {}, 'Dodano do menu KDE'), h('div', { class: 'tiny mono' }, r.path)), { icon: '🐧' }); } catch (e) { toastError(e.message); }
+          } }, '🐧 Dodaj do menu KDE (.desktop)') : null,
+          h('button', { class: 'btn small danger', title: 'Zatrzymuje lokalny serwer (np. uruchomiony z menu KDE)', onClick: async () => {
+            if (!confirm('Zamknąć serwer Cyber Quest? Aplikację uruchomisz ponownie z menu lub komendą python app.py.')) return;
+            try { await POST('/api/system/shutdown'); } catch (_) { /* serwer już się zamyka */ }
+            document.getElementById('view').innerHTML = '<div class="empty">Serwer zatrzymany. Możesz zamknąć tę kartę.</div>';
+          } }, '⏻ Zamknij serwer'))),
       h('div', { class: 'card' }, h('h3', {}, 'Dane'),
         h('div', { class: 'small' }, 'Folder danych: ', h('span', { class: 'mono' }, s.data_dir)),
         h('div', { class: 'small muted', style: { margin: '.4rem 0' } }, 'plan.json, progress.json, time_log.json, settings.json — zapis atomowy, kopia przy każdym starcie (ostatnie 10).'),

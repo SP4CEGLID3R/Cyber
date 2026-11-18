@@ -674,6 +674,12 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         path = install_desktop_entry(APP_DIR)
         return {"ok": True, "path": str(path)}
 
+    @api.post("/api/system/shutdown")
+    def shutdown():
+        import threading
+        threading.Timer(0.5, lambda: os._exit(0)).start()
+        return {"ok": True}
+
     # -------------------------------------------------------- statyczne ----
     if STATIC_DIR.exists():
         api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
