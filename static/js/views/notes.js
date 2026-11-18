@@ -149,6 +149,7 @@ export async function render(root, params) {
       } }, '🗑')), panes);
     refresh();
     if (viewMode !== 'view') ta.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
   function openWiki(name) {

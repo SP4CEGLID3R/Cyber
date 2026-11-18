@@ -264,7 +264,7 @@ table.entries input { padding: .25rem .4rem; }
 .mat-row { display: grid; grid-template-columns: auto 1fr 1.3fr auto auto; gap: .35rem; align-items: center; margin-bottom: .3rem; }
 
 /* ---------- NOTATKI ---------- */
-.notes { display: grid; grid-template-columns: 270px 1fr; gap: 1rem; height: calc(100vh - 60px - 5.5rem); min-height: 480px; }
+.notes { display: grid; grid-template-columns: 270px 1fr; gap: 1rem; height: calc(100vh - 60px - 8rem); min-height: 480px; }
 .notes-side { display: flex; flex-direction: column; gap: .6rem; min-height: 0; }
 .tree { overflow: auto; flex: 1; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: .4rem; font-size: .88rem; }
 .tree ul { list-style: none; margin: 0; padding-left: .9rem; }
