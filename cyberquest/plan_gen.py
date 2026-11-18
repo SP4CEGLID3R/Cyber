@@ -27,17 +27,25 @@ DAY_TYPES = {
 
 STEP_TYPES = ["rozgrzewka", "blok", "przerwa", "dziennik", "zadanie"]
 
-STAGE_COLORS = ["#ff8c00", "#00e5ff", "#39ff14", "#b15cff", "#ff2e63"]
+# 0 pomarańczowy, 1 cyjan, 2 zielony neon, 3 fioletowy, 4 różowo-czerwony, 5 złoty (LLM), 6 różowy (praca)
+STAGE_COLORS = ["#ff8c00", "#00e5ff", "#39ff14", "#b15cff", "#ff2e63", "#ffd400", "#ff5fa2"]
+PLAN_VERSION = 2
 
 RHYTHM = [  # (dzień tygodnia, typ dnia, minuty)
     ("pon", "lab", 60), ("wt", "lab", 60), ("sr", "kod", 60), ("czw", "lab", 60),
     ("pt", "notatki", 60), ("sob", "maszyna", 120), ("ndz", "portfolio", 120),
 ]
 
+# Zasada kosztów: wszystko darmowe + JEDEN płatny abonament (HTB Academy Silver Annual od tygodnia 25,
+# zawiera voucher na egzamin CPTS). Materiały płatne mają "paid": True.
 ALWAYS_MATERIALS = [
     {"title": "HackTricks", "url": "https://book.hacktricks.wiki"},
     {"title": "PayloadsAllTheThings", "url": "https://github.com/swisskyrepo/PayloadsAllTheThings"},
+    {"title": "CyberChef", "url": "https://gchq.github.io/CyberChef/"},
 ]
+
+HTB_ACADEMY = {"title": "HTB Academy — jedyny płatny abonament (Silver Annual od tyg. 25)",
+               "url": "https://academy.hackthebox.com", "paid": True}
 
 STAGE_DEFS: list[dict[str, Any]] = [
     {
@@ -56,8 +64,13 @@ STAGE_DEFS: list[dict[str, Any]] = [
         "boss": "Demon Roota",
         "materials": [
             {"title": "OverTheWire Bandit", "url": "https://overthewire.org/wargames/bandit/"},
-            {"title": "TryHackMe", "url": "https://tryhackme.com"},
+            {"title": "TryHackMe (tylko darmowe pokoje)", "url": "https://tryhackme.com"},
+            {"title": "HTB Starting Point (darmowy Tier 0)", "url": "https://app.hackthebox.com/starting-point"},
+            {"title": "Linux Journey", "url": "https://linuxjourney.com"},
+            {"title": "Professor Messer — Network+ (wideo)", "url": "https://www.professormesser.com"},
             {"title": "Automate the Boring Stuff", "url": "https://automatetheboringstuff.com"},
+            {"title": "Python for Everybody", "url": "https://www.py4e.com"},
+            {"title": "Nmap Network Scanning (książka online)", "url": "https://nmap.org/book/"},
             {"title": "Wireshark", "url": "https://www.wireshark.org"},
         ],
         "exam": [
@@ -74,6 +87,10 @@ STAGE_DEFS: list[dict[str, Any]] = [
         "materials": [
             {"title": "PortSwigger Web Security Academy", "url": "https://portswigger.net/web-security"},
             {"title": "OWASP Top 10", "url": "https://owasp.org/www-project-top-ten/"},
+            {"title": "OWASP Web Security Testing Guide", "url": "https://owasp.org/www-project-web-security-testing-guide/"},
+            {"title": "OWASP API Security Top 10", "url": "https://owasp.org/API-Security/"},
+            {"title": "OWASP Juice Shop (lokalny cel)", "url": "https://owasp.org/www-project-juice-shop/"},
+            {"title": "HackerOne Hacktivity (raporty do czytania)", "url": "https://hackerone.com/hacktivity"},
             {"title": "Intigriti", "url": "https://www.intigriti.com"},
         ],
         "exam": [
@@ -88,8 +105,11 @@ STAGE_DEFS: list[dict[str, Any]] = [
         "title": "Infrastruktura i Active Directory",
         "boss": "Lisz Domeny",
         "materials": [
-            {"title": "HTB Academy", "url": "https://academy.hackthebox.com"},
-            {"title": "Hack The Box", "url": "https://app.hackthebox.com"},
+            dict(HTB_ACADEMY),
+            {"title": "Hack The Box (darmowe aktywne maszyny)", "url": "https://app.hackthebox.com"},
+            {"title": "VulnHub (darmowe maszyny z publicznymi writeupami)", "url": "https://www.vulnhub.com"},
+            {"title": "GOAD — darmowe laboratorium AD", "url": "https://github.com/Orange-Cyberdefense/GOAD"},
+            {"title": "TCM Security (darmowe kursy na YouTube)", "url": "https://www.youtube.com/@TCMSecurityAcademy"},
             {"title": "GTFOBins", "url": "https://gtfobins.github.io"},
             {"title": "LOLBAS", "url": "https://lolbas-project.github.io"},
             {"title": "BloodHound", "url": "https://github.com/SpecterOps/BloodHound"},
@@ -100,30 +120,79 @@ STAGE_DEFS: list[dict[str, Any]] = [
             "Eskaluję uprawnienia na Linuxie i Windowsie według własnej checklisty",
             "Tłumaczę Kerberos, NTLM i typowe ataki na AD",
             "Domowe laboratorium AD działa i jest opisane",
-            "Rozwiązałem 10 maszyn HTB z writeupami",
+            "Rozwiązałem 10 maszyn (HTB, VulnHub) z notatkami; writeupy publikuję tylko z maszyn wycofanych",
         ],
     },
     {
-        "title": "Certyfikat i praca",
+        "title": "Certyfikat CPTS",
         "boss": "Władca Egzaminu",
         "materials": [
-            {"title": "PNPT (TCM Security)", "url": "https://certifications.tcm-sec.com/pnpt/"},
+            {"title": "Ścieżka Penetration Tester (HTB Academy)", "url": "https://academy.hackthebox.com/path/preview/penetration-tester", "paid": True},
+            {"title": "Egzamin HTB CPTS (voucher w Silver Annual)", "url": "https://academy.hackthebox.com/preview/certifications/htb-certified-penetration-testing-specialist", "paid": True},
+            {"title": "SysReptor — darmowe raportowanie (szablon CPTS)", "url": "https://docs.sysreptor.com"},
             {"title": "Publiczne raporty z pentestów", "url": "https://github.com/juliocesarfort/public-pentesting-reports"},
+        ],
+        "exam": [
+            "Ukończona ścieżka Penetration Tester w HTB Academy",
+            "Zdany egzamin CPTS",
+            "Raport z egzaminu przygotowany w SysReptor",
+        ],
+    },
+    {
+        "title": "LLM i AI pentesting",
+        "boss": "Zbuntowany Agent",
+        "materials": [
+            {"title": "PortSwigger: Web LLM attacks (laby)", "url": "https://portswigger.net/web-security/llm-attacks"},
+            {"title": "OWASP GenAI / Top 10 for LLM Applications", "url": "https://genai.owasp.org"},
+            {"title": "Gandalf (Lakera) — prompt injection", "url": "https://gandalf.lakera.ai"},
+            {"title": "Crucible (Dreadnode) — AI CTF", "url": "https://crucible.dreadnode.io"},
+            {"title": "Damn Vulnerable LLM Agent", "url": "https://github.com/WithSecureLabs/damn-vulnerable-llm-agent"},
+            {"title": "Ollama — lokalne modele", "url": "https://ollama.com"},
+            {"title": "garak — skaner podatności LLM", "url": "https://github.com/NVIDIA/garak"},
+            {"title": "PyRIT (Microsoft)", "url": "https://github.com/Azure/PyRIT"},
+            {"title": "promptfoo — red teaming", "url": "https://www.promptfoo.dev/docs/red-team/"},
+            {"title": "MITRE ATLAS", "url": "https://atlas.mitre.org"},
+            {"title": "Microsoft AI Red Team", "url": "https://learn.microsoft.com/en-us/security/ai-red-team/"},
+            {"title": "Embrace The Red (blog)", "url": "https://embracethered.com/blog/"},
+            {"title": "Simon Willison o prompt injection", "url": "https://simonwillison.net/tags/prompt-injection/"},
+            {"title": "huntr — bug bounty AI/ML", "url": "https://huntr.com"},
+            {"title": "0DIN — bug bounty GenAI", "url": "https://0din.ai"},
+        ],
+        "exam": [
+            "Przechodzę Gandalfa do końca i tłumaczę każdą użytą technikę",
+            "Rozwiązuję wszystkie laby „Web LLM attacks” na PortSwigger",
+            "Pokazuję indirect prompt injection z wyciekiem danych we własnej aplikacji RAG",
+            "Skanuję lokalny model garakiem i interpretuję raport",
+            "Mam zgłoszenie podatności LLM (huntr, 0DIN lub Intigriti) albo publiczny writeup",
+        ],
+    },
+    {
+        "title": "Raport, portfolio i praca",
+        "boss": "Rekruter Ostateczny",
+        "materials": [
+            {"title": "Publiczne raporty z pentestów", "url": "https://github.com/juliocesarfort/public-pentesting-reports"},
+            {"title": "SysReptor", "url": "https://docs.sysreptor.com"},
             {"title": "justjoin.it", "url": "https://justjoin.it"},
             {"title": "No Fluff Jobs", "url": "https://nofluffjobs.com"},
         ],
         "exam": [
-            "Zdany egzamin PNPT",
-            "Gotowy przykładowy raport z pentestu",
+            "Gotowy przykładowy raport z pentestu (np. aplikacji z LLM)",
             "CV i portfolio wysłane do co najmniej 20 firm",
             "Przećwiczone rozmowy techniczne",
         ],
     },
 ]
 
+STAGE_WEEK_PREFIX = {5: "ai"}  # tygodnie etapu LLM mają osobne id (bezpieczna migracja z planu v1)
+
+
+LLM_TOPICS = ["Jak działają aplikacje z LLM", "Prompt injection i jailbreaki", "Indirect prompt injection i RAG",
+              "Agenci, narzędzia i nadmierne uprawnienia", "Automatyzacja: garak, PyRIT, promptfoo",
+              "OWASP LLM Top 10, ATLAS i bug bounty AI"]
+
 
 def _weeks_spec() -> list[tuple[int, int, str]]:
-    """Lista (etap, numer tygodnia, temat) dla tygodni 1–78."""
+    """Lista (etap, numer tygodnia, temat) dla tygodni 1–90."""
     spec: list[tuple[int, int, str]] = []
     s1 = ["Linux nawigacja i pliki", "Linux uprawnienia i procesy", "Sieci TCP/IP i DNS", "HTTP i strony WWW",
           "Python podstawy", "Python sieci", "nmap i Bash", "Pierwsze maszyny"]
@@ -140,10 +209,17 @@ def _weeks_spec() -> list[tuple[int, int, str]]:
     for t in s3:
         for _ in range(7):
             spec.append((3, w, t)); w += 1
-    for t, n in (("Kurs i egzamin PNPT", 12), ("Przykładowy raport", 4), ("Aplikowanie i rozmowy", 10)):
+    for t, n in (("Ścieżka Penetration Tester (HTB Academy)", 6), ("Powtórki: AD, pivoting i web", 3),
+                 ("Egzamin CPTS i raport", 3)):
         for _ in range(n):
             spec.append((4, w, t)); w += 1
-    assert w == 79
+    for t in LLM_TOPICS:
+        for _ in range(2):
+            spec.append((5, w, t)); w += 1
+    for t, n in (("Przykładowy raport", 4), ("Aplikowanie i rozmowy", 10)):
+        for _ in range(n):
+            spec.append((6, w, t)); w += 1
+    assert w == 91
     return spec
 
 
@@ -180,7 +256,7 @@ PREP_DAYS: list[tuple[str, list[tuple[str, int, str]]]] = [
         ("Konto TryHackMe", 5, "https://tryhackme.com"),
         ("Konto PortSwigger Academy", 5, "https://portswigger.net/web-security"),
         ("Konto Hack The Box", 5, "https://app.hackthebox.com"),
-        ("Konto HTB Academy", 5, "https://academy.hackthebox.com"),
+        ("Konto HTB Academy (darmowe; abonament dopiero w tygodniu 25)", 5, "https://academy.hackthebox.com"),
         ("Konto GitHub", 5, "https://github.com"),
         ("Konto Intigriti", 5, "https://www.intigriti.com"),
         ("Dołączenie do Discordów TryHackMe i Hack The Box", 10, ""),
@@ -203,6 +279,15 @@ CAN_DO = {
     "Python sieci": "Używam socket i requests; piszę prosty skaner portów i klienta HTTP.",
     "nmap i Bash": "Skanuję hosty nmapem, interpretuję wyniki i automatyzuję zadania w Bashu.",
     "Pierwsze maszyny": "Przechodzę łatwą maszynę od rekonesansu do roota i piszę writeup.",
+    "Ścieżka Penetration Tester (HTB Academy)": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+    "Powtórki: AD, pivoting i web": "Bez notatek przechodzę łańcuch: web → foothold → pivot → AD → Domain Admin.",
+    "Egzamin CPTS i raport": "Zdaję egzamin i oddaję raport, który mógłby trafić do klienta.",
+    "Jak działają aplikacje z LLM": "Tłumaczę tokeny, system prompt, RAG, narzędzia i agentów; uruchamiam lokalny model w Ollamie.",
+    "Prompt injection i jailbreaki": "Stosuję bezpośredni prompt injection i jailbreaki oraz wiem, czemu filtry je przepuszczają.",
+    "Indirect prompt injection i RAG": "Wstrzykuję instrukcje przez dokumenty i strony, wyciągam dane z RAG i wiem, jak to załatać.",
+    "Agenci, narzędzia i nadmierne uprawnienia": "Zamieniam niebezpieczne wywołania narzędzi i output modelu w XSS/SSRF/RCE (excessive agency).",
+    "Automatyzacja: garak, PyRIT, promptfoo": "Automatycznie testuję model i aplikację oraz czytam wyniki skanów.",
+    "OWASP LLM Top 10, ATLAS i bug bounty AI": "Mapuję znaleziska na OWASP LLM Top 10 i MITRE ATLAS i piszę zgłoszenie bug bounty.",
 }
 
 TOPIC_IDEAS: dict[str, dict[str, str]] = {
@@ -212,8 +297,8 @@ TOPIC_IDEAS: dict[str, dict[str, str]] = {
     "HTTP i strony WWW": {"lab": "curl + narzędzia deweloperskie: nagłówki, ciasteczka", "kod": "skrypt z requests logujący się do strony testowej", "maszyna": "pokój THM „How websites work”", "portfolio": "ściąga kodów i nagłówków HTTP"},
     "Python podstawy": {"lab": "rozdział Automate the Boring Stuff + ćwiczenia", "kod": "program do zmiany nazw plików w katalogu", "maszyna": "zadania programistyczne CTF dla początkujących", "portfolio": "repo z narzędziami: pierwszy skrypt"},
     "Python sieci": {"lab": "socket: klient i serwer echo", "kod": "wielowątkowy skaner portów", "maszyna": "pokój THM z automatyzacją w Pythonie", "portfolio": "skaner portów z README w repo"},
-    "nmap i Bash": {"lab": "pokój THM o nmapie: typy skanów", "kod": "skrypt Bash automatyzujący nmap", "maszyna": "skan i wyliczenie usług na łatwej maszynie", "portfolio": "ściąga nmap"},
-    "Pierwsze maszyny": {"lab": "łatwa maszyna THM krok po kroku", "kod": "skrypt pomocniczy do rekonesansu", "maszyna": "łatwa maszyna HTB (retired + IppSec)", "portfolio": "pierwszy writeup"},
+    "nmap i Bash": {"lab": "Nmap Network Scanning (darmowa książka): typy skanów", "kod": "skrypt Bash automatyzujący nmap", "maszyna": "skan i wyliczenie usług na łatwej maszynie", "portfolio": "ściąga nmap"},
+    "Pierwsze maszyny": {"lab": "łatwa maszyna THM krok po kroku", "kod": "skrypt pomocniczy do rekonesansu", "maszyna": "HTB Starting Point Tier 0 albo łatwa maszyna VulnHub", "portfolio": "pierwszy writeup"},
     "Burp Suite i OWASP Top 10": {"lab": "PortSwigger: konfiguracja Burpa, Repeater, Intruder", "kod": "skrypt wysyłający żądania przez proxy Burpa", "maszyna": "program VDP na Intigriti: obejrzyj zakres", "portfolio": "notatka o OWASP Top 10"},
     "SQL injection": {"lab": "laby SQLi na PortSwigger (UNION, blind)", "kod": "skrypt do blind SQLi opartego na czasie", "maszyna": "maszyna z podatnością SQLi", "portfolio": "writeup laba SQLi"},
     "XSS": {"lab": "laby XSS na PortSwigger (reflected, stored, DOM)", "kod": "własny payload i strona testowa", "maszyna": "polowanie na XSS w programie VDP", "portfolio": "ściąga payloadów XSS"},
@@ -222,12 +307,20 @@ TOPIC_IDEAS: dict[str, dict[str, str]] = {
     "API i JWT": {"lab": "laby API i JWT na PortSwigger", "kod": "skrypt łamiący słaby sekret JWT", "maszyna": "testy API w programie bug bounty", "portfolio": "notatka o JWT"},
     "Rekonesans do bug bounty": {"lab": "subdomeny, wayback, ffuf", "kod": "pipeline rekonesansu w Bashu", "maszyna": "rekonesans wybranego programu Intigriti", "portfolio": "opis metodyki rekonesansu"},
     "Projekt i porządki w portfolio": {"lab": "dokończenie zaległych labów", "kod": "projekt: mały skaner webowy", "maszyna": "pełny test wybranego celu", "portfolio": "porządki w README i repozytoriach"},
-    "Eskalacja uprawnień Linux i Windows": {"lab": "moduł HTB Academy o privesc + GTFOBins", "kod": "własny skrypt enumeracyjny", "maszyna": "maszyna HTB z privesc", "portfolio": "checklista privesc"},
-    "Active Directory": {"lab": "moduł HTB Academy o AD, Kerberos", "kod": "skrypt parsujący wyniki BloodHound", "maszyna": "maszyna HTB z AD", "portfolio": "mapa ataków na AD"},
-    "Domowe laboratorium AD": {"lab": "budowa DC i stacji w VirtualBox", "kod": "skrypt PowerShell tworzący użytkowników", "maszyna": "atak na własne laboratorium", "portfolio": "opis laboratorium AD"},
-    "Maszyny HTB i przygotowanie do certyfikatu": {"lab": "maszyna HTB + porównanie z IppSec", "kod": "automatyzacja notatek z maszyny", "maszyna": "średnia maszyna HTB", "portfolio": "writeup maszyny HTB"},
-    "Kurs i egzamin PNPT": {"lab": "moduł kursu PNPT", "kod": "skrypty pomocnicze do egzaminu", "maszyna": "symulacja egzaminu", "portfolio": "notatki z kursu"},
-    "Przykładowy raport": {"lab": "analiza publicznych raportów z pentestów", "kod": "szablon raportu w Markdown", "maszyna": "test do raportu", "portfolio": "przykładowy raport z pentestu"},
+    "Eskalacja uprawnień Linux i Windows": {"lab": "moduł HTB Academy o privesc + GTFOBins", "kod": "własny skrypt enumeracyjny", "maszyna": "aktywna maszyna HTB (darmowa) lub VulnHub z privesc", "portfolio": "checklista privesc"},
+    "Active Directory": {"lab": "moduł HTB Academy o AD, Kerberos", "kod": "skrypt parsujący wyniki BloodHound", "maszyna": "darmowa aktywna maszyna HTB z AD albo GOAD", "portfolio": "mapa ataków na AD"},
+    "Domowe laboratorium AD": {"lab": "budowa DC i stacji w VirtualBox (albo GOAD-Light)", "kod": "skrypt PowerShell tworzący użytkowników", "maszyna": "atak na własne laboratorium", "portfolio": "opis laboratorium AD"},
+    "Maszyny HTB i przygotowanie do certyfikatu": {"lab": "maszyna VulnHub/aktywna HTB + film IppSec o tej technice", "kod": "automatyzacja notatek z maszyny", "maszyna": "średnia aktywna maszyna HTB (darmowa)", "portfolio": "writeup maszyny wycofanej lub VulnHub"},
+    "Ścieżka Penetration Tester (HTB Academy)": {"lab": "kolejny moduł ścieżki Penetration Tester", "kod": "własne skrypty do enumeracji z modułów", "maszyna": "ćwiczenia „Skills Assessment” z modułu", "portfolio": "ściągi komend z modułów"},
+    "Powtórki: AD, pivoting i web": {"lab": "powtórka modułu, który szedł najgorzej", "kod": "pivoting: ligolo-ng / chisel w swoim laboratorium", "maszyna": "pełny łańcuch na GOAD lub aktywnej maszynie HTB", "portfolio": "uzupełnienie checklisty egzaminacyjnej"},
+    "Egzamin CPTS i raport": {"lab": "praca na środowisku egzaminacyjnym", "kod": "porządkowanie dowodów i zrzutów", "maszyna": "egzamin: kolejne flagi", "portfolio": "raport w SysReptor"},
+    "Jak działają aplikacje z LLM": {"lab": "Ollama: lokalny model, system prompt, temperatura", "kod": "mini-czatbot z RAG w Pythonie na lokalnym modelu", "maszyna": "Gandalf — pierwsze poziomy", "portfolio": "notatka: architektura aplikacji z LLM"},
+    "Prompt injection i jailbreaki": {"lab": "Gandalf: kolejne poziomy + notatka o technice", "kod": "skrypt testujący listę payloadów na lokalnym modelu", "maszyna": "Crucible — wyzwania prompt injection", "portfolio": "ściąga technik prompt injection"},
+    "Indirect prompt injection i RAG": {"lab": "PortSwigger: laby indirect prompt injection", "kod": "podatna aplikacja RAG + atak przez dokument", "maszyna": "Crucible — wyzwania z wyciekiem danych", "portfolio": "writeup ataku na własny RAG"},
+    "Agenci, narzędzia i nadmierne uprawnienia": {"lab": "PortSwigger: excessive agency i insecure output handling", "kod": "Damn Vulnerable LLM Agent lokalnie", "maszyna": "DVLA: przejęcie narzędzi agenta", "portfolio": "mapa ataków na agentów"},
+    "Automatyzacja: garak, PyRIT, promptfoo": {"lab": "garak na modelu z Ollamy", "kod": "konfiguracja promptfoo red team dla własnej aplikacji", "maszyna": "PyRIT: automatyczna kampania na swoim czatbocie", "portfolio": "repo z konfiguracjami testów LLM"},
+    "OWASP LLM Top 10, ATLAS i bug bounty AI": {"lab": "OWASP LLM Top 10: mapowanie znalezisk", "kod": "PoC do zgłoszenia", "maszyna": "polowanie na huntr / 0DIN / programy AI na Intigriti", "portfolio": "zgłoszenie lub publiczny writeup"},
+    "Przykładowy raport": {"lab": "analiza publicznych raportów z pentestów (np. testu aplikacji z LLM)", "kod": "szablon raportu w Markdown", "maszyna": "test do raportu", "portfolio": "przykładowy raport z pentestu"},
     "Aplikowanie i rozmowy": {"lab": "przegląd ofert i wymagań", "kod": "zadanie rekrutacyjne / poprawki w repo", "maszyna": "maszyna na rozgrzewkę przed rozmową", "portfolio": "CV, LinkedIn, wysłane aplikacje"},
 }
 
@@ -262,6 +355,12 @@ def day_title(weekday: str, day_type: str, topic: str) -> str:
     return f"{DAY_TYPES[day_type]['label']} — {topic}"
 
 
+def purchase_step() -> dict:
+    return _step("t24-ndz-kup", "Zakup HTB Academy Silver Annual — jedyny płatny abonament (sprawdź promocje)", 10, "zadanie",
+                 "https://academy.hackthebox.com",
+                 "Voucher na CPTS wygasa razem z abonamentem: egzamin zaplanuj najpóźniej na tydzień 64–76.")
+
+
 def generate_plan() -> dict:
     stages = []
     for si, sd in enumerate(STAGE_DEFS):
@@ -281,7 +380,7 @@ def generate_plan() -> dict:
         })
     stages[0]["weeks"].append(w0)
     for stage_num, wnum, topic in _weeks_spec():
-        wid = f"t{wnum}"
+        wid = f"{STAGE_WEEK_PREFIX.get(stage_num, 't')}{wnum}"
         week = {"id": wid, "num": wnum, "title": topic, "can_do": CAN_DO.get(topic, ""), "days": []}
         for weekday, dtype, minutes in RHYTHM:
             did = f"{wid}-{weekday}"
@@ -290,7 +389,11 @@ def generate_plan() -> dict:
                 "steps": session_steps(did, weekday, dtype, minutes),
             })
         stages[stage_num]["weeks"].append(week)
-    return {"version": 1, "always_materials": [dict(m) for m in ALWAYS_MATERIALS], "stages": stages}
+    buy = purchase_step()
+    for d in stages[2]["weeks"][-1]["days"]:
+        if d["id"] == "t24-ndz":
+            d["steps"].append(buy)
+    return {"version": PLAN_VERSION, "always_materials": [dict(m) for m in ALWAYS_MATERIALS], "stages": stages}
 
 
 BLOCK_VERBS = {

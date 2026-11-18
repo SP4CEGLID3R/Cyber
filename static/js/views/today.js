@@ -120,7 +120,7 @@ export async function render(root) {
     const mats = [...t.materials, ...t.always_materials];
     if (mats.length) {
       wrap.append(h('details', { class: 'fold' }, h('summary', {}, `📚 Materiały etapu (${mats.length})`),
-        h('div', { class: 'fold-body links' }, mats.map((m) => h('a', { href: m.url, target: '_blank', rel: 'noopener', title: m.url }, m.title || m.url)))));
+        h('div', { class: 'fold-body links' }, mats.map((m) => h('a', { href: m.url, target: '_blank', rel: 'noopener', title: m.paid ? `${m.url} (płatne)` : m.url, class: m.paid ? 'paid' : '' }, m.title || m.url, m.paid ? ' 💰' : '')))));
     }
     const notesBody = h('div', { class: 'fold-body' }, h('span', { class: 'muted small' }, 'Ładuję…'));
     const notesFold = h('details', { class: 'fold' }, h('summary', {}, '🗒️ Notatki tego dnia'), notesBody);

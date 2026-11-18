@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 
 from . import gitops, importer, logic, timer
+from .migrations import migrate_plan
 from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
                        template_day, template_week)
 from .storage import Store
@@ -41,6 +42,10 @@ class App:
         self.progress
         self.timelog
         self.settings
+        # migracja planu do bieżącej wersji (kopia zapasowa jest już zrobiona)
+        self.notices: list[str] = migrate_plan(self.plan)
+        if self.notices:
+            self.save("plan.json")
 
     # ------------------------------------------------------------ dane ----
     @property
@@ -179,7 +184,9 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
     @api.get("/api/summary")
     def get_summary():
         with A.lock:
-            return A.summary()
+            out = A.summary()
+            out["notices"], A.notices = A.notices, []
+            return out
 
     @api.get("/api/meta")
     def meta():

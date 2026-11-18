@@ -1,9 +1,9 @@
 // Cyber Quest — główny moduł: routing, HUD, skróty klawiszowe.
 import { GET, onSummary, setEventHandler, setSummary, state } from './api.js';
-import { handleEvents, toastError } from './fx.js';
+import { handleEvents, toast, toastError } from './fx.js';
 import { openCommit, openHelp, openJournal, openNewNote, runQuiz } from './modals.js';
 import { initTimer, togglePause } from './timercore.js';
-import { isTyping } from './util.js';
+import { h, isTyping } from './util.js';
 import * as today from './views/today.js';
 import * as timerView from './views/timer.js';
 import * as plan from './views/plan.js';
@@ -96,6 +96,12 @@ async function init() {
   }
   onSummary(renderHud);
   renderHud(state.summary);
+  const notices = state.summary.notices || [];
+  if (notices.length) {
+    setTimeout(() => toast(h('div', {}, h('b', {}, 'Plan zaktualizowany (kopia w data/backups)'),
+      h('ul', { class: 'small', style: { margin: '.3rem 0 0', paddingLeft: '1.1rem' } }, notices.map((n) => h('li', {}, n)))),
+    { icon: '🆕', color: 'var(--yellow)', timeout: 14000 }), 600);
+  }
   await GET('/api/timer').catch(() => {});
   initTimer();
   window.addEventListener('hashchange', route);

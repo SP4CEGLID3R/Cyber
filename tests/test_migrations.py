@@ -1,0 +1,92 @@
+import copy
+import json
+
+from cyberquest.logic import find_day, iter_days
+from cyberquest.migrations import V1_ALWAYS_URLS, V1_E4_EXAM, V1_MATERIAL_URLS, migrate_plan
+from cyberquest.plan_gen import RHYTHM, day_title, generate_plan, session_steps
+
+
+def v1_plan() -> dict:
+    """Plan w układzie wersji 1 (etapy 0–4, etap 4 = PNPT + raport + praca, tygodnie do 78)."""
+    p = generate_plan()
+    p["version"] = 1
+    stages = p["stages"][:4]
+    for sid, st in (("e1", stages[1]), ("e2", stages[2]), ("e3", stages[3])):
+        st["materials"] = [{"title": u, "url": u} for u in sorted(V1_MATERIAL_URLS[sid])]
+    for _, _, d in iter_days({"stages": stages}):
+        d["steps"] = [s for s in d["steps"] if s["id"] != "t24-ndz-kup"]
+        for s in d["steps"]:
+            if s["text"].startswith("Konto HTB Academy"):
+                s["text"] = "Konto HTB Academy"
+    stages[3]["exam"][-1]["text"] = "Rozwiązałem 10 maszyn HTB z writeupami"
+    weeks = []
+    for n in range(53, 79):
+        topic = "Kurs i egzamin PNPT" if n <= 64 else "Przykładowy raport" if n <= 68 else "Aplikowanie i rozmowy"
+        wid = f"t{n}"
+        weeks.append({"id": wid, "num": n, "title": topic, "can_do": "", "days": [
+            {"id": f"{wid}-{wd}", "weekday": wd, "type": t, "title": day_title(wd, t, topic),
+             "steps": session_steps(f"{wid}-{wd}", wd, t, m)} for wd, t, m in RHYTHM]})
+    stages.append({"id": "e4", "num": 4, "title": "Certyfikat i praca", "color": "#ff2e63", "boss": "Władca Egzaminu",
+                   "materials": [{"title": u, "url": u} for u in sorted(V1_MATERIAL_URLS["e4"])],
+                   "exam": [{"id": f"e4-q{i + 1}", "text": t} for i, t in enumerate(V1_E4_EXAM)], "weeks": weeks})
+    p["stages"] = stages
+    p["always_materials"] = [{"title": u, "url": u} for u in sorted(V1_ALWAYS_URLS)]
+    return p
+
+
+def test_v1_to_v2_structure():
+    p = v1_plan()
+    notes = migrate_plan(p)
+    assert notes and p["version"] == 2
+    assert [s["id"] for s in p["stages"]] == ["e0", "e1", "e2", "e3", "e4", "e5", "e6"]
+    e4, e5, e6 = p["stages"][4:]
+    assert e4["title"] == "Certyfikat CPTS" and [w["num"] for w in e4["weeks"]] == list(range(53, 65))
+    assert e4["weeks"][0]["title"] == "Ścieżka Penetration Tester (HTB Academy)"
+    assert "PNPT" not in json.dumps(e4, ensure_ascii=False)
+    assert e4["weeks"][0]["days"][0]["title"].endswith("Ścieżka Penetration Tester (HTB Academy)")
+    assert [w["id"] for w in e5["weeks"]][0] == "ai65" and len(e5["weeks"]) == 12
+    assert [w["num"] for w in e6["weeks"]] == list(range(77, 91))
+    assert e6["weeks"][0]["id"] == "t65"  # stare id zostaje → postęp zachowany
+    nums = [w["num"] for s in p["stages"] for w in s["weeks"]]
+    assert nums == list(range(0, 91))
+    assert any(m.get("paid") for m in p["stages"][3]["materials"])
+    assert len(p["always_materials"]) == 3
+    assert find_day(p, "t24-ndz")[2]["steps"][-1]["id"] == "t24-ndz-kup"
+    assert "darmowe" in find_day(p, "t0-d6")[2]["steps"][3]["text"]
+    assert "VulnHub" in p["stages"][3]["exam"][-1]["text"]
+    ids = [x["id"] for _, _, d in iter_days(p) for x in [d] + d["steps"]]
+    assert len(ids) == len(set(ids))
+
+
+def test_migration_is_idempotent_and_respects_edits():
+    p = v1_plan()
+    p["stages"][1]["materials"].append({"title": "Moje", "url": "https://example.org"})
+    p["stages"][4]["exam"][0]["text"] = "Mój własny cel"
+    migrate_plan(p)
+    assert "https://example.org" in [m["url"] for m in p["stages"][1]["materials"]]
+    assert p["stages"][4]["exam"][0]["text"] == "Mój własny cel"
+    snap = copy.deepcopy(p)
+    assert migrate_plan(p) == [] and p == snap
+
+
+def test_fresh_plan_needs_no_migration():
+    p = generate_plan()
+    assert migrate_plan(p) == []
+
+
+def test_server_migrates_on_start(tmp_path):
+    from fastapi.testclient import TestClient
+    from cyberquest.server import create_app
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "plan.json").write_text(json.dumps(v1_plan(), ensure_ascii=False), encoding="utf-8")
+    (data / "progress.json").write_text(json.dumps({"days_done": {"t65-pon": "2026-01-01T10:00:00+01:00"}}), encoding="utf-8")
+    c = TestClient(create_app(tmp_path, data))
+    s = c.get("/api/summary").json()
+    assert any("LLM" in n for n in s["notices"])
+    assert c.get("/api/summary").json()["notices"] == []
+    assert json.loads((data / "plan.json").read_text(encoding="utf-8"))["version"] == 2
+    assert json.loads((data / "backups" / next((data / "backups").iterdir()).name / "plan.json").read_text(encoding="utf-8"))["version"] == 1
+    day = c.get("/api/day/t65-pon").json()
+    assert day["stage"]["id"] == "e6" and day["week"]["num"] == 77 and day["day"]["done"]
+    assert c.get("/api/day/ai65-pon").json()["stage"]["title"] == "LLM i AI pentesting"

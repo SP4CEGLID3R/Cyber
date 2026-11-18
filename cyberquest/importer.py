@@ -305,7 +305,7 @@ def export_markdown(plan: dict, progress: dict | None = None) -> str:
         out.append("")
         if s.get("materials"):
             out.append("Materiały:")
-            out += [f"- [{m.get('title') or m['url']}]({m['url']})" for m in s["materials"]]
+            out += [f"- [{m.get('title') or m['url']}]({m['url']}){' 💰 płatne' if m.get('paid') else ''}" for m in s["materials"]]
             out.append("")
         if s.get("exam"):
             out.append(f"Sprawdzian (boss: {s.get('boss', '')}):")

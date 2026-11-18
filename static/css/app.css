@@ -198,6 +198,9 @@ details.fold > .fold-body { padding: 0 1rem 1rem; }
 .links { display: flex; flex-wrap: wrap; gap: .4rem; }
 .links a { font-size: .85rem; border: 1px solid var(--border2); border-radius: 6px; padding: .2rem .55rem; text-decoration: none; }
 .links a:hover { border-color: var(--cyan); }
+.links a.paid { border-color: rgba(255,212,0,.55); color: var(--yellow); }
+.paid-toggle { filter: grayscale(1); opacity: .25; }
+.paid-toggle.on { filter: none; opacity: 1; border-color: rgba(255,212,0,.6); }
 .today-foot { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.2rem; justify-content: center; }
 
 /* typy dni */
@@ -261,7 +264,7 @@ table.entries input { padding: .25rem .4rem; }
 .exam-item { display: flex; align-items: center; gap: .5rem; padding: .2rem 0; }
 .dmg { position: absolute; font: 900 1.3rem var(--mono); color: var(--yellow); text-shadow: 0 0 10px var(--pink); pointer-events: none; animation: dmg 1s forwards; }
 @keyframes dmg { to { transform: translateY(-50px) scale(1.4); opacity: 0; } }
-.mat-row { display: grid; grid-template-columns: auto 1fr 1.3fr auto auto; gap: .35rem; align-items: center; margin-bottom: .3rem; }
+.mat-row { display: grid; grid-template-columns: auto 1.5fr 1fr auto auto auto; gap: .35rem; align-items: center; margin-bottom: .3rem; }
 
 /* ---------- NOTATKI ---------- */
 .notes { display: grid; grid-template-columns: 270px 1fr; gap: 1rem; height: calc(100vh - 60px - 8rem); min-height: 480px; }

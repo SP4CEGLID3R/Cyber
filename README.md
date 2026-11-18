@@ -23,6 +23,17 @@ Opcje: `--no-browser`, `--port 9000`, `--install-desktop`.
 - **Windows:** dwuklik na `Cyber Quest.bat` albo `py app.py`.
 - **PWA:** w Chrome/Chromium/Edge kliknij ikonę instalacji w pasku adresu (albo Ustawienia → „Zainstaluj jako aplikację”).
 
+## Plan i koszty
+
+90 tygodni w 7 etapach: 0 przygotowanie · 1 fundamenty (1–8) · 2 aplikacje webowe (9–24) ·
+3 infrastruktura i AD (25–52) · 4 certyfikat CPTS (53–64) · 5 **LLM i AI pentesting** (65–76) ·
+6 raport, portfolio i praca (77–90).
+
+Zasada: wszystkie źródła darmowe plus **jeden płatny abonament**: HTB Academy Silver Annual,
+kupowany w tygodniu 24 (krok w planie). Zawiera voucher na egzamin CPTS, więc zastępuje osobny zakup PNPT.
+Płatne materiały mają w aplikacji znaczek 💰. Starszy `plan.json` jest aktualizowany automatycznie przy starcie
+(postęp zostaje, kopia ląduje w `data/backups/`).
+
 ## Dane
 
 | Plik | Zawartość |

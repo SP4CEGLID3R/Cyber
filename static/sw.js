@@ -1,5 +1,5 @@
 // Service worker Cyber Quest: powłoka aplikacji offline (dane zawsze z lokalnego serwera).
-const CACHE = 'cyber-quest-v1';
+const CACHE = 'cyber-quest-v2';
 const SHELL = [
   '/', '/manifest.webmanifest', '/static/css/app.css', '/static/js/app.js', '/static/js/api.js', '/static/js/util.js',
   '/static/js/fx.js', '/static/js/modals.js', '/static/js/timercore.js', '/static/js/md.js',

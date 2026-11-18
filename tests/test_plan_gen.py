@@ -7,10 +7,11 @@ def weeks(plan):
 
 
 def test_structure(plan):
-    assert [s["num"] for s in plan["stages"]] == [0, 1, 2, 3, 4]
+    assert [s["num"] for s in plan["stages"]] == [0, 1, 2, 3, 4, 5, 6]
     nums = [w["num"] for _, w in weeks(plan)]
-    assert nums == list(range(0, 79))
-    assert [s["color"] for s in plan["stages"]][0] == "#ff8c00"
+    assert nums == list(range(0, 91))
+    assert [s["color"] for s in plan["stages"]][:5] == ["#ff8c00", "#00e5ff", "#39ff14", "#b15cff", "#ff2e63"]
+    assert plan["version"] == 2
 
 
 def test_week_topics_and_stages(plan):
@@ -22,9 +23,13 @@ def test_week_topics_and_stages(plan):
     assert by_num[25][0] == 3 and by_num[31][1]["title"] == "Eskalacja uprawnień Linux i Windows"
     assert by_num[32][1]["title"] == "Active Directory"
     assert by_num[52][1]["title"] == "Maszyny HTB i przygotowanie do certyfikatu"
-    assert by_num[53][0] == 4 and by_num[64][1]["title"] == "Kurs i egzamin PNPT"
-    assert by_num[65][1]["title"] == by_num[68][1]["title"] == "Przykładowy raport"
-    assert by_num[69][1]["title"] == by_num[78][1]["title"] == "Aplikowanie i rozmowy"
+    assert by_num[53][0] == 4 and by_num[53][1]["title"] == "Ścieżka Penetration Tester (HTB Academy)"
+    assert by_num[64][1]["title"] == "Egzamin CPTS i raport"
+    assert by_num[65][0] == 5 and by_num[65][1]["title"] == "Jak działają aplikacje z LLM"
+    assert by_num[65][1]["id"] == "ai65" and by_num[76][1]["title"] == "OWASP LLM Top 10, ATLAS i bug bounty AI"
+    assert by_num[77][0] == 6 and by_num[77][1]["title"] == by_num[80][1]["title"] == "Przykładowy raport"
+    assert by_num[81][1]["title"] == by_num[90][1]["title"] == "Aplikowanie i rozmowy"
+    assert all(w["can_do"] for st, w in weeks(plan) if st in (4, 5))
 
 
 def test_week0_prep(plan):
@@ -71,9 +76,11 @@ def test_materials_and_exam(plan):
     s = plan["stages"]
     assert "https://overthewire.org/wargames/bandit/" in [m["url"] for m in s[1]["materials"]]
     assert "https://ippsec.rocks" in [m["url"] for m in s[3]["materials"]]
-    assert "https://nofluffjobs.com" in [m["url"] for m in s[4]["materials"]]
-    assert [m["url"] for m in plan["always_materials"]] == ["https://book.hacktricks.wiki",
-                                                            "https://github.com/swisskyrepo/PayloadsAllTheThings"]
+    assert "https://nofluffjobs.com" in [m["url"] for m in s[6]["materials"]]
+    llm = [m["url"] for m in s[5]["materials"]]
+    for u in ["https://portswigger.net/web-security/llm-attacks", "https://genai.owasp.org", "https://gandalf.lakera.ai"]:
+        assert u in llm
+    assert plan["always_materials"][0]["url"] == "https://book.hacktricks.wiki"
     assert all(st["exam"] for st in s)
     assert all(w.get("can_do") for _, w in weeks(plan) if 1 <= w["num"] <= 8)
 
@@ -86,3 +93,15 @@ def test_hints(plan):
     assert kod.startswith("Np.")
     assert "Quiz" in step_hint("notatki", w["title"], w["days"][4]["steps"][1])
     assert step_hint("lab", "Nieznany temat", {"type": "blok", "text": "Blok"}).endswith("Nieznany temat")
+
+
+def test_cost_policy_single_paid_subscription(plan):
+    """Wszystkie materiały darmowe poza jednym abonamentem (HTB Academy); brak PNPT/TCM płatnych."""
+    paid = [m for s in plan["stages"] for m in s["materials"] if m.get("paid")]
+    assert paid and all("academy.hackthebox.com" in m["url"] for m in paid)
+    urls = [m["url"] for s in plan["stages"] for m in s["materials"]] + [m["url"] for m in plan["always_materials"]]
+    assert not any("tcm-sec.com" in u for u in urls)
+    buy = [st for _, _, d in iter_days(plan) for st in d["steps"] if st["id"] == "t24-ndz-kup"]
+    assert len(buy) == 1 and "jedyny płatny" in buy[0]["text"]
+    texts = " ".join(st["text"] for _, w in weeks(plan) for d in w["days"] for st in d["steps"])
+    assert "PNPT" not in texts

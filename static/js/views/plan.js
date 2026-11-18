@@ -6,7 +6,7 @@ import { startSession } from '../timercore.js';
 import { debounce, download, h, sortable, uid } from '../util.js';
 
 const WEEKDAYS = ['pon', 'wt', 'sr', 'czw', 'pt', 'sob', 'ndz'];
-const BOSS_FACES = ['🤖', '👾', '🐉', '💀', '👹'];
+const BOSS_FACES = ['🔧', '👾', '🐉', '💀', '👹', '🤖', '🕴️'];
 const hintCache = new Map();
 
 async function hintsFor(type, topic) {
@@ -70,7 +70,7 @@ export async function render(root) {
     sortable(tabs, plan.stages, () => { selStage = 0; touch(); draw(); });
     tabs.append(h('button', { class: 'btn ghost small', onClick: () => {
       const num = Math.max(-1, ...plan.stages.map((s) => s.num ?? 0)) + 1;
-      plan.stages.push({ id: uid('e'), num, title: 'Nowy etap', color: meta.stage_colors[num % 5] || '#00e5ff', boss: 'Nowy boss', materials: [], exam: [], weeks: [] });
+      plan.stages.push({ id: uid('e'), num, title: 'Nowy etap', color: meta.stage_colors[num % meta.stage_colors.length] || '#00e5ff', boss: 'Nowy boss', materials: [], exam: [], weeks: [] });
       selStage = plan.stages.length - 1; touch(); draw();
     } }, '＋ Etap'));
     body.append(tabs, stageBox);
@@ -159,13 +159,15 @@ export async function render(root) {
   function materialsList(arr) {
     const list = h('div', { class: 'sortable' }, arr.map((m) => h('div', { class: 'mat-row' }, handle(),
       inp(m, 'title', { placeholder: 'Nazwa' }), inp(m, 'url', { placeholder: 'https://…', type: 'url' }),
+      h('button', { class: `iconbtn paid-toggle ${m.paid ? 'on' : ''}`, title: m.paid ? 'Płatne — kliknij, by oznaczyć jako darmowe' : 'Darmowe — kliknij, by oznaczyć jako płatne',
+        onClick: (e) => { m.paid = !m.paid; e.currentTarget.classList.toggle('on', m.paid); e.currentTarget.title = m.paid ? 'Płatne' : 'Darmowe'; touch(); } }, '💰'),
       h('a', { href: m.url, target: '_blank', rel: 'noopener', class: 'iconbtn', title: 'Otwórz' }, '↗'),
       del('Usuń link', () => { arr.splice(arr.indexOf(m), 1); structural(); }))));
     sortable(list, arr, structural);
     return h('div', {}, list, h('button', { class: 'btn small ghost', onClick: () => { arr.push({ title: '', url: 'https://' }); structural(); } }, '＋ Link'));
   }
   function materialsCard(s) {
-    return h('div', { class: 'card' }, h('h3', {}, '📚 Materiały etapu'), h('p', { class: 'tiny muted', style: { marginTop: 0 } }, 'Pokazywane przy każdym dniu tego etapu.'),
+    return h('div', { class: 'card' }, h('h3', {}, '📚 Materiały etapu'), h('p', { class: 'tiny muted', style: { marginTop: 0 } }, 'Pokazywane przy każdym dniu tego etapu. 💰 = płatne (zasada: max 1 płatny abonament).'),
       materialsList(s.materials),
       h('details', { class: 'fold' }, h('summary', {}, '🌐 Materiały „zawsze” (wszystkie etapy)'), h('div', { class: 'fold-body' }, materialsList(plan.always_materials))));
   }

@@ -55,10 +55,10 @@ def test_apply_replaces_existing_week(plan):
 
 
 def test_apply_creates_new_week(plan):
-    res = importer.apply_weeks(plan, importer.parse_markdown("## Tydzień 80\n### Pt\n- [ ] Bonus (10 min)\n"))
+    res = importer.apply_weeks(plan, importer.parse_markdown("## Tydzień 95\n### Pt\n- [ ] Bonus (10 min)\n"))
     assert res["summary"][0]["created"]
     last = res["plan"]["stages"][-1]["weeks"][-1]
-    assert last["num"] == 80 and last["days"][0]["weekday"] == "pt"
+    assert last["num"] == 95 and last["days"][0]["weekday"] == "pt"
 
 
 def test_json_week_import(plan):
@@ -94,7 +94,7 @@ def test_export_roundtrip(plan):
     assert "## Tydzień 1: Linux nawigacja i pliki" in md
     assert "- [x] Rozgrzewka (5 min)" in md
     weeks = importer.parse_markdown(md)
-    assert len(weeks) == 79
+    assert len(weeks) == 91
     w1 = next(w for w in weeks if w["num"] == 1)
     assert w1["title"] == "Linux nawigacja i pliki"
     st = w1["days"][0]["steps"]
