@@ -1,0 +1,68 @@
+// Ustawienia: dźwięki, tryb spokojny, czcionka, vault, seria, powiadomienia, instalacja.
+import { GET, POST, PUT, state } from '../api.js';
+import { askNotifications, confetti, glitch, notify, sound, toast, toastError } from '../fx.js';
+import { debounce, h } from '../util.js';
+
+export async function render(root) {
+  const s = await GET('/api/settings');
+  const put = async (patch) => {
+    try { const r = await PUT('/api/settings', patch); if (r.vault_resolved) vaultInfo.textContent = r.vault_resolved; } catch (e) { toastError(e.message); }
+  };
+  const toggle = (key, label, desc) => {
+    const el = h('input', { type: 'checkbox', class: 'switch', checked: s[key], onChange: () => put({ [key]: el.checked }) });
+    return h('label', { class: 'row', style: { justifyContent: 'space-between', padding: '.5rem 0', borderBottom: '1px solid var(--border)' } },
+      h('div', {}, h('div', { style: { fontWeight: 600 } }, label), h('div', { class: 'tiny muted' }, desc)), el);
+  };
+  const fontVal = h('span', { class: 'mono' }, `${s.font_size}px`);
+  const font = h('input', { type: 'range', min: 12, max: 24, value: s.font_size, style: { width: '200px' } });
+  const putFont = debounce((v) => put({ font_size: v }), 300);
+  font.addEventListener('input', () => { fontVal.textContent = `${font.value}px`; document.documentElement.style.fontSize = `${font.value}px`; putFont(Number(font.value)); });
+  const vaultIn = h('input', { type: 'text', value: s.vault_path, placeholder: './vault albo /home/ja/Obsidian/Cyber' });
+  const vaultInfo = h('span', { class: 'mono' }, s.vault_resolved);
+  vaultIn.addEventListener('change', () => put({ vault_path: vaultIn.value.trim() }).then(() => toast('Zmieniono folder vaulta', { icon: '📁' })));
+  const minDays = h('input', { type: 'number', min: 1, max: 7, value: s.min_days_per_week, onChange: () => put({ min_days_per_week: Number(minDays.value) }) });
+  const port = h('input', { type: 'number', min: 1024, max: 65535, value: s.port, style: { width: '7em' }, onChange: () => put({ port: Number(port.value) }) });
+  const installBtn = h('button', { class: 'btn small', disabled: !window.cqInstallPrompt, onClick: async () => {
+    if (!window.cqInstallPrompt) return;
+    window.cqInstallPrompt.prompt();
+    await window.cqInstallPrompt.userChoice;
+    window.cqInstallPrompt = null; installBtn.disabled = true;
+  } }, '⬇ Zainstaluj jako aplikację (PWA)');
+  const onInstallable = () => { installBtn.disabled = false; };
+  window.addEventListener('cq:installable', onInstallable);
+  const isLinux = (state.meta && state.meta.platform) === 'Linux';
+
+  root.append(h('h1', { class: 'view-title' }, '⚙️ Ustawienia', h('span', { class: 'sub' }, 'zapis automatyczny')),
+    h('div', { class: 'grid cols-2' },
+      h('div', { class: 'card' }, h('h3', {}, 'Wygląd i efekty'),
+        toggle('sounds', 'Dźwięki', 'Sygnały timera, nagrody, nowy poziom'),
+        toggle('calm', 'Tryb spokojny', 'Bez animacji, konfetti i efektu glitch'),
+        toggle('notifications', 'Powiadomienia systemowe', 'Po zakończeniu każdego kroku sesji'),
+        h('div', { class: 'row', style: { padding: '.6rem 0' } }, h('span', { style: { fontWeight: 600, flex: 1 } }, 'Wielkość czcionki'), font, fontVal),
+        h('div', { class: 'row', style: { marginTop: '.5rem' } },
+          h('button', { class: 'btn small ghost', onClick: () => sound('day', true) }, '🔊 Test dźwięku'),
+          h('button', { class: 'btn small ghost', onClick: async () => { const p = await askNotifications(); if (p === 'granted') notify('Cyber Quest', 'Powiadomienia działają ✓'); else toast(`Powiadomienia: ${p === 'denied' ? 'zablokowane w przeglądarce' : p}`, { icon: '🔕' }); } }, '🔔 Test powiadomień'),
+          h('button', { class: 'btn small ghost', onClick: () => { confetti(); setTimeout(() => glitch('LEVEL UP', 'test efektu'), 300); } }, '🎉 Test efektów'))),
+      h('div', { class: 'card' }, h('h3', {}, 'Notatki i seria'),
+        h('label', { class: 'field' }, 'Folder vaulta (np. vault Obsidiana)', vaultIn),
+        h('div', { class: 'tiny muted', style: { margin: '.3rem 0 1rem' } }, 'Ścieżka: ', vaultInfo),
+        h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Seria: min. dni nauki w tygodniu'), minDays),
+        h('div', { class: 'row', style: { marginTop: '1rem' } }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Pauza (urlop) — zamraża serię'),
+          h('input', { type: 'checkbox', class: 'switch', checked: state.summary.paused, onChange: (e) => POST('/api/pause', { on: e.target.checked }).catch((err) => toastError(err.message)) })))),
+    h('div', { class: 'grid cols-2', style: { marginTop: '1rem' } },
+      h('div', { class: 'card' }, h('h3', {}, 'Instalacja'),
+        h('div', { class: 'row' }, installBtn),
+        h('p', { class: 'tiny muted' }, 'W Chrome/Chromium/Edge: ikona instalacji w pasku adresu. Aplikacja PWA otwiera się pod tym samym adresem, więc najlepiej trzymać stały port.'),
+        h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Preferowany port (od następnego uruchomienia)'), port),
+        isLinux ? h('div', { class: 'row', style: { marginTop: '.8rem' } }, h('button', { class: 'btn small', onClick: async () => {
+          try { const r = await POST('/api/system/install-desktop'); toast(h('div', {}, h('b', {}, 'Dodano do menu KDE'), h('div', { class: 'tiny mono' }, r.path)), { icon: '🐧' }); } catch (e) { toastError(e.message); }
+        } }, '🐧 Dodaj do menu KDE (.desktop)')) : null),
+      h('div', { class: 'card' }, h('h3', {}, 'Dane'),
+        h('div', { class: 'small' }, 'Folder danych: ', h('span', { class: 'mono' }, s.data_dir)),
+        h('div', { class: 'small muted', style: { margin: '.4rem 0' } }, 'plan.json, progress.json, time_log.json, settings.json — zapis atomowy, kopia przy każdym starcie (ostatnie 10).'),
+        h('details', { class: 'fold' }, h('summary', {}, `Kopie zapasowe (${s.backups.length})`), h('div', { class: 'fold-body mono tiny' }, s.backups.slice().reverse().map((b) => h('div', {}, `data/backups/${b}/`)))),
+        h('div', { class: 'row', style: { marginTop: '.8rem' } },
+          h('a', { class: 'btn small ghost', href: '/api/export/json', download: 'cyber-quest-plan.json' }, '⬇ Plan JSON'),
+          h('a', { class: 'btn small ghost', href: '/api/export/markdown', download: 'cyber-quest-plan.md' }, '⬇ Plan Markdown')))));
+  return () => window.removeEventListener('cq:installable', onInstallable);
+}

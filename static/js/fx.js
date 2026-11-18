@@ -1,0 +1,159 @@
+// Efekty: dźwięki (WebAudio), konfetti, glitch, toasty, powiadomienia.
+import { state } from './api.js';
+import { h } from './util.js';
+
+const settings = () => (state.summary && state.summary.settings) || { sounds: true, calm: false, notifications: true };
+const calm = () => !!settings().calm || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------------------------------------------------------- dźwięki
+let ctx = null;
+function audio() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+function tone(freq, start, dur, { type = 'square', vol = 0.06, slide = 0 } = {}) {
+  const a = audio(); if (!a) return;
+  const t0 = a.currentTime + start;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t0 + dur);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+
+const SOUNDS = {
+  click: () => tone(880, 0, 0.05, { type: 'triangle', vol: 0.04 }),
+  step: () => { tone(660, 0, 0.09, { type: 'triangle' }); tone(990, 0.08, 0.14, { type: 'triangle' }); },
+  timer: () => { [0, 0.25, 0.5].forEach((t) => tone(1046, t, 0.16, { type: 'sine', vol: 0.12 })); },
+  day: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, i * 0.09, 0.22, { type: 'square', vol: 0.05 })); tone(1568, 0.5, 0.5, { type: 'triangle', vol: 0.06 }); },
+  level: () => { for (let i = 0; i < 6; i++) tone(200 + i * 160, i * 0.06, 0.12, { type: 'sawtooth', vol: 0.04, slide: 300 }); tone(1760, 0.42, 0.6, { type: 'square', vol: 0.05 }); },
+  loot: () => { tone(988, 0, 0.08, { type: 'square', vol: 0.05 }); tone(1319, 0.08, 0.25, { type: 'square', vol: 0.05 }); },
+  badge: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.07, 0.18, { type: 'triangle', vol: 0.07 })); },
+  hit: () => tone(180, 0, 0.18, { type: 'sawtooth', vol: 0.08, slide: -120 }),
+  boss: () => { [196, 247, 294, 392, 494, 587, 784].forEach((f, i) => tone(f, i * 0.1, 0.3, { type: 'sawtooth', vol: 0.05 })); },
+};
+
+export function sound(name, force = false) {
+  if (!force && !settings().sounds) return;
+  try { (SOUNDS[name] || SOUNDS.click)(); } catch (_) { /* brak audio */ }
+}
+
+// ---------------------------------------------------------------- toasty
+export function toast(content, { icon = '', kind = '', color = '', timeout = 4200 } = {}) {
+  const root = document.getElementById('toasts');
+  const t = h('div', { class: `toast ${kind}`, style: color ? { '--c': color } : null, role: 'status' },
+    icon ? h('span', { class: 'ti' }, icon) : null, h('div', {}, content));
+  root.append(t);
+  while (root.children.length > 5) root.firstChild.remove();
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, timeout);
+  t.addEventListener('click', () => t.remove());
+  return t;
+}
+export const toastError = (msg) => toast(msg, { icon: '⚠️', kind: 'err', timeout: 6000 });
+
+export function floatXP(n, x, y) {
+  if (!n) return;
+  const el = h('div', { class: 'xp-float', style: { left: (x ?? window.innerWidth / 2) + 'px', top: (y ?? 90) + 'px' } }, `${n > 0 ? '+' : ''}${n} XP`);
+  if (n < 0) el.style.color = 'var(--pink)';
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1400);
+}
+
+// ---------------------------------------------------------------- konfetti
+const COLORS = ['#00e5ff', '#39ff14', '#ff2e63', '#b15cff', '#ffe600', '#ff8c00'];
+export function confetti(amount = 160) {
+  if (calm()) return;
+  const cv = document.getElementById('confetti');
+  const c = cv.getContext('2d');
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const parts = Array.from({ length: amount }, () => ({
+    x: cv.width / 2 + (Math.random() - 0.5) * cv.width * 0.3, y: cv.height * 0.35,
+    vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4, s: 4 + Math.random() * 6,
+    r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, c: COLORS[(Math.random() * COLORS.length) | 0],
+    shape: Math.random() < 0.3 ? 'txt' : 'rect', ch: Math.random() < 0.5 ? '0' : '1',
+  }));
+  const start = performance.now();
+  function frame(now) {
+    const t = now - start;
+    c.clearRect(0, 0, cv.width, cv.height);
+    for (const p of parts) {
+      p.vy += 0.42; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.globalAlpha = Math.max(0, 1 - t / 3000); c.translate(p.x, p.y); c.rotate(p.r);
+      c.fillStyle = p.c; c.shadowColor = p.c; c.shadowBlur = 8;
+      if (p.shape === 'txt') { c.font = `bold ${p.s * 2.4}px monospace`; c.fillText(p.ch, 0, 0); }
+      else c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      c.restore();
+    }
+    if (t < 3000) requestAnimationFrame(frame); else c.clearRect(0, 0, cv.width, cv.height);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- glitch
+export function glitch(text, sub = '', ms = 2600) {
+  const ov = document.getElementById('glitch-overlay');
+  if (calm()) { toast(h('div', {}, h('b', {}, text), h('div', { class: 'small' }, sub)), { icon: '⬆️', color: 'var(--green)' }); return; }
+  ov.innerHTML = '';
+  ov.append(h('div', { class: 'gl', 'data-text': text }, text), h('div', { class: 'gs' }, sub));
+  ov.classList.remove('hidden');
+  setTimeout(() => ov.classList.add('hidden'), ms);
+}
+
+// ---------------------------------------------------------------- powiadomienia
+export async function askNotifications() {
+  if (!('Notification' in window)) return 'unsupported';
+  if (Notification.permission === 'default') return Notification.requestPermission();
+  return Notification.permission;
+}
+
+export function notify(title, body) {
+  if (!settings().notifications || !('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const n = new Notification(title, { body, icon: '/static/icons/icon-192.png', tag: 'cyber-quest', renotify: true });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch (_) {
+    navigator.serviceWorker?.ready.then((reg) => reg.showNotification(title, { body, icon: '/static/icons/icon-192.png' })).catch(() => {});
+  }
+}
+
+// ---------------------------------------------------------------- zdarzenia gry
+const RARITY_COLOR = { 'zwykły': '#9fb3c8', 'rzadki': 'var(--blue)', 'epicki': 'var(--purple)', 'legendarny': 'var(--orange)' };
+
+export function handleEvents(ev, origin) {
+  if (!ev) return;
+  const at = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+  if (ev.xp_gain) floatXP(ev.xp_gain, at ? at.left + at.width / 2 : undefined, at ? at.top : undefined);
+  let delay = 0;
+  if (ev.loot) {
+    sound('loot');
+    toast(h('div', {}, h('b', {}, 'LOOT! '), `${ev.loot.name} `, h('span', { class: 'chip', style: { '--c': RARITY_COLOR[ev.loot.rarity] } }, ev.loot.rarity), h('div', { class: 'small muted' }, `+${ev.loot.xp} XP bonusu`)),
+      { icon: '🎁', color: RARITY_COLOR[ev.loot.rarity] });
+    delay += 400;
+  }
+  if (ev.day_completed) {
+    setTimeout(() => { sound('day'); confetti(); toast(h('div', {}, h('b', {}, 'Dzień ukończony!'), h('div', { class: 'small' }, 'Następny czeka w „Dziś”. Dobra robota.')), { icon: '🎉', color: 'var(--green)' }); }, delay);
+    delay += 600;
+  }
+  if (ev.boss_defeated) {
+    setTimeout(() => { sound('boss'); confetti(260); glitch('BOSS POKONANY', '+250 XP'); }, delay);
+    delay += 2800;
+  }
+  if (ev.level_up) {
+    const L = ev.level_up;
+    setTimeout(() => { sound('level'); glitch(`LEVEL ${L.level}`, L.title); }, delay);
+    delay += 2800;
+  }
+  for (const b of ev.new_badges || []) {
+    setTimeout(() => { sound('badge'); toast(h('div', {}, h('div', { class: 'tiny muted' }, 'NOWA ODZNAKA'), h('b', {}, b.name), h('div', { class: 'small muted' }, b.desc)), { icon: b.icon, color: 'var(--yellow)', timeout: 5500 }); }, delay);
+    delay += 500;
+  }
+}

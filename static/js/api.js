@@ -1,0 +1,58 @@
+// Klient API + wspólny stan aplikacji.
+
+export const state = {
+  summary: null,
+  meta: null,
+  timer: null,          // widok timera z serwera
+  timerAt: 0,           // performance.now() w chwili odebrania
+  listeners: new Set(),
+};
+
+export function onSummary(fn) { state.listeners.add(fn); return () => state.listeners.delete(fn); }
+
+export function setSummary(s) {
+  if (!s) return;
+  state.summary = s;
+  if (s.timer) setTimer(s.timer);
+  for (const fn of state.listeners) { try { fn(s); } catch (e) { console.error(e); } }
+}
+
+export function setTimer(t) {
+  state.timer = t;
+  state.timerAt = performance.now();
+}
+
+let eventHandler = () => {};
+export function setEventHandler(fn) { eventHandler = fn; }
+
+export async function api(method, url, body) {
+  const opts = { method, headers: {} };
+  if (body !== undefined) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  let res;
+  try {
+    res = await fetch(url, opts);
+  } catch (e) {
+    throw new Error('Brak połączenia z serwerem Cyber Quest. Czy aplikacja działa?');
+  }
+  const ct = res.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await res.json() : await res.text();
+  if (!res.ok) {
+    let msg = (data && data.detail) || `Błąd ${res.status}`;
+    if (Array.isArray(msg)) msg = msg.map((m) => m.msg).join('; ');
+    throw new Error(msg);
+  }
+  if (data && typeof data === 'object') {
+    if (data.timer) setTimer(data.timer);
+    if (data.summary) setSummary(data.summary);
+    if (data.events) eventHandler(data.events);
+  }
+  return data;
+}
+
+export const GET = (u) => api('GET', u);
+export const POST = (u, b = {}) => api('POST', u, b);
+export const PUT = (u, b = {}) => api('PUT', u, b);
+export const DEL = (u) => api('DELETE', u);

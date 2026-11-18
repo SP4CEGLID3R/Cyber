@@ -117,6 +117,7 @@ def today_day(plan: dict, progress: dict) -> tuple[dict, dict, dict] | None:
 
 def day_ref(stage: dict, week: dict, day: dict) -> dict:
     return {"day_id": day["id"], "week_id": week["id"], "stage_id": stage["id"], "day_type": day.get("type", ""),
+            "stage_color": stage.get("color", ""),
             "week_num": week.get("num"), "stage_num": stage.get("num"), "day_title": day.get("title", ""),
             "topic": week.get("title", "")}
 

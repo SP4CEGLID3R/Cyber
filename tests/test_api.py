@@ -83,7 +83,7 @@ def test_plan_put_import_export(client):
     assert client.put("/api/plan", json={"plan": bad}).status_code == 400
     md = "## Tydzień 2\n### Pon\n- [x] Rozgrzewka (5 min)\n- [ ] Lab (55 min)\n"
     prev = client.post("/api/import/markdown", json={"text": md}).json()
-    assert prev["applied"] is False and prev["summary"][0]["steps"] == 2
+    assert prev["applied"] is False and prev["result"][0]["steps"] == 2
     r = client.post("/api/import/markdown", json={"text": md, "apply": True}).json()
     assert r["applied"] and r["events"]["xp_gain"] >= 10
     assert [s["minutes"] for s in client.get("/api/day/t2-pon").json()["day"]["steps"]] == [5, 55]

@@ -321,3 +321,20 @@ def step_hint(day_type: str, topic: str, step: dict) -> str:
     if idea:
         return f"Np. {idea}"
     return f"Np. konkretne ćwiczenie z tematu: {topic}"
+
+
+def template_day(weekday: str, day_type: str, topic: str) -> dict:
+    """Nowy dzień wg szablonu rytmu (z unikalnymi id) — do edytora planu."""
+    did = new_id("d")
+    minutes = 120 if day_type in ("maszyna", "portfolio") else 60
+    steps = session_steps(did, weekday or "pon", day_type, minutes) if day_type != "prep" else []
+    for s in steps:
+        s["id"] = new_id("k")
+    return {"id": did, "weekday": weekday, "type": day_type, "title": day_title(weekday, day_type, topic) if day_type in DAY_TYPES else topic,
+            "steps": steps}
+
+
+def template_week(num: int, topic: str) -> dict:
+    """Nowy tydzień wg szablonu rytmu (Pon–Ndz)."""
+    return {"id": new_id("t"), "num": num, "title": topic, "can_do": CAN_DO.get(topic, ""),
+            "days": [template_day(w, t, topic) for w, t, _ in RHYTHM]}

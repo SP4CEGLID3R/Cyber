@@ -16,7 +16,8 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 
 from . import gitops, importer, logic, timer
-from .plan_gen import DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint
+from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
+                       template_day, template_week)
 from .storage import Store
 from .vault import TEMPLATES, Vault, VaultError
 
@@ -219,6 +220,20 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             A.save("progress.json")
         return A.respond(ctx)
 
+    @api.get("/api/plan/template-week")
+    def tpl_week(num: int = 1, topic: str = "Nowy temat"):
+        return template_week(num, topic)
+
+    @api.get("/api/plan/template-day")
+    def tpl_day(weekday: str = "pon", type: str = "lab", topic: str = ""):
+        if type not in DAY_TYPES:
+            raise HTTPException(400, "Nieznany typ dnia")
+        return template_day(weekday, type, topic)
+
+    @api.get("/api/hints")
+    def hints(day_type: str = "lab", topic: str = ""):
+        return {t: step_hint(day_type, topic, {"type": t, "text": t}) for t in STEP_TYPES}
+
     @api.post("/api/steps/{step_id}")
     def toggle_step(step_id: str, payload: dict = Body(...)):
         with A.mutation() as ctx:
@@ -268,7 +283,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             plan = importer.ensure_ids(parsed["plan"])
             importer.validate_plan(plan)
             weeks = sum(len(s.get("weeks", [])) for s in plan["stages"])
-            info = {"kind": "plan", "summary": [{"stages": len(plan["stages"]), "weeks": weeks}]}
+            info = {"kind": "plan", "result": [{"stages": len(plan["stages"]), "weeks": weeks}]}
             if apply:
                 with A.mutation() as ctx:
                     A.store.write("plan.json", plan)
@@ -277,7 +292,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                 return {**A.respond(ctx), **info, "applied": True}
             return {**info, "applied": False}
         res = importer.apply_weeks(A.plan, parsed["weeks"])
-        info = {"kind": "weeks", "summary": res["summary"]}
+        info = {"kind": "weeks", "result": res["summary"]}
         if apply:
             with A.mutation() as ctx:
                 A.store.write("plan.json", res["plan"])

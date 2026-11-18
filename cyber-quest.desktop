@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Cyber Quest
+GenericName=Plan nauki cyberbezpieczeństwa
+Comment=Śledzenie planu nauki cyberbezpieczeństwa
+# Najprościej: uruchom `python app.py --install-desktop`, który wpisze tu poprawne ścieżki.
+Exec=python3 /ŚCIEŻKA/DO/cyber-quest/app.py
+Path=/ŚCIEŻKA/DO/cyber-quest
+Icon=/ŚCIEŻKA/DO/cyber-quest/static/icons/icon-512.png
+Terminal=false
+Categories=Education;Development;
+Keywords=cyber;security;nauka;plan;
+StartupNotify=true
