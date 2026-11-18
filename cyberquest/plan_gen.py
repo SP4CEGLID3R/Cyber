@@ -29,23 +29,23 @@ STEP_TYPES = ["rozgrzewka", "blok", "przerwa", "dziennik", "zadanie"]
 
 # 0 pomarańczowy, 1 cyjan, 2 zielony neon, 3 fioletowy, 4 różowo-czerwony, 5 złoty (LLM), 6 różowy (praca)
 STAGE_COLORS = ["#ff8c00", "#00e5ff", "#39ff14", "#b15cff", "#ff2e63", "#ffd400", "#ff5fa2"]
-PLAN_VERSION = 2
+PLAN_VERSION = 3
 
 RHYTHM = [  # (dzień tygodnia, typ dnia, minuty)
     ("pon", "lab", 60), ("wt", "lab", 60), ("sr", "kod", 60), ("czw", "lab", 60),
     ("pt", "notatki", 60), ("sob", "maszyna", 120), ("ndz", "portfolio", 120),
 ]
 
-# Zasada kosztów: wszystko darmowe + JEDEN płatny abonament (HTB Academy Silver Annual od tygodnia 25,
-# zawiera voucher na egzamin CPTS). Materiały płatne mają "paid": True.
+# Zasada kosztów: wszystko darmowe + JEDEN miesięczny abonament (TryHackMe Premium, tylko tygodnie 25–64,
+# potem anulowany). Egzamin PT1 opłacany z oszczędności odkładanych co miesiąc. Płatne mają "paid": True.
 ALWAYS_MATERIALS = [
     {"title": "HackTricks", "url": "https://book.hacktricks.wiki"},
     {"title": "PayloadsAllTheThings", "url": "https://github.com/swisskyrepo/PayloadsAllTheThings"},
     {"title": "CyberChef", "url": "https://gchq.github.io/CyberChef/"},
 ]
 
-HTB_ACADEMY = {"title": "HTB Academy — jedyny płatny abonament (Silver Annual od tyg. 25)",
-               "url": "https://academy.hackthebox.com", "paid": True}
+THM_PREMIUM = {"title": "TryHackMe Premium — jedyny abonament (miesięczny, tylko tyg. 25–64)",
+               "url": "https://tryhackme.com/pricing", "paid": True}
 
 STAGE_DEFS: list[dict[str, Any]] = [
     {
@@ -105,7 +105,8 @@ STAGE_DEFS: list[dict[str, Any]] = [
         "title": "Infrastruktura i Active Directory",
         "boss": "Lisz Domeny",
         "materials": [
-            dict(HTB_ACADEMY),
+            dict(THM_PREMIUM),
+            {"title": "Wreath — darmowa sieć do pivotingu (TryHackMe)", "url": "https://tryhackme.com/room/wreath"},
             {"title": "Hack The Box (darmowe aktywne maszyny)", "url": "https://app.hackthebox.com"},
             {"title": "VulnHub (darmowe maszyny z publicznymi writeupami)", "url": "https://www.vulnhub.com"},
             {"title": "GOAD — darmowe laboratorium AD", "url": "https://github.com/Orange-Cyberdefense/GOAD"},
@@ -124,18 +125,18 @@ STAGE_DEFS: list[dict[str, Any]] = [
         ],
     },
     {
-        "title": "Certyfikat CPTS",
+        "title": "Certyfikat PT1",
         "boss": "Władca Egzaminu",
         "materials": [
-            {"title": "Ścieżka Penetration Tester (HTB Academy)", "url": "https://academy.hackthebox.com/path/preview/penetration-tester", "paid": True},
-            {"title": "Egzamin HTB CPTS (voucher w Silver Annual)", "url": "https://academy.hackthebox.com/preview/certifications/htb-certified-penetration-testing-specialist", "paid": True},
-            {"title": "SysReptor — darmowe raportowanie (szablon CPTS)", "url": "https://docs.sysreptor.com"},
+            {"title": "Ścieżka Jr Penetration Tester (w abonamencie)", "url": "https://tryhackme.com/path/outline/jrpenetrationtester", "paid": True},
+            {"title": "Egzamin PT1 (opłacany z oszczędności)", "url": "https://tryhackme.com/certification/junior-penetration-tester", "paid": True},
+            {"title": "SysReptor — darmowe raportowanie", "url": "https://docs.sysreptor.com"},
             {"title": "Publiczne raporty z pentestów", "url": "https://github.com/juliocesarfort/public-pentesting-reports"},
         ],
         "exam": [
-            "Ukończona ścieżka Penetration Tester w HTB Academy",
-            "Zdany egzamin CPTS",
-            "Raport z egzaminu przygotowany w SysReptor",
+            "Ukończona ścieżka Jr Penetration Tester na TryHackMe",
+            "Zdany egzamin PT1",
+            "Raport ćwiczeniowy z laboratorium przygotowany w SysReptor",
         ],
     },
     {
@@ -209,8 +210,8 @@ def _weeks_spec() -> list[tuple[int, int, str]]:
     for t in s3:
         for _ in range(7):
             spec.append((3, w, t)); w += 1
-    for t, n in (("Ścieżka Penetration Tester (HTB Academy)", 6), ("Powtórki: AD, pivoting i web", 3),
-                 ("Egzamin CPTS i raport", 3)):
+    for t, n in (("Ścieżka Jr Penetration Tester (TryHackMe)", 6), ("Powtórki: AD, pivoting i web", 3),
+                 ("Egzamin PT1 i raport", 3)):
         for _ in range(n):
             spec.append((4, w, t)); w += 1
     for t in LLM_TOPICS:
@@ -256,7 +257,7 @@ PREP_DAYS: list[tuple[str, list[tuple[str, int, str]]]] = [
         ("Konto TryHackMe", 5, "https://tryhackme.com"),
         ("Konto PortSwigger Academy", 5, "https://portswigger.net/web-security"),
         ("Konto Hack The Box", 5, "https://app.hackthebox.com"),
-        ("Konto HTB Academy (darmowe; abonament dopiero w tygodniu 25)", 5, "https://academy.hackthebox.com"),
+        ("Konto HTB Academy (opcjonalnie, darmowe konto)", 5, "https://academy.hackthebox.com"),
         ("Konto GitHub", 5, "https://github.com"),
         ("Konto Intigriti", 5, "https://www.intigriti.com"),
         ("Dołączenie do Discordów TryHackMe i Hack The Box", 10, ""),
@@ -267,6 +268,7 @@ PREP_DAYS: list[tuple[str, list[tuple[str, int, str]]]] = [
         ("Prywatne repo na GitHubie z notatkami", 15, "https://github.com/new"),
         ("README profilu na GitHubie", 20, "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme"),
         ("Plan tygodnia 1", 15, ""),
+        ("Zlecenie stałe ~80–90 zł/mies. na egzamin PT1 (cel: ok. 300 USD do tygodnia 60)", 10, ""),
     ]),
 ]
 
@@ -279,9 +281,9 @@ CAN_DO = {
     "Python sieci": "Używam socket i requests; piszę prosty skaner portów i klienta HTTP.",
     "nmap i Bash": "Skanuję hosty nmapem, interpretuję wyniki i automatyzuję zadania w Bashu.",
     "Pierwsze maszyny": "Przechodzę łatwą maszynę od rekonesansu do roota i piszę writeup.",
-    "Ścieżka Penetration Tester (HTB Academy)": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+    "Ścieżka Jr Penetration Tester (TryHackMe)": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
     "Powtórki: AD, pivoting i web": "Bez notatek przechodzę łańcuch: web → foothold → pivot → AD → Domain Admin.",
-    "Egzamin CPTS i raport": "Zdaję egzamin i oddaję raport, który mógłby trafić do klienta.",
+    "Egzamin PT1 i raport": "Zdaję egzamin PT1 i potrafię opisać znaleziska w raporcie, który mógłby trafić do klienta.",
     "Jak działają aplikacje z LLM": "Tłumaczę tokeny, system prompt, RAG, narzędzia i agentów; uruchamiam lokalny model w Ollamie.",
     "Prompt injection i jailbreaki": "Stosuję bezpośredni prompt injection i jailbreaki oraz wiem, czemu filtry je przepuszczają.",
     "Indirect prompt injection i RAG": "Wstrzykuję instrukcje przez dokumenty i strony, wyciągam dane z RAG i wiem, jak to załatać.",
@@ -307,13 +309,13 @@ TOPIC_IDEAS: dict[str, dict[str, str]] = {
     "API i JWT": {"lab": "laby API i JWT na PortSwigger", "kod": "skrypt łamiący słaby sekret JWT", "maszyna": "testy API w programie bug bounty", "portfolio": "notatka o JWT"},
     "Rekonesans do bug bounty": {"lab": "subdomeny, wayback, ffuf", "kod": "pipeline rekonesansu w Bashu", "maszyna": "rekonesans wybranego programu Intigriti", "portfolio": "opis metodyki rekonesansu"},
     "Projekt i porządki w portfolio": {"lab": "dokończenie zaległych labów", "kod": "projekt: mały skaner webowy", "maszyna": "pełny test wybranego celu", "portfolio": "porządki w README i repozytoriach"},
-    "Eskalacja uprawnień Linux i Windows": {"lab": "moduł HTB Academy o privesc + GTFOBins", "kod": "własny skrypt enumeracyjny", "maszyna": "aktywna maszyna HTB (darmowa) lub VulnHub z privesc", "portfolio": "checklista privesc"},
-    "Active Directory": {"lab": "moduł HTB Academy o AD, Kerberos", "kod": "skrypt parsujący wyniki BloodHound", "maszyna": "darmowa aktywna maszyna HTB z AD albo GOAD", "portfolio": "mapa ataków na AD"},
+    "Eskalacja uprawnień Linux i Windows": {"lab": "pokoje TryHackMe Linux PrivEsc / Windows PrivEsc + GTFOBins", "kod": "własny skrypt enumeracyjny", "maszyna": "aktywna maszyna HTB (darmowa) lub VulnHub z privesc", "portfolio": "checklista privesc"},
+    "Active Directory": {"lab": "pokoje TryHackMe o AD (Active Directory Basics, Attacking Kerberos)", "kod": "skrypt parsujący wyniki BloodHound", "maszyna": "darmowa aktywna maszyna HTB z AD albo GOAD", "portfolio": "mapa ataków na AD"},
     "Domowe laboratorium AD": {"lab": "budowa DC i stacji w VirtualBox (albo GOAD-Light)", "kod": "skrypt PowerShell tworzący użytkowników", "maszyna": "atak na własne laboratorium", "portfolio": "opis laboratorium AD"},
     "Maszyny HTB i przygotowanie do certyfikatu": {"lab": "maszyna VulnHub/aktywna HTB + film IppSec o tej technice", "kod": "automatyzacja notatek z maszyny", "maszyna": "średnia aktywna maszyna HTB (darmowa)", "portfolio": "writeup maszyny wycofanej lub VulnHub"},
-    "Ścieżka Penetration Tester (HTB Academy)": {"lab": "kolejny moduł ścieżki Penetration Tester", "kod": "własne skrypty do enumeracji z modułów", "maszyna": "ćwiczenia „Skills Assessment” z modułu", "portfolio": "ściągi komend z modułów"},
-    "Powtórki: AD, pivoting i web": {"lab": "powtórka modułu, który szedł najgorzej", "kod": "pivoting: ligolo-ng / chisel w swoim laboratorium", "maszyna": "pełny łańcuch na GOAD lub aktywnej maszynie HTB", "portfolio": "uzupełnienie checklisty egzaminacyjnej"},
-    "Egzamin CPTS i raport": {"lab": "praca na środowisku egzaminacyjnym", "kod": "porządkowanie dowodów i zrzutów", "maszyna": "egzamin: kolejne flagi", "portfolio": "raport w SysReptor"},
+    "Ścieżka Jr Penetration Tester (TryHackMe)": {"lab": "kolejny moduł ścieżki Jr Penetration Tester", "kod": "własne skrypty do enumeracji z modułów", "maszyna": "pokój „challenge” kończący moduł", "portfolio": "ściągi komend z modułów"},
+    "Powtórki: AD, pivoting i web": {"lab": "powtórka modułu, który szedł najgorzej", "kod": "pivoting: ligolo-ng / chisel w swoim laboratorium", "maszyna": "sieć Wreath (pivoting) albo pełny łańcuch na GOAD", "portfolio": "uzupełnienie checklisty egzaminacyjnej"},
+    "Egzamin PT1 i raport": {"lab": "próbny egzamin: pełny test w limicie czasu", "kod": "porządkowanie dowodów i zrzutów", "maszyna": "egzamin PT1", "portfolio": "raport w SysReptor"},
     "Jak działają aplikacje z LLM": {"lab": "Ollama: lokalny model, system prompt, temperatura", "kod": "mini-czatbot z RAG w Pythonie na lokalnym modelu", "maszyna": "Gandalf — pierwsze poziomy", "portfolio": "notatka: architektura aplikacji z LLM"},
     "Prompt injection i jailbreaki": {"lab": "Gandalf: kolejne poziomy + notatka o technice", "kod": "skrypt testujący listę payloadów na lokalnym modelu", "maszyna": "Crucible — wyzwania prompt injection", "portfolio": "ściąga technik prompt injection"},
     "Indirect prompt injection i RAG": {"lab": "PortSwigger: laby indirect prompt injection", "kod": "podatna aplikacja RAG + atak przez dokument", "maszyna": "Crucible — wyzwania z wyciekiem danych", "portfolio": "writeup ataku na własny RAG"},
@@ -356,9 +358,14 @@ def day_title(weekday: str, day_type: str, topic: str) -> str:
 
 
 def purchase_step() -> dict:
-    return _step("t24-ndz-kup", "Zakup HTB Academy Silver Annual — jedyny płatny abonament (sprawdź promocje)", 10, "zadanie",
-                 "https://academy.hackthebox.com",
-                 "Voucher na CPTS wygasa razem z abonamentem: egzamin zaplanuj najpóźniej na tydzień 64–76.")
+    return _step("t24-ndz-kup", "Włącz TryHackMe Premium (płatność miesięczna) — jedyny abonament", 10, "zadanie",
+                 "https://tryhackme.com/pricing",
+                 "Płać miesięcznie i anuluj w tygodniu 64. Podczas pauzy (urlop) też możesz go wyłączyć.")
+
+
+def cancel_step() -> dict:
+    return _step("t64-ndz-anuluj", "Anuluj TryHackMe Premium — dalej wszystko jest darmowe", 5, "zadanie",
+                 "https://tryhackme.com/pricing")
 
 
 def generate_plan() -> dict:
@@ -389,10 +396,12 @@ def generate_plan() -> dict:
                 "steps": session_steps(did, weekday, dtype, minutes),
             })
         stages[stage_num]["weeks"].append(week)
-    buy = purchase_step()
-    for d in stages[2]["weeks"][-1]["days"]:
-        if d["id"] == "t24-ndz":
-            d["steps"].append(buy)
+    extra = {"t24-ndz": purchase_step(), "t64-ndz": cancel_step()}
+    for st in stages:
+        for w in st["weeks"]:
+            for d in w["days"]:
+                if d["id"] in extra:
+                    d["steps"].append(extra[d["id"]])
     return {"version": PLAN_VERSION, "always_materials": [dict(m) for m in ALWAYS_MATERIALS], "stages": stages}
 
 

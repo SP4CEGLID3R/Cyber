@@ -34,16 +34,16 @@ def v1_plan() -> dict:
     return p
 
 
-def test_v1_to_v2_structure():
+def test_v1_to_latest_structure():
     p = v1_plan()
     notes = migrate_plan(p)
-    assert notes and p["version"] == 2
+    assert notes and p["version"] == 3
     assert [s["id"] for s in p["stages"]] == ["e0", "e1", "e2", "e3", "e4", "e5", "e6"]
     e4, e5, e6 = p["stages"][4:]
-    assert e4["title"] == "Certyfikat CPTS" and [w["num"] for w in e4["weeks"]] == list(range(53, 65))
-    assert e4["weeks"][0]["title"] == "Ścieżka Penetration Tester (HTB Academy)"
+    assert e4["title"] == "Certyfikat PT1" and [w["num"] for w in e4["weeks"]] == list(range(53, 65))
+    assert e4["weeks"][0]["title"] == "Ścieżka Jr Penetration Tester (TryHackMe)"
     assert "PNPT" not in json.dumps(e4, ensure_ascii=False)
-    assert e4["weeks"][0]["days"][0]["title"].endswith("Ścieżka Penetration Tester (HTB Academy)")
+    assert e4["weeks"][0]["days"][0]["title"].endswith("Ścieżka Jr Penetration Tester (TryHackMe)")
     assert [w["id"] for w in e5["weeks"]][0] == "ai65" and len(e5["weeks"]) == 12
     assert [w["num"] for w in e6["weeks"]] == list(range(77, 91))
     assert e6["weeks"][0]["id"] == "t65"  # stare id zostaje → postęp zachowany
@@ -52,7 +52,12 @@ def test_v1_to_v2_structure():
     assert any(m.get("paid") for m in p["stages"][3]["materials"])
     assert len(p["always_materials"]) == 3
     assert find_day(p, "t24-ndz")[2]["steps"][-1]["id"] == "t24-ndz-kup"
+    assert "TryHackMe" in find_day(p, "t24-ndz")[2]["steps"][-1]["text"]
+    assert find_day(p, "t64-ndz")[2]["steps"][-1]["id"] == "t64-ndz-anuluj"
     assert "darmowe" in find_day(p, "t0-d6")[2]["steps"][3]["text"]
+    assert "zł/mies" in find_day(p, "t0-d7")[2]["steps"][-1]["text"]
+    paid = [m["url"] for s in p["stages"] for m in s["materials"] if m.get("paid")]
+    assert paid and all("tryhackme.com" in u for u in paid)
     assert "VulnHub" in p["stages"][3]["exam"][-1]["text"]
     ids = [x["id"] for _, _, d in iter_days(p) for x in [d] + d["steps"]]
     assert len(ids) == len(set(ids))
@@ -85,8 +90,49 @@ def test_server_migrates_on_start(tmp_path):
     s = c.get("/api/summary").json()
     assert any("LLM" in n for n in s["notices"])
     assert c.get("/api/summary").json()["notices"] == []
-    assert json.loads((data / "plan.json").read_text(encoding="utf-8"))["version"] == 2
+    assert json.loads((data / "plan.json").read_text(encoding="utf-8"))["version"] == 3
     assert json.loads((data / "backups" / next((data / "backups").iterdir()).name / "plan.json").read_text(encoding="utf-8"))["version"] == 1
     day = c.get("/api/day/t65-pon").json()
     assert day["stage"]["id"] == "e6" and day["week"]["num"] == 77 and day["day"]["done"]
     assert c.get("/api/day/ai65-pon").json()["stage"]["title"] == "LLM i AI pentesting"
+
+
+def v2_plan() -> dict:
+    """Plan w wersji 2 (HTB Academy Silver Annual + CPTS)."""
+    from cyberquest.migrations import V2_E4_EXAM, V2_E4_URLS, V2_PURCHASE_TEXT
+    p = generate_plan()
+    p["version"] = 2
+    e3, e4 = p["stages"][3], p["stages"][4]
+    e3["materials"] = [m for m in e3["materials"] if "tryhackme" not in m["url"]]
+    e3["materials"].insert(0, {"title": "HTB Academy", "url": "https://academy.hackthebox.com", "paid": True})
+    e4["title"] = "Certyfikat CPTS"
+    e4["materials"] = [{"title": u, "url": u} for u in sorted(V2_E4_URLS)]
+    e4["exam"] = [{"id": f"e4-q{i + 1}", "text": t} for i, t in enumerate(V2_E4_EXAM)]
+    for w in e4["weeks"]:
+        old = {"Ścieżka Jr Penetration Tester (TryHackMe)": "Ścieżka Penetration Tester (HTB Academy)",
+               "Egzamin PT1 i raport": "Egzamin CPTS i raport"}.get(w["title"])
+        if old:
+            for d in w["days"]:
+                d["title"] = d["title"].replace(w["title"], old)
+            w["title"] = old
+    for _, _, d in iter_days(p):
+        d["steps"] = [s for s in d["steps"] if s["id"] not in ("t64-ndz-anuluj", "t0-d7-k6")]
+        for s in d["steps"]:
+            if s["id"] == "t24-ndz-kup":
+                s["text"] = V2_PURCHASE_TEXT
+    return p
+
+
+def test_v2_to_v3_switches_to_monthly_subscription():
+    p = v2_plan()
+    notes = migrate_plan(p)
+    assert p["version"] == 3 and any("TryHackMe" in n for n in notes)
+    fresh = generate_plan()
+    assert p["stages"][3]["materials"] == fresh["stages"][3]["materials"]
+    assert p["stages"][4]["title"] == "Certyfikat PT1"
+    assert p["stages"][4]["materials"] == fresh["stages"][4]["materials"]
+    assert [w["title"] for w in p["stages"][4]["weeks"]] == [w["title"] for w in fresh["stages"][4]["weeks"]]
+    assert p["stages"][4]["weeks"][-1]["days"][0]["title"].endswith("Egzamin PT1 i raport")
+    assert "CPTS" not in json.dumps(p, ensure_ascii=False)
+    assert "HTB Academy Silver" not in json.dumps(p, ensure_ascii=False)
+    assert migrate_plan(p) == []

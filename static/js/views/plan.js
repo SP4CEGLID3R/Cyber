@@ -167,7 +167,7 @@ export async function render(root) {
     return h('div', {}, list, h('button', { class: 'btn small ghost', onClick: () => { arr.push({ title: '', url: 'https://' }); structural(); } }, '＋ Link'));
   }
   function materialsCard(s) {
-    return h('div', { class: 'card' }, h('h3', {}, '📚 Materiały etapu'), h('p', { class: 'tiny muted', style: { marginTop: 0 } }, 'Pokazywane przy każdym dniu tego etapu. 💰 = płatne (zasada: max 1 płatny abonament).'),
+    return h('div', { class: 'card' }, h('h3', {}, '📚 Materiały etapu'), h('p', { class: 'tiny muted', style: { marginTop: 0 } }, 'Pokazywane przy każdym dniu tego etapu. 💰 = płatne (zasada: wszystko darmowe + 1 miesięczny abonament).'),
       materialsList(s.materials),
       h('details', { class: 'fold' }, h('summary', {}, '🌐 Materiały „zawsze” (wszystkie etapy)'), h('div', { class: 'fold-body' }, materialsList(plan.always_materials))));
   }

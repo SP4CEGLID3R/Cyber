@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import copy
 
-from .plan_gen import CAN_DO, PLAN_VERSION, generate_plan, purchase_step
+from .plan_gen import CAN_DO, PLAN_VERSION, THM_PREMIUM, cancel_step, generate_plan, purchase_step
 
 V1_MATERIAL_URLS = {
     "e1": {"https://overthewire.org/wargames/bandit/", "https://tryhackme.com", "https://automatetheboringstuff.com",
@@ -103,12 +103,75 @@ def _v1_to_v2(plan: dict) -> list[str]:
     return notes
 
 
+V2_E4_URLS = {"https://academy.hackthebox.com/path/preview/penetration-tester",
+              "https://academy.hackthebox.com/preview/certifications/htb-certified-penetration-testing-specialist",
+              "https://docs.sysreptor.com", "https://github.com/juliocesarfort/public-pentesting-reports"}
+V2_E4_EXAM = ["Ukończona ścieżka Penetration Tester w HTB Academy", "Zdany egzamin CPTS",
+              "Raport z egzaminu przygotowany w SysReptor"]
+V2_TOPICS = {"Ścieżka Penetration Tester (HTB Academy)": "Ścieżka Jr Penetration Tester (TryHackMe)",
+             "Egzamin CPTS i raport": "Egzamin PT1 i raport"}
+V2_TEXTS = {"Konto HTB Academy (darmowe; abonament dopiero w tygodniu 25)": "Konto HTB Academy (opcjonalnie, darmowe konto)"}
+V2_PURCHASE_TEXT = "Zakup HTB Academy Silver Annual — jedyny płatny abonament (sprawdź promocje)"
+
+
+def _v2_to_v3(plan: dict) -> list[str]:
+    """Zamiana rocznego HTB Academy (CPTS) na miesięczne TryHackMe Premium (PT1)."""
+    notes: list[str] = []
+    new = generate_plan()
+    nst = {s["id"]: s for s in new["stages"]}
+    for s in plan.get("stages", []):
+        mats = s.get("materials", [])
+        for i, m in enumerate(mats):
+            if m.get("paid") and m.get("url") == "https://academy.hackthebox.com":
+                mats[i] = dict(THM_PREMIUM)
+                if not any("tryhackme.com/room/wreath" in x.get("url", "") for x in mats):
+                    mats.insert(i + 1, next(dict(x) for x in nst["e3"]["materials"] if "wreath" in x["url"]))
+                notes.append("Abonament w etapie 3: TryHackMe Premium (miesięcznie) zamiast rocznego HTB Academy")
+                break
+        if s.get("id") == "e4" and s.get("title") == "Certyfikat CPTS":
+            s["title"] = nst["e4"]["title"]
+            for w in s.get("weeks", []):
+                if w.get("title") in V2_TOPICS:
+                    old = w["title"]
+                    if w.get("can_do") == CAN_DO_V2.get(old):
+                        w["can_do"] = ""
+                    _retopic(w, V2_TOPICS[old], old)
+            if _urls(s.get("materials", [])) == V2_E4_URLS:
+                s["materials"] = copy.deepcopy(nst["e4"]["materials"])
+            if [q.get("text") for q in s.get("exam", [])] == V2_E4_EXAM:
+                s["exam"] = copy.deepcopy(nst["e4"]["exam"])
+            notes.append("Etap 4: certyfikat PT1 (TryHackMe) zamiast CPTS")
+        for w in s.get("weeks", []):
+            for d in w.get("days", []):
+                steps = d.setdefault("steps", [])
+                for st in steps:
+                    st["text"] = V2_TEXTS.get(st.get("text", ""), st.get("text", ""))
+                    if st.get("id") == "t24-ndz-kup" and st.get("text") == V2_PURCHASE_TEXT:
+                        st.update({k: v for k, v in purchase_step().items() if k != "id"})
+                if d.get("id") == "t64-ndz" and not any(x.get("id") == "t64-ndz-anuluj" for x in steps):
+                    steps.append(cancel_step())
+                    notes.append("Dodano krok anulowania abonamentu (tydzień 64)")
+                if d.get("id") == "t0-d7" and not any(x.get("id") == "t0-d7-k6" for x in steps):
+                    steps.append(copy.deepcopy(nst["e0"]["weeks"][0]["days"][6]["steps"][5]))
+                    notes.append("Dodano krok: miesięczne odkładanie na egzamin (tydzień 0)")
+    return notes
+
+
+CAN_DO_V2 = {
+    "Ścieżka Penetration Tester (HTB Academy)": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+    "Egzamin CPTS i raport": "Zdaję egzamin i oddaję raport, który mógłby trafić do klienta.",
+}
+
+
 def migrate_plan(plan: dict) -> list[str]:
     """Aktualizuje plan do bieżącej wersji. Zwraca opis zmian (pusta lista = bez zmian)."""
     notes: list[str] = []
     if int(plan.get("version", 1)) < 2:
         notes += _v1_to_v2(plan)
         plan["version"] = 2
+    if int(plan.get("version", 1)) < 3:
+        notes += _v2_to_v3(plan)
+        plan["version"] = 3
     if int(plan.get("version", 1)) < PLAN_VERSION:
         plan["version"] = PLAN_VERSION
     return notes

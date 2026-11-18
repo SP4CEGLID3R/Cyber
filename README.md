@@ -26,11 +26,12 @@ Opcje: `--no-browser`, `--port 9000`, `--install-desktop`.
 ## Plan i koszty
 
 90 tygodni w 7 etapach: 0 przygotowanie · 1 fundamenty (1–8) · 2 aplikacje webowe (9–24) ·
-3 infrastruktura i AD (25–52) · 4 certyfikat CPTS (53–64) · 5 **LLM i AI pentesting** (65–76) ·
+3 infrastruktura i AD (25–52) · 4 certyfikat PT1 (53–64) · 5 **LLM i AI pentesting** (65–76) ·
 6 raport, portfolio i praca (77–90).
 
-Zasada: wszystkie źródła darmowe plus **jeden płatny abonament**: HTB Academy Silver Annual,
-kupowany w tygodniu 24 (krok w planie). Zawiera voucher na egzamin CPTS, więc zastępuje osobny zakup PNPT.
+Zasada: bez dużych jednorazowych wydatków. Wszystkie źródła są darmowe plus **jeden miesięczny abonament**:
+TryHackMe Premium włączany w tygodniu 24 i anulowany w tygodniu 64 (oba kroki są w planie). Na egzamin PT1
+odkładasz co miesiąc stałym zleceniem (krok w tygodniu 0).
 Płatne materiały mają w aplikacji znaczek 💰. Starszy `plan.json` jest aktualizowany automatycznie przy starcie
 (postęp zostaje, kopia ląduje w `data/backups/`).
 
