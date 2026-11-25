@@ -4,6 +4,7 @@ import { sound, toast, toastError } from '../fx.js';
 import { openJournal, openNewNote } from '../modals.js';
 import { startSession, timerNow } from '../timercore.js';
 import { debounce, h, ring } from '../util.js';
+import { lessonFull, lessonSteps, noteFromLesson, resourceLinks } from '../lessonview.js';
 
 const STEP_LABEL = { rozgrzewka: 'Rozgrzewka', blok: 'Blok', przerwa: 'Przerwa', dziennik: 'Dziennik', zadanie: 'Zadanie' };
 
@@ -99,11 +100,21 @@ export async function render(root) {
       h('div', { class: 'now-box' },
         h('div', { class: 'now-label' }, cur ? 'TERAZ' : 'GOTOWE'),
         cur ? [h('div', { class: 'now-text' }, cur.text, h('span', { class: 'muted small' }, `  ${cur.minutes} min`)),
-          h('div', { class: 'now-what' }, cur.what ? `→ ${cur.what}` : cur.hint),
+          (cur.lesson || []).length ? lessonSteps(cur.lesson, { cls: 'now-steps' }) : h('div', { class: 'now-what' }, cur.what ? `→ ${cur.what}` : cur.hint),
+          cur.what && (cur.lesson || []).length ? h('div', { class: 'now-what' }, `→ ${cur.what}`) : null,
           cur.link ? h('a', { href: cur.link, target: '_blank', rel: 'noopener' }, cur.link) : null]
           : h('div', { class: 'now-text' }, 'Wszystkie kroki odhaczone 🎉')),
+      t.lesson && (t.lesson.resources || []).length ? h('div', { class: 'now-res' }, h('div', { class: 'now-label' }, 'ŹRÓDŁA LEKCJI'), resourceLinks(t.lesson.resources)) : null,
       h('div', { class: 'hero-actions' }, startBtn,
         h('a', { class: 'btn ghost', href: '#/timer?mode=free' }, '⏱ Tryb wolny'))));
+
+    if (t.lesson) {
+      const lf = h('details', { class: 'fold lesson-fold' }, h('summary', {}, `📖 Cała lekcja krok po kroku${t.lesson.title ? ': ' + t.lesson.title : ''}`),
+        h('div', { class: 'fold-body' }, lessonFull(t.lesson, { dayId: day.id, currentLabel: cur ? cur.text : '' })));
+      try { lf.open = localStorage.getItem('cq-lesson-open') === '1'; } catch (_) { /* ignore */ }
+      lf.addEventListener('toggle', () => { try { localStorage.setItem('cq-lesson-open', lf.open ? '1' : '0'); } catch (_) { /* ignore */ } });
+      wrap.append(lf);
+    }
 
     wrap.append(h('ul', { class: 'steps' }, steps.map((st, i) => stepRow(st, { onToggle: toggle, onWhat: saveWhat, current: i === curIdx }))));
 
@@ -139,7 +150,7 @@ export async function render(root) {
 
     wrap.append(h('div', { class: 'today-foot' },
       h('button', { class: 'btn ghost small', onClick: () => openJournal(day.id, day.title) }, '📓 Dziennik'),
-      h('button', { class: 'btn ghost small', onClick: () => openNewNote({ planDay: day.id }) }, '🗒️ Nowa notatka'),
+      t.lesson ? h('button', { class: 'btn ghost small', onClick: () => noteFromLesson(day.id) }, '🗒️ Notatka z lekcji') : h('button', { class: 'btn ghost small', onClick: () => openNewNote({ planDay: day.id }) }, '🗒️ Nowa notatka'),
       h('button', { class: 'btn ghost small', title: 'Oznacza dzień jako ukończony bez odhaczania kroków', onClick: async () => {
         if (!confirm('Oznaczyć cały dzień jako ukończony?')) return;
         try { await POST(`/api/days/${day.id}`, { done: true }); load(); } catch (e) { toastError(e.message); }

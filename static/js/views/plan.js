@@ -1,7 +1,7 @@
 // Edytor planu: etapy → tygodnie → dni → kroki, przeciąganie, sprawdzian jako walka z bossem.
 import { GET, POST, PUT, state } from '../api.js';
 import { sound, toastError } from '../fx.js';
-import { openImport } from '../modals.js';
+import { modal, openImport } from '../modals.js';
 import { startSession } from '../timercore.js';
 import { debounce, download, h, sortable, uid } from '../util.js';
 
@@ -224,7 +224,8 @@ export async function render(root) {
       h('div', { class: 'day-head' }, handle(),
         h('button', { class: 'iconbtn', onClick: () => { isOpen ? openDays.delete(d.id) : openDays.add(d.id); drawStage(); } }, isOpen ? '▾' : '▸'),
         wd, ty, h('div', { class: 'title-input' }, inp(d, 'title')),
-        h('span', { class: 'tiny muted mono' }, `${d.steps.length} kr. · ${mins} min`), dchk,
+        h('span', { class: 'tiny muted mono' }, `${d.steps.length} kr. · ${mins} min`),
+        h('button', { class: `btn small ghost ${d.lesson_md ? 'green' : ''}`, title: 'Lekcja krok po kroku dla tego dnia', onClick: () => editLesson(d) }, d.lesson_md ? '📖 Lekcja ✏️' : '📖 Lekcja'), dchk,
         del('Usuń dzień', () => { if (confirm(`Usunąć dzień „${d.title}”?`)) { w.days.splice(w.days.indexOf(d), 1); structural(); } })));
     if (isOpen) {
       const steps = h('div', { class: 'sortable' }, d.steps.map((st) => stepEl(w, d, st)));
@@ -236,6 +237,29 @@ export async function render(root) {
           h('button', { class: 'btn small', onClick: async () => { await flush(); await startSession(d.id); location.hash = '#/timer'; } }, '▶ Sesja tego dnia'))));
     }
     return el;
+  }
+
+  async function editLesson(d) {
+    await flush();
+    let r;
+    try { r = await GET(`/api/lesson/${encodeURIComponent(d.id)}`); } catch (e) { toastError(e.message); return; }
+    const ta = h('textarea', { spellcheck: 'false', value: r.markdown });
+    const preview = h('div', { class: 'lesson-preview' });
+    const body = h('div', { class: 'grid lesson-editor' },
+      h('div', { class: 'tiny muted' }, 'Format: „cel: …”, sekcje „### Rozgrzewka / ### Blok 1 / ### Krok 2 / ### Dziennik” (nazwa = początek nazwy kroku), „### Źródła” (- film: Tytuł | https://…), „### Zapamiętaj”, „### Zanotuj”.',
+        r.custom ? ' Ta lekcja jest Twoją wersją.' : r.has_default ? ' To lekcja domyślna — po zapisaniu stanie się Twoją wersją.' : ''),
+      ta, preview);
+    const save = async (md) => {
+      try {
+        await PUT(`/api/lesson/${encodeURIComponent(d.id)}`, { markdown: md });
+        if (md.trim()) d.lesson_md = md; else delete d.lesson_md;
+        close(); drawStage();
+      } catch (e) { toastError(e.message); }
+    };
+    const close = modal(`📖 Lekcja: ${d.title}`, body, { wide: true, actions: [
+      r.custom && r.has_default ? h('button', { class: 'btn ghost danger', onClick: () => { if (confirm('Przywrócić lekcję domyślną?')) save(''); } }, '↺ Przywróć domyślną') : null,
+      h('button', { class: 'btn ghost', onClick: () => close() }, 'Anuluj'),
+      h('button', { class: 'btn solid', onClick: () => save(ta.value) }, '💾 Zapisz lekcję')].filter(Boolean) });
   }
 
   function stepEl(w, d, st) {

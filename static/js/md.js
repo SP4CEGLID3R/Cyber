@@ -37,3 +37,13 @@ export function renderMarkdown(text) {
   if (window.hljs) wrap.querySelectorAll('pre code').forEach((el) => { try { window.hljs.highlightElement(el); } catch (_) { /* ignore */ } });
   return wrap;
 }
+
+/** Markdown w jednej linii (pogrubienia, `kod`, linki) — do punktów lekcji. */
+export function renderInline(text) {
+  const span = document.createElement('span');
+  let html = window.marked ? window.marked.parseInline(text || '') : (text || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  if (window.DOMPurify) html = window.DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+  span.innerHTML = html;
+  span.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+  return span;
+}

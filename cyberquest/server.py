@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import platform
 import random
 import sys
@@ -17,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import gitops, importer, logic, timer
 from .migrations import migrate_plan
+from . import lessons as lessons_mod
 from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
                        template_day, template_week)
 from .storage import Store
@@ -131,9 +133,14 @@ class App:
     def day_payload(self, stage: dict, week: dict, day: dict) -> dict:
         prog = self.progress
         sd = prog.get("steps_done", {})
+        lesson = lessons_mod.lesson_for_day(day, week)
+        step_items = lessons_mod.match_sections(lesson, day.get("steps", [])) if lesson else {}
         steps = []
         for s in day.get("steps", []):
-            steps.append({**s, "done": s["id"] in sd, "hint": step_hint(day.get("type", ""), week.get("title", ""), s),
+            items = step_items.get(s["id"], [])
+            hint = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", items[0]).replace("`", "") if items else \
+                step_hint(day.get("type", ""), week.get("title", ""), s)
+            steps.append({**s, "done": s["id"] in sd, "hint": hint[:220], "lesson": items,
                           "loot": prog.get("loot", {}).get(s["id"])})
         all_days = [d for _, _, d in logic.iter_days(self.plan)]
         index = next((i for i, d in enumerate(all_days) if d["id"] == day["id"]), 0)
@@ -142,7 +149,8 @@ class App:
             "week": {"id": week["id"], "num": week.get("num"), "title": week.get("title"), "can_do": week.get("can_do", ""),
                      "days": [{"id": d["id"], "weekday": d.get("weekday"), "type": d.get("type"), "title": d.get("title"),
                                "done": d["id"] in prog["days_done"]} for d in week.get("days", [])]},
-            "day": {**{k: v for k, v in day.items() if k != "steps"}, "steps": steps,
+            "lesson": lesson,
+            "day": {**{k: v for k, v in day.items() if k not in ("steps", "lesson_md")}, "steps": steps,
                     "done": day["id"] in prog["days_done"],
                     "weekday_label": WEEKDAY_LABELS.get(day.get("weekday"), ""),
                     "minutes": sum(s.get("minutes", 0) for s in day.get("steps", []))},
@@ -539,6 +547,73 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             A.save("progress.json")
         return {**A.respond(ctx), **res}
 
+    @api.get("/api/lesson/{day_id}")
+    def get_lesson(day_id: str):
+        with A.lock:
+            found = logic.find_day(A.plan, day_id)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego dnia")
+            _, week, day = found
+            lesson = lessons_mod.lesson_for_day(day, week)
+            default = lessons_mod.default_lesson(int(week.get("num") or 0), week.get("title", ""), day.get("weekday") or "")
+            md = day.get("lesson_md") or (lessons_mod.lesson_to_markdown(lesson) if lesson else
+                                          "cel: \n\n### Blok 1\n1. \n\n### Źródła\n\n### Zapamiętaj\n- \n\n### Zanotuj\n- \n")
+            return {"markdown": md, "custom": bool(day.get("lesson_md")), "has_default": default is not None, "lesson": lesson}
+
+    @api.put("/api/lesson/{day_id}")
+    def put_lesson(day_id: str, payload: dict = Body(...)):
+        md = str(payload.get("markdown") or "")
+        with A.lock:
+            found = logic.find_day(A.plan, day_id)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego dnia")
+            day = found[2]
+            if md.strip():
+                try:
+                    lessons_mod.parse_day_body(md.splitlines(), lessons_mod._new_day())
+                except lessons_mod.LessonError as e:
+                    raise HTTPException(400, f"Błąd w lekcji: {e}") from None
+                day["lesson_md"] = md
+            else:
+                day.pop("lesson_md", None)
+            A.save("plan.json")
+        return {"ok": True, "custom": bool(md.strip())}
+
+    @api.post("/api/notes/from-lesson")
+    def note_from_lesson(payload: dict = Body(...)):
+        day_id = str(payload.get("day_id") or "")
+        with A.lock:
+            found = logic.find_day(A.plan, day_id)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego dnia")
+            stage, week, day = found
+            lesson = lessons_mod.lesson_for_day(day, week)
+        if not lesson:
+            raise HTTPException(400, "Ten dzień nie ma lekcji")
+        title = f"T{week.get('num')} {WEEKDAY_LABELS.get(day.get('weekday'), '')} — {lesson.get('title') or day.get('title', '')}"
+        body = [f"# {lesson.get('title') or day.get('title', '')}", "", f"> {lesson.get('goal', '')}", "",
+                "## Zapamiętaj (moimi słowami)"]
+        for r in lesson.get("remember", []):
+            body += [f"- **{r}**", "  - moimi słowami: ", ""]
+        body += ["## Zanotuj"]
+        for n in lesson.get("notes", []):
+            body += [f"### {n}", "", ""]
+        body += ["## Komendy i przykłady", "", "```bash", "", "```", "", "## Źródła"]
+        body += [f"- [{r['title']}]({r['url']})" for r in lesson.get("resources", [])]
+        body += ["", "## ❓ Do powtórki", "- ", "", f"#T{week.get('num')}"]
+        with A.mutation() as ctx:
+            v = A.vault()
+            folder = "10-Pojecia"
+            p = v.unique_path(folder, title)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            from .vault import dump_frontmatter
+            content = dump_frontmatter({"tags": ["lekcja", f"tydzien-{week.get('num')}"], "plan_day": day_id,
+                                        "created": A.now().date().isoformat()}) + "\n" + "\n".join(body) + "\n"
+            res = v.write(v.rel(p), content)
+            A.progress["notes_created"].append({"path": res["path"], "ts": logic.iso(A.now()), "kind": "lekcja"})
+            A.save("progress.json")
+        return {**A.respond(ctx), "path": res["path"], "content": content}
+
     @api.post("/api/notes/folder")
     def note_folder(payload: dict = Body(...)):
         return {"path": A.vault().mkdir(str(payload.get("path", "")))}
@@ -596,6 +671,9 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         for n in v.notes_modified_since(now - timedelta(days=7)):
             notes.setdefault(n["path"], n)
         parts = [QUIZ_PROMPT, "", f"Temat tygodnia: {week.get('title', '')}", ""]
+        key_points = lessons_mod.week_remember(int(week.get("num") or 0), week.get("title", ""))
+        if key_points:
+            parts += ["Najważniejsze punkty tego tygodnia (z lekcji) — pytaj głównie o nie:"] + [f"- {p}" for p in key_points] + [""]
         used = 0
         for n in sorted(notes.values(), key=lambda n: n["path"]):
             block = f"=== {n['path']} ===\n{n['content'].strip()}\n"

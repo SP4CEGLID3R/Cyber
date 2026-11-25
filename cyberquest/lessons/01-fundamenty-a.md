@@ -1,0 +1,491 @@
+# Tydzień 1: Linux nawigacja i pliki
+pojęcia: terminal i powłoka, ścieżka względna i bezwzględna, katalog domowy, pliki ukryte, man, find, grep, potok |, przekierowanie >, SSH
+film: NetworkChuck — Linux for Hackers | https://www.youtube.com/results?search_query=networkchuck+linux+for+hackers
+projekt: Ściąga „Linux: nawigacja i pliki” (`20-Sciagi/linux-nawigacja.md`) + writeup poziomów Bandit 0–10 w publicznym repo (bez haseł)
+
+## Pon: Terminal, SSH i pierwsze poziomy Bandit
+cel: Łączysz się przez SSH, poruszasz się po katalogach (`pwd`, `ls`, `cd`) i czytasz pliki o dziwnych nazwach.
+### Blok 1
+1. Otwórz terminal w Kali. Wpisz `pwd` (gdzie jestem), `ls` (co tu jest), `ls -la` (wszystko, także ukryte, z uprawnieniami).
+2. Przejdź: `cd /etc`, `cd ..`, `cd ~`, `cd -`. Po każdej komendzie `pwd`. Zrozum różnicę: `/etc` (bezwzględna) vs `Dokumenty` (względna).
+3. Otwórz instrukcję: `man ls`. Wyszukaj w niej `/hidden` (Enter, `n` = następne, `q` = wyjście).
+4. Przeczytaj stronę [Bandit Level 0](https://overthewire.org/wargames/bandit/bandit0.html) i połącz się: `ssh bandit0@bandit.labs.overthewire.org -p 2220` (hasło `bandit0`).
+### Blok 2
+1. Poziom 0→1 ([opis](https://overthewire.org/wargames/bandit/bandit1.html)): `ls`, `cat readme`. Hasło skopiuj do notatki (prywatnej).
+2. Wyloguj się (`exit`) i zaloguj jako `bandit1`. Poziom 1→2: plik nazywa się `-`. Dlaczego `cat -` nie działa? Użyj `cat ./-`.
+3. Poziom 2→3: nazwa ze spacjami. Wpisz pierwsze litery i naciśnij Tab (autouzupełnianie) albo użyj cudzysłowu.
+4. Po każdym poziomie zapisz jedną linijkę: „problem → komenda → czego się nauczyłem”.
+### Źródła
+- ćwiczenie: OverTheWire Bandit | https://overthewire.org/wargames/bandit/
+- lab: TryHackMe — Linux Fundamentals Part 1 (darmowy) | https://tryhackme.com/room/linuxfundamentalspart1
+- kurs: Linux Journey — Command Line | https://linuxjourney.com
+- film: Bandit 0–5 omówienie (po samodzielnej próbie!) | https://www.youtube.com/results?search_query=overthewire+bandit+level+0+1+2+3+walkthrough
+### Zapamiętaj
+- `./plik` oznacza „plik w bieżącym katalogu” — tak obchodzisz nazwy zaczynające się od `-`.
+- Tab uzupełnia nazwy i oszczędza literówek. Dwa razy Tab pokazuje możliwości.
+- `man komenda` to pierwsze miejsce, gdzie szukasz odpowiedzi.
+### Zanotuj
+- Tabelka: komenda | co robi | przykład (pwd, ls -la, cd, cat, man, ssh -p).
+- Różnica między ścieżką względną a bezwzględną własnymi słowami.
+
+## Wt: Pliki ukryte, typy plików i wyszukiwanie
+cel: Znajdujesz ukryte pliki, rozpoznajesz typ pliku i wyszukujesz pliki po rozmiarze i właścicielu.
+### Blok 1
+1. Bandit 3→4 ([opis](https://overthewire.org/wargames/bandit/bandit4.html)): katalog `inhere`. `ls` nic nie pokazuje? `ls -la` — pliki zaczynające się od kropki są ukryte.
+2. Bandit 4→5: tylko jeden plik zawiera tekst. Zamiast otwierać każdy: `file ./*`. Szukaj „ASCII text”.
+3. Zrozum gwiazdkę `*`: powłoka rozwija ją na listę plików ZANIM komenda się uruchomi. Sprawdź: `echo ./*`.
+### Blok 2
+1. Bandit 5→6: plik ma 1033 bajty, jest czytelny i niewykonywalny. `find . -type f -size 1033c ! -executable`.
+2. Rozbierz komendę: `.` = szukaj tutaj, `-type f` = pliki, `-size 1033c` = 1033 bajty (`c`), `!` = negacja.
+3. Bandit 6→7: plik gdzieś na serwerze, właściciel `bandit7`, grupa `bandit6`, 33 bajty. `find / -user bandit7 -group bandit6 -size 33c 2>/dev/null`.
+4. Co robi `2>/dev/null`? Wyrzuca błędy („Permission denied”) do kosza. Uruchom bez tego i porównaj.
+### Źródła
+- docs: find — strona man | https://man7.org/linux/man-pages/man1/find.1.html
+- lab: TryHackMe — Linux Fundamentals Part 2 (darmowy) | https://tryhackme.com/room/linuxfundamentalspart2
+- ćwiczenie: Bandit 5→6 | https://overthewire.org/wargames/bandit/bandit6.html
+### Zapamiętaj
+- Pliki ukryte zaczynają się od `.`; zawsze używaj `ls -la`.
+- `file` mówi, czym plik naprawdę jest, niezależnie od rozszerzenia.
+- `find` + `2>/dev/null` to podstawa szukania plików na cudzym serwerze (przyda się w eskalacji uprawnień).
+### Zanotuj
+- 3 przykłady `find` (po nazwie, po rozmiarze, po właścicielu) z wyjaśnieniem każdego przełącznika.
+- Co oznaczają strumienie 0, 1, 2 (stdin, stdout, stderr).
+
+## Śr: Pierwsze skrypty w Bashu
+cel: Piszesz i uruchamiasz prosty skrypt Bash ze zmienną, pętlą i warunkiem.
+### Blok 1
+1. Utwórz plik `nano ~/skrypty/info.sh` (wcześniej `mkdir -p ~/skrypty`). Pierwsza linia: `#!/bin/bash`.
+2. Dodaj: `echo "Użytkownik: $USER"`, `echo "Katalog: $(pwd)"`, `echo "Plików tutaj: $(ls | wc -l)"`.
+3. Nadaj prawo wykonywania `chmod +x info.sh` i uruchom `./info.sh`. Zrozum: `$(...)` wstawia wynik komendy.
+4. Dodaj argument: `KATALOG=${1:-.}` i licz pliki w `$KATALOG`. Uruchom `./info.sh /etc`.
+### Blok 2
+1. Napisz `najwieksze.sh`: wypisz 5 największych plików w katalogu z argumentu: `du -ah "$1" 2>/dev/null | sort -rh | head -5`.
+2. Dodaj warunek: jeśli brak argumentu, wypisz instrukcję i zakończ: `if [ -z "$1" ]; then echo "Użycie: $0 katalog"; exit 1; fi`.
+3. Pętla: `for plik in "$1"/*; do echo "== $plik"; done`. Dlaczego zmienne w cudzysłowie? Spróbuj katalogu ze spacją w nazwie.
+4. Wrzuć oba skrypty do publicznego repo `narzedzia` na GitHubie (pierwszy commit w portfolio!).
+### Źródła
+- kurs: Bash Guide for Beginners | https://tldp.org/LDP/Bash-Beginners-Guide/html/
+- narzędzie: ShellCheck — sprawdza błędy w skryptach | https://www.shellcheck.net
+- film: Bash scripting dla początkujących | https://www.youtube.com/results?search_query=bash+scripting+tutorial+for+beginners
+### Zapamiętaj
+- Shebang `#!/bin/bash` mówi, czym uruchomić skrypt; `chmod +x` pozwala go uruchomić.
+- Zmienne zawsze w cudzysłowie: `"$plik"`.
+- `$1` to pierwszy argument, `$0` nazwa skryptu, `$?` kod wyjścia poprzedniej komendy.
+### Zanotuj
+- Szablon skryptu (shebang, sprawdzenie argumentów, pętla) jako blok kodu.
+- Wynik ShellCheck dla Twojego skryptu i co poprawiłeś.
+
+## Czw: grep, sort, uniq i potoki
+cel: Łączysz komendy potokiem i wyciągasz z dużych plików dokładnie to, czego szukasz.
+### Blok 1
+1. Bandit 7→8: hasło jest obok słowa „millionth” w `data.txt`. `grep millionth data.txt`.
+2. Bandit 8→9: jedyna linia, która występuje raz. `sort data.txt | uniq -u`. Dlaczego najpierw `sort`? (`uniq` porównuje tylko sąsiednie linie.)
+3. Rozpisz w notatce, co płynie przez potok `|`: wyjście jednej komendy staje się wejściem następnej.
+### Blok 2
+1. Bandit 9→10: czytelne ciągi poprzedzone kilkoma `=`. `strings data.txt | grep '=='`.
+2. Poćwicz na własnym systemie: `grep -i error /var/log/*.log 2>/dev/null | head`, `grep -r "password" /etc 2>/dev/null | head` (na Kali).
+3. Przełączniki grep: `-i` (bez wielkości liter), `-r` (rekurencyjnie), `-n` (numery linii), `-v` (odwróć), `-E` (wyrażenia regularne).
+4. Zbuduj potok: 10 najczęstszych komend z historii: `history | awk '{print $2}' | sort | uniq -c | sort -rn | head`.
+### Źródła
+- ćwiczenie: Bandit 7→8 | https://overthewire.org/wargames/bandit/bandit8.html
+- docs: grep — strona man | https://man7.org/linux/man-pages/man1/grep.1.html
+- lab: TryHackMe — Linux Fundamentals Part 3 (darmowy) | https://tryhackme.com/room/linuxfundamentalspart3
+### Zapamiętaj
+- `sort | uniq -c | sort -rn` = ranking najczęstszych wartości. Używa się tego do logów i wyników skanów.
+- `strings` wyciąga tekst z plików binarnych.
+- `grep -r` po konfiguracjach to klasyczne szukanie haseł na przejętej maszynie.
+### Zanotuj
+- 5 przydatnych potoków z opisem (np. ranking z `uniq -c`).
+- Przełączniki grep z przykładami.
+
+## Sob: Kodowanie, kompresja i klucze SSH
+cel: Rozpoznajesz base64, ROT13, hexdump i archiwa, a także logujesz się kluczem SSH.
+### Blok 1
+1. Bandit 10→11: `base64 -d data.txt`. Sprawdź sam: `echo -n "test" | base64`, potem odkoduj wynik.
+2. Bandit 11→12: ROT13. `cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'`. Zrozum, dlaczego to szyfr tylko z nazwy.
+3. Zanotuj różnicę: kodowanie (base64) ≠ szyfrowanie (wymaga klucza) ≠ hashowanie (jednokierunkowe).
+### Blok 2
+1. Bandit 12→13: plik to hexdump wielokrotnie skompresowanego pliku. Zrób katalog roboczy `cd $(mktemp -d)`, skopiuj plik.
+2. `xxd -r data.txt > dane`. Potem w pętli: `file dane` → zmień rozszerzenie → rozpakuj (`gzip -d`, `bzip2 -d`, `tar xf`).
+3. Powtarzaj, aż `file` powie „ASCII text”. Zapisz kolejność formatów, na które trafiłeś.
+### Blok 3
+1. Bandit 13→14: dostajesz prywatny klucz SSH. Skopiuj go na Kali: `scp -P 2220 bandit13@bandit.labs.overthewire.org:sshkey.private .`
+2. `chmod 600 sshkey.private` (SSH odrzuca klucze dostępne dla innych) i `ssh -i sshkey.private bandit14@bandit.labs.overthewire.org -p 2220`.
+3. Zrozum parę kluczy: prywatny zostaje u Ciebie, publiczny ląduje w `~/.ssh/authorized_keys` na serwerze.
+### Blok 4
+1. Spróbuj CyberChef: wklej tekst, przeciągnij „From Base64”, „ROT13”, „From Hex”. Użyj „Magic”, gdy nie wiesz, co to za kodowanie.
+2. Przejdź 3 darmowe zadania z kategorii General Skills na [picoGym](https://play.picoctf.org/practice) (np. „Obedient Cat”, „Bases”).
+3. Przejrzyj notatki z tygodnia i dopisz brakujące komendy do ściągi.
+### Źródła
+- ćwiczenie: Bandit 12→13 | https://overthewire.org/wargames/bandit/bandit13.html
+- narzędzie: CyberChef | https://gchq.github.io/CyberChef/
+- ctf: picoGym (darmowe zadania) | https://play.picoctf.org/practice
+- film: Kodowanie vs szyfrowanie vs hashowanie | https://www.youtube.com/results?search_query=encoding+vs+encryption+vs+hashing+explained
+### Zapamiętaj
+- base64 rozpoznasz po znakach A–Z, a–z, 0–9, `+`, `/` i często `=` na końcu.
+- `file` + rozpakowywanie w pętli to standard przy zagadkach „matrioszkach”.
+- Klucz prywatny SSH musi mieć uprawnienia `600`.
+### Zanotuj
+- Tabela: kodowanie / szyfrowanie / hash — definicja, przykład, czy da się odwrócić.
+- Komendy rozpakowywania dla gzip, bzip2, tar i jak je rozpoznać przez `file`.
+
+# Tydzień 2: Linux uprawnienia i procesy
+pojęcia: użytkownik i grupa, rwx, chmod (ósemkowo), chown, SUID, SGID, sticky bit, sudo, proces i PID, systemd, cron, netcat
+film: Uprawnienia w Linuxie (rwx, SUID) | https://www.youtube.com/results?search_query=linux+file+permissions+suid+sgid+sticky+bit+explained
+projekt: Notatka-pojęcie „Uprawnienia w Linuxie” z przykładami + writeup Bandit 11–24 w repo
+
+## Pon: Użytkownicy, grupy i uprawnienia rwx
+cel: Czytasz uprawnienia z `ls -l`, zmieniasz je `chmod` (literowo i ósemkowo) i wiesz, gdzie Linux trzyma użytkowników.
+### Blok 1
+1. `id` i `groups`: kim jesteś i w jakich grupach. `cat /etc/passwd | head` — rozbierz jedną linię (login:x:UID:GID:opis:dom:powłoka).
+2. `ls -l /etc/shadow` — dlaczego zwykły użytkownik nie może tego czytać? Co tam jest? (hashe haseł).
+3. Utwórz plik `test.txt` i odczytaj `-rw-r--r--`: typ, właściciel (rw-), grupa (r--), inni (r--).
+4. Zmień: `chmod g+w test.txt`, `chmod 640 test.txt`, `chmod u+x`. Po każdej zmianie `ls -l`. Policz ósemkowo: r=4, w=2, x=1.
+### Blok 2
+1. Przejdź zadania 1–5 w [Linux Fundamentals Part 2](https://tryhackme.com/room/linuxfundamentalspart2) (uprawnienia, użytkownicy, katalogi systemowe).
+2. Utwórz użytkownika testowego: `sudo useradd -m test2`, `sudo passwd test2`, `su - test2`. Spróbuj czytać swój plik `640` — działa?
+3. Uprawnienia katalogu: `x` na katalogu = możesz do niego wejść. Sprawdź `chmod 600 katalog` i spróbuj `cd`.
+4. Usuń użytkownika: `sudo userdel -r test2`.
+### Źródła
+- lab: TryHackMe — Linux Fundamentals Part 2 | https://tryhackme.com/room/linuxfundamentalspart2
+- docs: Uprawnienia plików (ArchWiki) | https://wiki.archlinux.org/title/File_permissions_and_attributes
+- narzędzie: Kalkulator chmod | https://chmod-calculator.com
+### Zapamiętaj
+- `755` = rwxr-xr-x (programy, katalogi), `644` = rw-r--r-- (zwykłe pliki), `600` = tylko właściciel (klucze, sekrety).
+- `/etc/passwd` jest czytelny dla wszystkich; hashe haseł są w `/etc/shadow` (tylko root).
+- `x` na katalogu to prawo wejścia, `r` to prawo listowania.
+### Zanotuj
+- Tabela ósemkowa rwx (0–7) i 4 typowe zestawy uprawnień z zastosowaniem.
+- Rozbiór linii z `/etc/passwd`.
+
+## Wt: Procesy, usługi i logi
+cel: Widzisz, co działa w systemie, zarządzasz usługami przez systemd i szukasz zdarzeń w logach.
+### Blok 1
+1. `ps aux | head`, `ps aux | grep ssh`, `top` (wyjście `q`). Kolumny: USER, PID, %CPU, COMMAND.
+2. Uruchom `sleep 300 &`, znajdź jego PID (`jobs`, `pgrep sleep`) i zakończ `kill PID`. Różnica: `kill` (SIGTERM) vs `kill -9` (SIGKILL).
+3. Przejdź zadania o procesach w [Linux Fundamentals Part 3](https://tryhackme.com/room/linuxfundamentalspart3).
+### Blok 2
+1. systemd: `systemctl status ssh`, `sudo systemctl start ssh`, `sudo systemctl enable ssh`. Co robi `enable` w porównaniu do `start`?
+2. Logi: `journalctl -u ssh --since "1 hour ago"`. Zaloguj się do siebie `ssh localhost` i znajdź ten wpis.
+3. Porty nasłuchujące: `ss -tulpn`. Które procesy czekają na połączenia z sieci?
+4. Wyłącz SSH, jeśli go nie potrzebujesz: `sudo systemctl disable --now ssh`.
+### Źródła
+- lab: TryHackMe — Linux Fundamentals Part 3 | https://tryhackme.com/room/linuxfundamentalspart3
+- docs: systemd (ArchWiki) | https://wiki.archlinux.org/title/Systemd
+- film: Procesy i sygnały w Linuxie | https://www.youtube.com/results?search_query=linux+processes+signals+ps+kill+tutorial
+### Zapamiętaj
+- `ss -tulpn` = jakie usługi nasłuchują. Pierwsza rzecz po wejściu na serwer i przed skanem z zewnątrz.
+- Usługa działająca jako root, którą można przejąć, to droga do eskalacji uprawnień.
+- `journalctl -u usługa` pokazuje logi konkretnej usługi.
+### Zanotuj
+- Ściąga: ps, top, kill, systemctl (status/start/enable), journalctl, ss.
+- Lista portów nasłuchujących na Twoim Kali i co je otworzyło.
+
+## Śr: Skrypt szukający niebezpiecznych uprawnień
+cel: Piszesz skrypt, który znajduje pliki SUID i katalogi zapisywalne dla wszystkich — prototyp narzędzia do eskalacji uprawnień.
+### Blok 1
+1. Przetestuj ręcznie: `find / -perm -4000 -type f 2>/dev/null` (SUID) i `find / -writable -type d 2>/dev/null | head` (zapisywalne katalogi).
+2. Utwórz `~/skrypty/perm-audit.sh` z funkcjami: `suid() { find / -perm -4000 -type f 2>/dev/null; }` i analogiczną `writable`.
+3. Dodaj nagłówki sekcji: `echo -e "\n[+] Pliki SUID"`. Kolory: `\e[32m` zielony, `\e[0m` reset.
+### Blok 2
+1. Dodaj sekcję `sudo -l 2>/dev/null` i `cat /etc/crontab`.
+2. Zapisz wynik do pliku z datą: `./perm-audit.sh | tee audit-$(date +%F).txt`.
+3. Porównaj listę SUID z [GTFOBins](https://gtfobins.github.io) — które programy z Twojej listy tam są?
+4. Commit do repo `narzedzia` z README: co robi skrypt i przykład wyniku.
+### Źródła
+- narzędzie: GTFOBins | https://gtfobins.github.io
+- narzędzie: ShellCheck | https://www.shellcheck.net
+- artykuł: Basic Linux Privilege Escalation (g0tmi1k) | https://blog.g0tmi1k.com/2011/08/basic-linux-privilege-escalation/
+### Zapamiętaj
+- `-perm -4000` szuka bitu SUID, `-perm -2000` SGID.
+- Funkcje w Bashu porządkują skrypt i pozwalają uruchamiać części osobno.
+- `tee` pokazuje wynik na ekranie i jednocześnie zapisuje go do pliku.
+### Zanotuj
+- Kod skryptu z komentarzami w notatce i link do repo.
+
+## Czw: SUID, sudo i połączenia sieciowe w Bandit
+cel: Rozumiesz SUID i sudo, łączysz się z usługami przez netcat i openssl.
+### Blok 1
+1. Teoria: SUID na pliku = program działa z uprawnieniami WŁAŚCICIELA pliku (np. `passwd` jako root). Sprawdź `ls -l /usr/bin/passwd` (litera `s`).
+2. `sudo -l` pokazuje, co możesz uruchomić jako root. Zapisz wynik na Kali.
+3. Bandit 14→15: wyślij hasło na port 30000: `echo HASLO | nc localhost 30000` albo `nc localhost 30000` i wklej.
+4. Bandit 15→16: to samo, ale przez SSL na porcie 30001: `openssl s_client -connect localhost:30001` (wklej hasło).
+### Blok 2
+1. Bandit 16→17: znajdź porty 31000–32000 z SSL: `nmap -sV -p31000-32000 localhost`. Jeden zwraca klucz SSH. Zapisz go i użyj jak w poziomie 13.
+2. Bandit 17→18: `diff passwords.old passwords.new`.
+3. Bandit 18→19: `.bashrc` Cię wylogowuje. Uruchom komendę przez SSH bez powłoki: `ssh bandit18@... -p 2220 cat readme`.
+### Źródła
+- ćwiczenie: Bandit 14→15 | https://overthewire.org/wargames/bandit/bandit15.html
+- docs: netcat (ncat) | https://nmap.org/ncat/guide/
+- film: Netcat w praktyce | https://www.youtube.com/results?search_query=netcat+tutorial+for+beginners
+### Zapamiętaj
+- `nc host port` to „ręczny” klient TCP: do testowania usług, przesyłania danych i reverse shelli.
+- `openssl s_client -connect host:port` to netcat dla usług z TLS.
+- Komenda dopisana do `ssh` wykonuje się zamiast interaktywnej powłoki.
+### Zanotuj
+- Różnica SUID vs sudo własnymi słowami.
+- Komendy nc i openssl s_client z przykładami.
+
+## Sob: SUID w praktyce, nasłuch i cron
+cel: Wykorzystujesz plik SUID, uruchamiasz nasłuch netcat i czytasz zadania cron — trzy klasyczne techniki eskalacji.
+### Blok 1
+1. Bandit 19→20: plik `bandit20-do` ma SUID. Uruchom `./bandit20-do` bez argumentów, potem `./bandit20-do cat /etc/bandit_pass/bandit20`.
+2. Zapisz, dlaczego to działa: program wykonał `cat` z uprawnieniami właściciela (bandit20).
+### Blok 2
+1. Bandit 20→21: potrzebujesz dwóch terminali. Użyj `tmux`: `tmux`, `Ctrl+b` potem `%` (podział), `Ctrl+b` i strzałka (przełączanie).
+2. W jednym: `echo HASLO_BANDIT20 | nc -lvnp 4444`. W drugim: `./suconnect 4444`.
+3. Rozbierz `nc -lvnp`: l = nasłuch, v = gadatliwie, n = bez DNS, p = port. To samo zrobisz przy reverse shellach.
+### Blok 3
+1. Bandit 21→22: `ls /etc/cron.d/`, `cat /etc/cron.d/cronjob_bandit22`, przeczytaj skrypt, który uruchamia, i plik, do którego zapisuje hasło.
+2. Bandit 22→23: skrypt liczy nazwę pliku z md5. Uruchom fragment skryptu ręcznie, podstawiając `bandit23`.
+3. Naucz się czytać wpis cron: `* * * * *` = minuta, godzina, dzień miesiąca, miesiąc, dzień tygodnia.
+### Blok 4
+1. Bandit 23→24: cron uruchamia skrypty z `/var/spool/bandit24/foo`. Napisz własny skrypt, który kopiuje `/etc/bandit_pass/bandit24` do Twojego katalogu w `/tmp`.
+2. Pamiętaj o `chmod 777` dla katalogu w `/tmp` i `chmod +x` dla skryptu. Poczekaj minutę.
+3. Zapisz w notatce: „cron uruchamia jako inny użytkownik skrypt z katalogu, do którego mogę pisać” = eskalacja uprawnień.
+### Źródła
+- ćwiczenie: Bandit 19→20 | https://overthewire.org/wargames/bandit/bandit20.html
+- narzędzie: crontab.guru — tłumaczy wpisy cron | https://crontab.guru
+- docs: tmux — ściąga | https://tmuxcheatsheet.com
+### Zapamiętaj
+- SUID + program, który wykona dowolną komendę = komenda z uprawnieniami właściciela.
+- Cron uruchamiający zapisywalny skrypt to jedna z najczęstszych dróg do roota na maszynach CTF.
+- tmux pozwala mieć kilka terminali w jednym oknie i przetrwać zerwane połączenie.
+### Zanotuj
+- Writeup Bandit 19–24: problem, komenda, dlaczego działa.
+- Ściąga tmux (5 skrótów).
+
+# Tydzień 3: Sieci TCP/IP i DNS
+pojęcia: model OSI i TCP/IP, adres IP, maska i CIDR, brama, port, TCP vs UDP, three-way handshake, flagi TCP, DNS i typy rekordów, Wireshark
+film: Professor Messer — Network+ (wybrane lekcje o TCP/IP) | https://www.youtube.com/results?search_query=professor+messer+network%2B+n10-009+tcp+udp
+projekt: Notatka „Sieci w pigułce” z diagramem modelu TCP/IP + kalkulator podsieci w Pythonie w repo `narzedzia`
+
+## Pon: Model TCP/IP, adresy IP i podsieci
+cel: Tłumaczysz warstwy modelu, liczysz podsieć z zapisu CIDR i znasz najważniejsze porty.
+### Blok 1
+1. Obejrzyj lekcje Professora Messera o modelu OSI i adresacji IPv4 (darmowe wideo). Narysuj w notatce 4 warstwy TCP/IP i do każdej wpisz przykład (Ethernet, IP, TCP, HTTP).
+2. `ip a` na Kali: znajdź swój adres, maskę (`/24`) i interfejs. `ip route`: znajdź bramę domyślną.
+3. CIDR: `/24` = 256 adresów (254 hostów), `/16` = 65 536. Policz ręcznie, ile hostów ma `/26` i `/28`.
+### Blok 2
+1. Zrób 10 zadań na [subnettingpractice.com](https://subnettingpractice.com). Nie używaj kalkulatora — chodzi o zrozumienie.
+2. Zapamiętaj zakresy prywatne: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, plus `127.0.0.0/8` (loopback).
+3. Lista portów do zapamiętania: 21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 53 DNS, 80 HTTP, 110 POP3, 139/445 SMB, 143 IMAP, 443 HTTPS, 3306 MySQL, 3389 RDP. Zrób z nich fiszki.
+### Źródła
+- kurs: Professor Messer — Network+ (darmowy) | https://www.professormesser.com
+- ćwiczenie: Subnetting Practice | https://subnettingpractice.com
+- lab: TryHackMe — What is Networking? | https://tryhackme.com/room/whatisnetworking
+### Zapamiętaj
+- Adres IP + maska mówi, które adresy są „w mojej sieci” (komunikacja bez routera).
+- Port identyfikuje usługę na hoście: IP to budynek, port to numer mieszkania.
+- Prywatne adresy nie są widoczne w internecie (NAT).
+### Zanotuj
+- Diagram warstw z przykładami protokołów.
+- Tabela portów i jak policzyć liczbę hostów z CIDR (wzór 2^(32−n) − 2).
+
+## Wt: TCP, UDP i handshake w Wiresharku
+cel: Widzisz na własne oczy three-way handshake i rozumiesz różnicę między TCP a UDP.
+### Blok 1
+1. Teoria: TCP = połączenie, potwierdzenia, kolejność (SYN → SYN/ACK → ACK). UDP = bez połączenia, szybko, bez gwarancji (DNS, streaming).
+2. Uruchom Wireshark na Kali (`sudo wireshark`), wybierz interfejs `eth0`, start.
+3. W terminalu: `curl http://example.com`. Zatrzymaj przechwytywanie.
+4. Filtr `tcp.port == 80`. Znajdź 3 pierwsze pakiety: SYN, SYN-ACK, ACK. Zrób zrzut ekranu do notatki.
+### Blok 2
+1. Prawy klik na pakiet HTTP → Follow → TCP Stream. Zobacz pełne żądanie i odpowiedź jako tekst.
+2. Filtr `dns`: znajdź zapytanie o example.com i odpowiedź (to UDP, port 53).
+3. Pobierz `http.cap` z [Wireshark Sample Captures](https://wiki.wireshark.org/SampleCaptures) i odpowiedz: jaki serwer WWW, jaki plik pobrano?
+4. Zakończenie połączenia: znajdź pakiety z flagą FIN albo RST.
+### Źródła
+- narzędzie: Wireshark | https://www.wireshark.org
+- ćwiczenie: Wireshark Sample Captures | https://wiki.wireshark.org/SampleCaptures
+- film: TCP three-way handshake w Wiresharku | https://www.youtube.com/results?search_query=tcp+three+way+handshake+wireshark
+### Zapamiętaj
+- Skanowanie portów opiera się na handshake: odpowiedź SYN-ACK = port otwarty, RST = zamknięty.
+- Follow TCP Stream to najszybszy sposób na odczytanie nieszyfrowanej rozmowy.
+- HTTP bez S widać w Wiresharku jako zwykły tekst — dlatego HTTPS.
+### Zanotuj
+- Zrzut handshake z opisem flag.
+- 5 filtrów Wiresharka: `ip.addr ==`, `tcp.port ==`, `http`, `dns`, `tcp.flags.syn == 1`.
+
+## Śr: Kalkulator podsieci w Pythonie
+cel: Piszesz pierwszy przydatny program w Pythonie z modułem `ipaddress`.
+### Blok 1
+1. Uruchom `python3`. Wpisz: `import ipaddress`, `n = ipaddress.ip_network("192.168.1.0/26")`, potem `n.num_addresses`, `n.netmask`, `n.broadcast_address`.
+2. `list(n.hosts())[:3]` — pierwsze hosty. `ipaddress.ip_address("192.168.1.70") in n` — czy adres jest w sieci?
+3. Utwórz plik `podsiec.py` i przenieś te linie do funkcji `info(cidr)`, która wypisuje: sieć, maskę, broadcast, liczbę hostów, pierwszy i ostatni host.
+### Blok 2
+1. Pobierz argument z linii poleceń: `import sys`, `info(sys.argv[1])`. Uruchom `python3 podsiec.py 10.10.0.0/20`.
+2. Obsłuż błąd: `try: ... except ValueError: print("Zły zapis CIDR")`.
+3. Dodaj opcję: jeśli podano drugi argument (adres IP), wypisz, czy należy do sieci.
+4. Commit do repo `narzedzia` z przykładem użycia w README.
+### Źródła
+- docs: Moduł ipaddress | https://docs.python.org/3/library/ipaddress.html
+- kurs: Python — oficjalny tutorial | https://docs.python.org/3/tutorial/
+- kurs: Automate the Boring Stuff — rozdział 1 | https://automatetheboringstuff.com/2e/chapter1/
+### Zapamiętaj
+- Biblioteka standardowa Pythona ma gotowe moduły do sieci, nie musisz liczyć bitów ręcznie.
+- `sys.argv` to lista argumentów (`[0]` to nazwa skryptu).
+- `try/except` chroni program przed błędnym wejściem.
+### Zanotuj
+- Kod programu i przykładowy wynik.
+
+## Czw: DNS w szczegółach
+cel: Wiesz, jak działa rozwiązywanie nazw, znasz typy rekordów i odpytujesz DNS przez `dig`.
+### Blok 1
+1. Przejdź pokój [DNS in Detail](https://tryhackme.com/room/dnsindetail) (darmowy): hierarchia, typy rekordów, jak działa zapytanie.
+2. Narysuj drogę zapytania: przeglądarka → cache → resolver → serwer root → TLD (.pl) → serwer autorytatywny.
+### Blok 2
+1. `dig example.com`, `dig example.com MX`, `dig example.com TXT`, `dig example.com NS`. Rozpoznaj sekcje ANSWER i AUTHORITY.
+2. `dig +short` daje sam wynik. `dig @1.1.1.1 example.com` pyta konkretny serwer.
+3. Rekord PTR (odwrotny): `dig -x 1.1.1.1`.
+4. Ćwiczenie dla pentestera: sprawdź rekordy TXT kilku dużych firm — znajdziesz SPF, weryfikacje usług (np. Google, Microsoft). Co zdradzają o używanych usługach?
+### Źródła
+- lab: TryHackMe — DNS in Detail (darmowy) | https://tryhackme.com/room/dnsindetail
+- artykuł: How DNS works (komiks) | https://howdns.works
+- docs: dig — strona man | https://linux.die.net/man/1/dig
+### Zapamiętaj
+- A = IPv4, AAAA = IPv6, CNAME = alias, MX = poczta, TXT = tekst (SPF, weryfikacje), NS = serwery nazw, PTR = odwrotny.
+- DNS to pierwsze źródło informacji w rekonesansie: subdomeny, dostawcy poczty i chmury.
+- DNS używa UDP/53 (TCP/53 przy dużych odpowiedziach i transferach stref).
+### Zanotuj
+- Tabela typów rekordów z przykładem z `dig`.
+- Diagram rozwiązywania nazwy.
+
+## Sob: Analiza ruchu — zagadki z plików pcap
+cel: Wyciągasz informacje z gotowych nagrań ruchu sieciowego tak, jak w zadaniach CTF i analizie incydentów.
+### Blok 1
+1. Na [picoGym](https://play.picoctf.org/practice) filtruj kategorię Forensics i wyszukaj zadania z Wiresharkiem (np. „Wireshark doo dooo do doo”).
+2. Metoda: Statistics → Protocol Hierarchy (co jest w pliku), Statistics → Conversations (kto z kim), potem filtry.
+### Blok 2
+1. Drugie zadanie z pcap z picoGym. Użyj File → Export Objects → HTTP, żeby wyciągnąć przesłane pliki.
+2. Zapisz, którego widoku użyłeś do znalezienia flagi.
+### Blok 3
+1. Pobierz z [Sample Captures](https://wiki.wireshark.org/SampleCaptures) nagranie z DNS albo FTP. Odpowiedz: jakie nazwy odpytywano, jakie dane logowania przeszły otwartym tekstem?
+2. FTP: filtr `ftp` i szukaj komend USER i PASS. Wniosek: dlaczego FTP i Telnet są niebezpieczne.
+### Blok 4
+1. Sprawdź, czy rozumiesz pole „Umiem po tygodniu” — wytłumacz na głos handshake i działanie DNS.
+2. Uzupełnij notatkę „Sieci w pigułce”: warstwy, porty, TCP vs UDP, DNS, filtry Wiresharka.
+### Źródła
+- ctf: picoGym — Forensics | https://play.picoctf.org/practice
+- ćwiczenie: Wireshark Sample Captures | https://wiki.wireshark.org/SampleCaptures
+- docs: Wireshark User's Guide | https://www.wireshark.org/docs/wsug_html_chunked/
+### Zapamiętaj
+- Statistics → Protocol Hierarchy i Conversations dają obraz całego nagrania w minutę.
+- Export Objects wyciąga pliki przesłane przez HTTP/SMB.
+- Protokoły tekstowe (FTP, Telnet, HTTP) zdradzają hasła każdemu, kto podsłuchuje.
+### Zanotuj
+- Metoda analizy pcap w 5 krokach.
+- Rozwiązania zadań picoCTF (bez flag) w writeupie.
+
+# Tydzień 4: HTTP i strony WWW
+pojęcia: żądanie i odpowiedź HTTP, metody GET/POST, kody statusu, nagłówki, ciasteczka, sesja, HTML/JS, DevTools, robots.txt, curl
+film: Hacker101 — Web In Depth | https://www.youtube.com/results?search_query=hacker101+web+in+depth
+projekt: Ściąga „HTTP” (metody, statusy, nagłówki) + writeup zadań web z picoCTF i pierwszych poziomów Natas
+
+## Pon: Anatomia żądania HTTP
+cel: Czytasz surowe żądanie i odpowiedź HTTP, znasz metody i kody statusu.
+### Blok 1
+1. Przejdź pokój [HTTP in Detail](https://tryhackme.com/room/httpindetail) (darmowy): URL, metody, statusy, nagłówki, ciasteczka.
+2. `curl -v http://example.com`: linie z `>` to żądanie, z `<` odpowiedź. Znajdź metodę, ścieżkę, Host, status, Content-Type.
+### Blok 2
+1. Wyślij różne metody: `curl -X POST https://httpbin.org/post -d "login=test"`, `curl -I https://example.com` (tylko nagłówki, HEAD).
+2. Kody statusu: wymuś je przez `curl -i https://httpbin.org/status/404` i `/status/302`. Co robi `curl -L` przy 302?
+3. Nagłówki odpowiedzi związane z bezpieczeństwem: sprawdź `curl -I https://github.com` i znajdź `Strict-Transport-Security`, `Content-Security-Policy`.
+### Źródła
+- lab: TryHackMe — HTTP in Detail (darmowy) | https://tryhackme.com/room/httpindetail
+- docs: MDN — Przegląd HTTP | https://developer.mozilla.org/pl/docs/Web/HTTP/Overview
+- narzędzie: httpbin — serwer testowy | https://httpbin.org
+### Zapamiętaj
+- 2xx sukces, 3xx przekierowanie, 4xx błąd klienta (401 brak logowania, 403 zakaz, 404 brak), 5xx błąd serwera.
+- GET przenosi parametry w URL, POST w treści żądania.
+- HTTP jest bezstanowy: stan (logowanie) trzyma ciasteczko sesji.
+### Zanotuj
+- Rozpisane żądanie i odpowiedź z `curl -v` z opisem każdej linii.
+- Tabela kodów statusu, które warto znać.
+
+## Wt: Ciasteczka, sesje i narzędzia deweloperskie
+cel: Podglądasz i zmieniasz ciasteczka w przeglądarce i rozumiesz, jak strona pamięta zalogowanego użytkownika.
+### Blok 1
+1. Przejdź pokoje [How websites work](https://tryhackme.com/room/howwebsiteswork) i [Putting it all together](https://tryhackme.com/room/puttingitalltogether).
+2. W Firefoksie `F12` → zakładka Sieć (Network). Odśwież dowolną stronę i kliknij pierwsze żądanie: nagłówki, ciasteczka, odpowiedź.
+### Blok 2
+1. Zakładka Pamięć (Storage) → Ciasteczka. Zobacz flagi `HttpOnly`, `Secure`, `SameSite` i zapisz, przed czym chroni każda.
+2. Zadanie picoCTF „Cookies” na [picoGym](https://play.picoctf.org/practice) (kategoria Web): zmień wartość ciasteczka w DevTools i obserwuj odpowiedź.
+3. Zadanie „GET aHEAD”: wyślij żądanie HEAD przez `curl -I`.
+### Źródła
+- lab: TryHackMe — How websites work | https://tryhackme.com/room/howwebsiteswork
+- docs: MDN — Ciasteczka HTTP | https://developer.mozilla.org/pl/docs/Web/HTTP/Cookies
+- ctf: picoGym — Web Exploitation | https://play.picoctf.org/practice
+### Zapamiętaj
+- Ciasteczko sesji = przepustka. Kto je ma, jest Tobą (dlatego XSS kradnie ciasteczka, a `HttpOnly` to blokuje).
+- Wszystko po stronie klienta (HTML, JS, ciasteczka) jest pod kontrolą atakującego.
+### Zanotuj
+- Flagi ciasteczek i przed czym chronią.
+- Rozwiązanie zadań picoCTF (metoda, bez flag).
+
+## Śr: Python requests — automatyzacja HTTP
+cel: Wysyłasz żądania HTTP z Pythona, utrzymujesz sesję i logujesz się do strony testowej skryptem.
+### Blok 1
+1. `pip install requests` (na Kali zwykle jest). W `python3`: `import requests`, `r = requests.get("https://httpbin.org/get", params={"q": "test"})`, potem `r.status_code`, `r.headers`, `r.json()`.
+2. POST: `requests.post("https://httpbin.org/post", data={"login": "a", "haslo": "b"}).json()["form"]`.
+3. Nagłówki: `requests.get(url, headers={"User-Agent": "cyber-quest"})`. Sprawdź na `/headers`.
+### Blok 2
+1. Sesja z ciasteczkami: `s = requests.Session()`, `s.get("https://httpbin.org/cookies/set?sesja=123")`, `s.get("https://httpbin.org/cookies").json()`.
+2. Napisz `http_info.py URL`: wypisuje status, serwer (`Server`), nagłówki bezpieczeństwa (obecne/brak) i liczbę ciasteczek.
+3. Commit do repo `narzedzia` — rozwiniesz go w projekcie skanera w tygodniu 23.
+### Źródła
+- docs: Requests — Quickstart | https://requests.readthedocs.io/en/latest/user/quickstart/
+- narzędzie: httpbin | https://httpbin.org
+- kurs: Automate the Boring Stuff — rozdział 12 (web) | https://automatetheboringstuff.com/2e/chapter12/
+### Zapamiętaj
+- `requests.Session()` przenosi ciasteczka między żądaniami jak przeglądarka.
+- `r.text` to treść, `r.json()` sparsowany JSON, `r.headers` słownik nagłówków.
+### Zanotuj
+- Szablon skryptu z sesją i logowaniem.
+
+## Czw: Źródło strony, robots.txt i pierwsze poziomy Natas
+cel: Szukasz ukrytych informacji w HTML, JS i plikach serwera, czyli robisz pierwszy rekonesans aplikacji webowej.
+### Blok 1
+1. Natas to darmowa gra webowa OverTheWire. Wejdź na [natas0](http://natas0.natas.labs.overthewire.org) (login `natas0`, hasło `natas0`).
+2. Poziomy 0→1 i 1→2: hasło jest w źródle strony (`Ctrl+U`). Gdy prawy klik jest zablokowany, użyj `view-source:` albo `curl`.
+3. Poziom 2→3: w źródle jest obrazek z katalogu `files/`. Otwórz sam katalog — listowanie katalogów to podatność.
+### Blok 2
+1. Poziom 3→4: podpowiedź o wyszukiwarkach → `robots.txt`.
+2. Poziom 4→5: serwer sprawdza nagłówek `Referer`. Zmień go: `curl -u natas4:HASLO -H "Referer: http://natas5.natas.labs.overthewire.org/" http://natas4.natas.labs.overthewire.org`.
+3. Poziom 5→6: ciasteczko `loggedin=0`. Zmień na 1 w DevTools.
+4. Zapisz wnioski: serwer ufał danym od klienta (Referer, ciasteczko) — to błąd projektowy.
+### Źródła
+- ctf: OverTheWire Natas | https://overthewire.org/wargames/natas/
+- ctf: picoGym — „where are the robots”, „Insp3ct0r” | https://play.picoctf.org/practice
+- artykuł: robots.txt (Google) | https://developers.google.com/search/docs/crawling-indexing/robots/intro
+### Zapamiętaj
+- Pierwsze kroki na każdej stronie: źródło HTML, pliki JS, `robots.txt`, `sitemap.xml`, komentarze.
+- Nagłówki i ciasteczka są w pełni kontrolowane przez klienta — serwer nie może im ufać.
+### Zanotuj
+- Checklista „pierwsze 5 minut na stronie”.
+- Writeup Natas 0–5 (bez haseł).
+
+## Sob: OWASP Juice Shop i zadania web
+cel: Uruchamiasz lokalną, celowo podatną aplikację i rozwiązujesz pierwsze wyzwania.
+### Blok 1
+1. Zainstaluj Docker na Kali: `sudo apt install -y docker.io` i `sudo usermod -aG docker $USER` (przeloguj się).
+2. `docker run -d -p 3000:3000 bkimminich/juice-shop` i otwórz `http://localhost:3000`.
+3. Pierwsze wyzwanie: znajdź ukrytą tablicę wyników (Score Board). Wskazówka: przeszukaj pliki JS w DevTools (Debugger) pod kątem słowa „score”.
+### Blok 2
+1. Na tablicy wyników filtruj wyzwania 1★. Rozwiąż 3 (np. „Bonus Payload”, „Privacy Policy”, „Error Handling”).
+2. Przy każdym zanotuj kategorię OWASP, którą pokazuje.
+### Blok 3
+1. Natas 6→7 i 7→8: wyświetlanie plików przez parametr `?page=` (zapowiedź path traversal) i kod PHP w źródle.
+2. Przeczytaj kod PHP pokazany w zadaniu i opisz słowami, co robi.
+### Blok 4
+1. Dwa zadania Web z [picoGym](https://play.picoctf.org/practice) (np. „Scavenger Hunt”, „logon”).
+2. Uzupełnij ściągę HTTP i dopisz checklistę rekonesansu strony.
+### Źródła
+- ctf: OWASP Juice Shop | https://owasp.org/www-project-juice-shop/
+- książka: Pwning OWASP Juice Shop (darmowa) | https://pwning.owasp-juice.shop
+- ctf: OverTheWire Natas | https://overthewire.org/wargames/natas/
+### Zapamiętaj
+- Docker pozwala uruchomić podatną aplikację w sekundę i usunąć ją bez śladu.
+- Juice Shop pokrywa całe OWASP Top 10 — wrócisz do niego w każdym tygodniu etapu 2.
+### Zanotuj
+- Komendy Dockera: run, ps, stop, rm.
+- Rozwiązane wyzwania Juice Shop z kategorią OWASP.

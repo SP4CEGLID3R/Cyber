@@ -3,6 +3,13 @@ import { DEL, GET, POST, PUT, state } from '../api.js';
 import { toast, toastError } from '../fx.js';
 import { nextStep, startFree, startSession, stopTimer, timerNow, togglePause } from '../timercore.js';
 import { fmtClock, fmtDate, h, localInputToIso, ring, toLocalInput } from '../util.js';
+import { lessonSteps, resourceLinks } from '../lessonview.js';
+
+const dayCache = new Map();
+async function dayPayload(id) {
+  if (!dayCache.has(id)) dayCache.set(id, GET(`/api/day/${encodeURIComponent(id)}`).catch(() => null));
+  return dayCache.get(id);
+}
 
 let mode = 'session';
 let daysCache = null;
@@ -30,6 +37,7 @@ async function dayIdToLabel(id) {
 
 export async function render(root, params) {
   daysCache = null;
+  dayCache.clear();
   if (params.get('mode') === 'free') mode = 'free';
   const top = h('div');
   const entriesBox = h('div', { class: 'card' });
@@ -62,8 +70,15 @@ export async function render(root, params) {
         stepList = h('ul', { class: 'steps' }, t.steps.map((s, i) => h('li', {
           class: `step st-${s.type} ${i < t.step_index ? 'done' : ''} ${i === t.step_index ? 'current' : ''}`,
         }, h('span', {}, i < t.step_index ? '✓' : i === t.step_index ? '▶' : '·'), h('span', { class: 'step-text' }, s.text), h('span', { class: 'step-min' }, `${s.minutes} min`))));
-        right.append(h('h3', {}, 'Kroki sesji'), stepList,
+        const lessonBox = h('div', { class: 'timer-lesson' });
+        right.append(h('h3', {}, 'Kroki sesji'), stepList, lessonBox,
           h('p', { class: 'tiny muted' }, 'Po każdym kroku: dźwięk + powiadomienie, krok odhacza się sam i timer przechodzi dalej. Czas jest liczony na serwerze — możesz zamknąć przeglądarkę.'));
+        dayPayload(t.day_id).then((d) => {
+          if (!d) return;
+          const st = d.day.steps.find((x) => x.id === t.step.id);
+          if (st && (st.lesson || []).length) lessonBox.append(h('div', { class: 'now-label' }, `TERAZ: ${st.text.toUpperCase()}`), lessonSteps(st.lesson, { cls: 'now-steps' }));
+          if (d.lesson && (d.lesson.resources || []).length) lessonBox.append(h('div', { class: 'now-label', style: { marginTop: '.8rem' } }, 'ŹRÓDŁA LEKCJI'), resourceLinks(d.lesson.resources));
+        });
       } else {
         right.append(h('h3', {}, 'Stoper'), h('p', { class: 'muted' }, 'Liczę czas nauki na temat: ', h('b', {}, t.topic || '—')),
           h('p', { class: 'tiny muted' }, `Wpis zostanie przypisany do dnia: ${t.day_title || 'brak'}.`));
