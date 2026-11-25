@@ -224,7 +224,7 @@ cel: Rozumiesz na wysokim poziomie, jak działa logowanie w domenie.
 1. Pojęcia na później: Kerberoasting, AS-REP roasting, Pass-the-Hash, Pass-the-Ticket — na razie tylko nazwy i jednozdaniowe „co to”.
 2. Zobacz w [The Hacker Recipes](https://www.thehacker.recipes), jak ułożony jest temat AD — to Twój atlas na kolejne tygodnie.
 ### Źródła
-- strona: The Hacker Recipes — AD | https://www.thehacker.recipes/ad/
+- strona: The Hacker Recipes — AD | https://www.thehacker.recipes/ad/movement/
 - docs: HackTricks — Kerberos | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/kerberos-authentication.html
 - film: Kerberos wytłumaczony prosto | https://www.youtube.com/results?search_query=kerberos+authentication+explained+simply
 ### Zapamiętaj

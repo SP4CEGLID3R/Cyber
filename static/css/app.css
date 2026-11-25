@@ -407,15 +407,17 @@ body.calm *, body.calm *::before, body.calm *::after { animation: none !importan
 .now-steps { font-size: 1.02rem; line-height: 1.5; }
 .now-res { margin: 0 0 1rem; }
 .now-res .links { margin-top: .35rem; }
-.lesson { display: grid; gap: .8rem; }
+.lesson { display: flex; flex-direction: column; gap: .8rem; }
+.lesson-box.l-notes { display: block; }
 .lesson-goal { padding: .6rem .8rem; border-radius: 8px; background: rgba(0,229,255,.06); border: 1px solid rgba(0,229,255,.25); }
 .lesson-sec { padding: .5rem .8rem; border-left: 3px solid var(--border2); border-radius: 0 8px 8px 0; }
 .lesson-sec.current { border-left-color: var(--accent, var(--cyan)); background: color-mix(in srgb, var(--accent, var(--cyan)) 7%, transparent); }
 .lesson-sec-label { font: 700 .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .lesson-sec.current .lesson-sec-label { color: var(--accent, var(--cyan)); }
-.lesson-box { padding: .7rem .9rem; border-radius: 10px; border: 1px solid var(--border2); }
-.lesson-box ul { margin: .35rem 0 .5rem; padding-left: 1.2rem; display: grid; gap: .25rem; }
-.lesson-box.remember { border-color: rgba(57,255,20,.4); background: rgba(57,255,20,.04); }
-.lesson-box.notes { border-color: rgba(255,230,0,.4); background: rgba(255,230,0,.04); }
+.lesson-box { padding: .7rem .9rem; border-radius: 10px; border: 1px solid var(--border2); display: block; }
+.lesson-box ul { margin: .35rem 0 .5rem; padding-left: 1.2rem; display: block; }
+.lesson-box li { margin: .25rem 0; }
+.lesson-box.l-remember { border-color: rgba(57,255,20,.4); background: rgba(57,255,20,.04); }
+.lesson-box.l-notes { border-color: rgba(255,230,0,.4); background: rgba(255,230,0,.04); }
 .timer-lesson { margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed var(--border2); }
 .lesson-editor textarea { min-height: 55vh; font: .85rem/1.5 var(--mono); }

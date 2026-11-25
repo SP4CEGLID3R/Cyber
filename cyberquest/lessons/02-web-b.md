@@ -467,7 +467,7 @@ cel: Masz labki API/JWT zaliczone i raport jednej podatności API.
 2. Ściąga API/JWT + pojęcia do powtórki.
 ### Źródła
 - lab: PortSwigger — API & JWT | https://portswigger.net/web-security/api-testing
-- docs: OWASP — JWT Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html
+- docs: OWASP — JWT Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html
 - docs: OWASP API Security Top 10 | https://owasp.org/API-Security/
 ### Zapamiętaj
 - API i JWT to rdzeń nowoczesnych aplikacji i mobilnych backendów — mocny temat na rozmowy i bug bounty.

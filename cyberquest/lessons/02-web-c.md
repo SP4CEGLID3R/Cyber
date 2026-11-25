@@ -261,7 +261,7 @@ cel: Opakowujesz projekt tak, by w 30 sekund było widać, co potrafi.
 2. Przypnij repo na profilu GitHub.
 ### Źródła
 - narzędzie: asciinema | https://asciinema.org
-- docs: Przypinanie repo na GitHub | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/pinning-items-to-your-profile
+- docs: Przypinanie repo na GitHub | https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/pinning-items-to-your-profile
 - docs: Make a README | https://www.makeareadme.com
 ### Zapamiętaj
 - Pokazany wynik (gif/zrzut) przekonuje bardziej niż opis.

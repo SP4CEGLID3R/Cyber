@@ -214,7 +214,7 @@ cel: Utrwalasz pełny atak AD na maszynie.
 1. Aktualizacja AD field manual.
 ### Źródła
 - lab: HTB — AD | https://app.hackthebox.com
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Regularne maszyny AD utrzymują techniki „świeże” przed egzaminem.
@@ -243,7 +243,7 @@ cel: Szlifujesz technikę AD, która nadal kuleje.
 ### Blok 2
 1. Writeup/notatka z naciskiem na tę technikę.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - narzędzie: BloodHound | https://github.com/SpecterOps/BloodHound
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
@@ -263,7 +263,7 @@ cel: Tempo na AD i porządek.
 1. Statystyki i cel.
 ### Źródła
 - lab: HTB — AD | https://app.hackthebox.com
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Tempo na AD pod presją czasu to dokładnie to, co sprawdza egzamin wewnętrzny.
@@ -420,7 +420,7 @@ cel: Wyciągasz wnioski, by poprawić wynik na prawdziwym egzaminie.
 ### Źródła
 - film: Lekcje z egzaminu | https://www.youtube.com/results?search_query=oscp+lessons+learned+exam
 - docs: SysReptor | https://docs.sysreptor.com
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 ### Zapamiętaj
 - Symulacja jest po to, by popełnić błędy teraz, a nie na egzaminie.
 ### Zanotuj
@@ -459,7 +459,7 @@ cel: Oceniasz obiektywnie, co umiesz, i co jeszcze wymaga pracy.
 1. Jedna maszyna celująca w najsłabszy obszar.
 ### Źródła
 - docs: HackTricks | https://book.hacktricks.wiki
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Gotowość to nie „umiem wszystko”, lecz „mam metodę i radzę sobie, gdy czegoś nie wiem”.
@@ -489,7 +489,7 @@ cel: Domykasz drugi słaby obszar.
 1. Maszyna + writeup.
 ### Źródła
 - docs: HackTricks | https://book.hacktricks.wiki
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Dwa dobrze domknięte obszary to realny wzrost pewności przed egzaminem.
@@ -563,7 +563,7 @@ cel: Patrzysz na swój postęp liczbami i wyciągasz wnioski.
 ### Blok 2
 1. Zaplanuj, jak utrzymać tempo maszyn RÓWNOLEGLE z kursem PT1 (sobota = maszyna).
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec | https://ippsec.rocks
 - lab: HTB | https://app.hackthebox.com
 ### Zapamiętaj
@@ -614,7 +614,7 @@ cel: Podsumowujesz pół roku infrastruktury i wchodzisz w certyfikat.
 1. Dziennik + commit. Zaplanuj sesje tygodnia 53.
 ### Źródła
 - lab: TryHackMe — Jr Penetration Tester | https://tryhackme.com/path/outline/jrpenetrationtester
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - narzędzie: SysReptor | https://docs.sysreptor.com
 ### Zapamiętaj
 - Po etapie 3 masz pełen zestaw umiejętności ofensywnych i portfolio — etap 4 formalizuje to certyfikatem.

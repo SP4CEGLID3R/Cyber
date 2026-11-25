@@ -35,11 +35,11 @@ export function lessonFull(lesson, { dayId, currentLabel = '' } = {}) {
       h('div', { class: 'lesson-sec-label' }, isCur ? '▶ ' : '', sec.label), lessonSteps(sec.items)));
   }
   if ((lesson.remember || []).length) {
-    wrap.append(h('div', { class: 'lesson-box remember' }, h('b', {}, '🧠 Zapamiętaj'),
+    wrap.append(h('div', { class: 'lesson-box l-remember' }, h('b', {}, '🧠 Zapamiętaj'),
       h('ul', {}, lesson.remember.map((t) => h('li', {}, renderInline(t))))));
   }
   if ((lesson.notes || []).length) {
-    wrap.append(h('div', { class: 'lesson-box notes' }, h('b', {}, '✍️ Zanotuj'),
+    wrap.append(h('div', { class: 'lesson-box l-notes' }, h('b', {}, '✍️ Zanotuj'),
       h('ul', {}, lesson.notes.map((t) => h('li', {}, renderInline(t)))),
       dayId ? h('button', { class: 'btn small', onClick: () => noteFromLesson(dayId) }, '🗒️ Utwórz notatkę z lekcji') : null));
   }

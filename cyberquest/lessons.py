@@ -297,7 +297,7 @@ def _titles_match(a: str, b: str) -> bool:
     if na == nb or na.startswith(nb) or nb.startswith(na):
         return True
     def words(t):
-        return {w for w in re.split(r"[^\wąćęłńóśźż]+", _norm(re.split(r"[—–-]", t, 1)[0])) if len(w) > 3}
+        return {w for w in re.split(r"[^\wąćęłńóśźż]+", _norm(re.split(r"[—–-]", t, maxsplit=1)[0])) if len(w) > 3}
     wa, wb = words(a), words(b)
     if not wa or not wb:
         return na == nb

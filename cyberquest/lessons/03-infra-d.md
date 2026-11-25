@@ -67,7 +67,7 @@ cel: Celowo konfigurujesz słabości, które potem zaatakujesz.
 2. Zapisz listę wprowadzonych podatności — to Twoja „ściąga nauczyciela”.
 ### Źródła
 - narzędzie: GOAD (gotowe podatności) | https://github.com/Orange-Cyberdefense/GOAD
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: Vulnerable AD lab | https://www.youtube.com/results?search_query=vulnerable+active+directory+lab+setup
 ### Zapamiętaj
 - Konfigurując podatności, rozumiesz je lepiej niż tylko je wykorzystując.
@@ -86,7 +86,7 @@ cel: Atakujesz własne laboratorium od konta domenowego.
 ### Blok 4
 1. Writeup: porównaj to, co widziałeś jako obrońca (konfiguracja) i atakujący (atak). Zapisz wnioski.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - narzędzie: BloodHound | https://github.com/SpecterOps/BloodHound
 - narzędzie: NetExec | https://www.netexec.wiki
 ### Zapamiętaj
@@ -109,7 +109,7 @@ cel: Rozumiesz GPO i wiesz, jak bywa nadużywane.
 2. Zapisz obronę: ograniczenie, kto edytuje GPO; monitoring zmian.
 ### Źródła
 - docs: Microsoft — Group Policy | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview
-- docs: The Hacker Recipes — GPO abuse | https://www.thehacker.recipes/ad/movement/group-policies
+- docs: The Hacker Recipes — GPO abuse | https://www.thehacker.recipes/ad/movement/movement/group-policies
 - film: GPO basics | https://www.youtube.com/results?search_query=group+policy+management+tutorial
 ### Zapamiętaj
 - GPO wymusza ustawienia na maszynach w OU — prawo edycji GPO to droga do masowego RCE.
@@ -146,7 +146,7 @@ cel: Włączasz logowanie, żeby zobaczyć swoje ataki oczami obrońcy.
 ### Źródła
 - narzędzie: Sysmon | https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
 - repo: Sysmon config (SwiftOnSecurity) | https://github.com/SwiftOnSecurity/sysmon-config
-- docs: Microsoft — Audit policy | https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/
+- docs: Microsoft — Audit policy | https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/basic-security-audit-policies
 ### Zapamiętaj
 - Włączony audyt + Sysmon pokazują, jak Twoje ataki wyglądają w logach — bezcenne dla zrozumienia obrony.
 - Umiejętność „obie strony” (atak + wykrycie) wyróżnia Cię na rynku.
@@ -162,7 +162,7 @@ cel: Dokładasz drugą stację, by ćwiczyć ruch boczny jak w realnej firmie.
 1. Zbierz dane do BloodHound z pełnego labu — zobacz ścieżki, które sam zbudowałeś.
 ### Źródła
 - narzędzie: BloodHound | https://github.com/SpecterOps/BloodHound
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: Lab ruchu bocznego | https://www.youtube.com/results?search_query=active+directory+lateral+movement+lab
 ### Zapamiętaj
 - Realistyczne sesje (admin na stacji) tworzą ścieżki, które widzisz w BloodHound i wykorzystujesz.
@@ -180,7 +180,7 @@ cel: Przechodzisz całe laboratorium od konta do Domain Admin, z logami.
 ### Blok 4
 1. Przywróć snapshoty i zapisz, co ulepszyć w labie.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - narzędzie: NetExec | https://www.netexec.wiki
 - narzędzie: Sysmon | https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
 ### Zapamiętaj
@@ -272,7 +272,7 @@ cel: Przeprowadzasz pełny scenariusz jako red i blue.
 ### Źródła
 - docs: The DFIR Report | https://thedfirreport.com
 - repo: Sigma | https://github.com/SigmaHQ/sigma
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 ### Zapamiętaj
 - Umiejętność opowiedzenia ataku z obu stron to rzadka, cenna kompetencja.
 ### Zanotuj
@@ -294,7 +294,7 @@ cel: Rozumiesz, czym jest AD CS i dlaczego bywa drogą do DA.
 ### Źródła
 - narzędzie: Certipy | https://github.com/ly4k/Certipy
 - artykuł: Certified Pre-Owned (SpecterOps) | https://posts.specterops.io/certified-pre-owned-d95910965cd2
-- docs: The Hacker Recipes — AD CS | https://www.thehacker.recipes/ad/movement/adcs/
+- docs: The Hacker Recipes — AD CS | https://www.thehacker.recipes/ad/movement/movement/adcs/
 ### Zapamiętaj
 - AD CS z błędnym szablonem (ESC1) pozwala wystawić certyfikat jako Domain Admin — częsta droga w nowoczesnych sieciach.
 - certipy enumeruje i wykorzystuje podatności AD CS.
@@ -326,7 +326,7 @@ cel: Budujesz w labie trudniejszą ścieżkę i przechodzisz ją.
 ### Blok 2
 1. Powtórz technikę, która szła Ci najgorzej w tygodniach 32–38, na własnym labie, aż będzie płynna.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - narzędzie: BloodHound | https://github.com/SpecterOps/BloodHound
 - blog: ired.team | https://www.ired.team
 ### Zapamiętaj
@@ -363,7 +363,7 @@ cel: Przechodzisz trudny scenariusz na własnym labie i piszesz raport.
 1. Przywróć snapshoty. Zapisz, co jeszcze dodać do labu.
 ### Źródła
 - narzędzie: Certipy | https://github.com/ly4k/Certipy
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec — AD CS/MSSQL | https://ippsec.rocks
 ### Zapamiętaj
 - Zaawansowane wektory (AD CS) coraz częściej decydują o realnych testach — warto je znać.
@@ -383,7 +383,7 @@ cel: Porządkujesz wiedzę z labu w zwięzłe, użyteczne materiały.
 ### Blok 2
 1. Dołącz flowchart i checklisty. To Twój dokument „do boju” na maszyny i egzamin.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - docs: HackTricks — AD | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/index.html
 - narzędzie: BloodHound | https://github.com/SpecterOps/BloodHound
 ### Zapamiętaj
@@ -399,7 +399,7 @@ cel: Masz plan działania, gdy nie znasz środowiska (jak na egzaminie/w pracy).
 ### Blok 2
 1. Przetestuj metodykę na maszynie AD, której wcześniej nie robiłeś.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: AD methodology | https://www.youtube.com/results?search_query=active+directory+pentest+methodology
 - lab: HTB — aktywne AD | https://app.hackthebox.com
 ### Zapamiętaj
@@ -450,7 +450,7 @@ cel: Zamykasz lab solidnym, samodzielnym przejściem i robisz backup materiałó
 ### Blok 4
 1. Samoocena AD + labu. Przeczytaj cele tygodnia 44.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - narzędzie: BloodHound | https://github.com/SpecterOps/BloodHound
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
@@ -473,7 +473,7 @@ cel: Naprawiasz podatności w labie i sprawdzasz, że atak już nie działa.
 ### Źródła
 - docs: Microsoft — LAPS | https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview
 - docs: Microsoft — Securing AD | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 ### Zapamiętaj
 - Pokazanie „atak działał → zahardenowałem → już nie działa” to najlepszy dowód zrozumienia.
 - LAPS skutecznie łamie ruch boczny oparty na współdzielonym haśle lokalnego admina.
@@ -520,7 +520,7 @@ cel: Scalasz i utrwalasz całą wiedzę AD.
 ### Blok 2
 1. Zrób sobie fiszki z najtrudniejszych komend/technik i wrzuć do powtórek rozłożonych w czasie.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - narzędzie: Anki (fiszki) | https://apps.ankiweb.net
 - docs: HackTricks — AD | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/index.html
 ### Zapamiętaj
@@ -540,7 +540,7 @@ cel: Sprawdzasz, czy jesteś gotów przejść do intensywnego grindu maszyn.
 1. Zaplanuj ostatnie poprawki labu. Przeczytaj cele tygodnia 45.
 ### Źródła
 - lab: HTB — aktywne maszyny AD | https://app.hackthebox.com
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Test na nieznanej maszynie to uczciwy miernik gotowości — lepszy niż „czuję, że umiem”.
@@ -608,7 +608,7 @@ cel: Podsumowujesz, co umiesz po infrastrukturze i AD.
 ### Blok 2
 1. Napisz wpis blogowy „Czego nauczył mnie etap infrastruktury i AD”.
 ### Źródła
-- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/
+- docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - docs: HackTricks | https://book.hacktricks.wiki
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
