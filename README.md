@@ -6,22 +6,46 @@ Działa offline, dane trzyma w plikach JSON, które łatwo wersjonować w Git.
 
 ## Uruchomienie
 
-Wymagany Python 3.9+ (na CachyOS jest domyślnie). Git jest potrzebny tylko do przycisku „Commit”.
+Cyber Quest otwiera się jako **aplikacja z własnym oknem** (nie karta w przeglądarce). W środku działa
+lokalny serwer (tylko `127.0.0.1`), a treść wyświetla natywne okno.
+
+### A. Zbudowana aplikacja do pobrania (bez Pythona) — zalecane
+
+Zbuduj jednorazowo na swoim systemie pojedynczy plik wykonywalny:
+
+```bash
+python build_app.py
+```
+
+Powstaje `dist/CyberQuest` (Linux/macOS) albo `dist/CyberQuest.exe` (Windows). Skopiuj go gdzie chcesz
+i uruchamiaj **dwuklikiem** — nie wymaga Pythona ani instalacji. Dane (`data/`, `vault/`) zapisują się
+w folderze obok pliku. Na Linuksie powstaje też gotowy `dist/CyberQuest.desktop` do menu
+(albo `./dist/CyberQuest --install-desktop`). Buduj osobno na Linuksie i osobno na Windowsie.
+
+### B. Uruchomienie z kodu (wymaga Pythona 3.9+)
 
 ```bash
 python app.py
 ```
 
-Przy pierwszym starcie aplikacja sama tworzy `.venv` i instaluje zależności (FastAPI, uvicorn), potem
-uruchamia serwer na `http://127.0.0.1:8765` (albo na najbliższym wolnym porcie) i otwiera przeglądarkę.
-Jeśli Cyber Quest już działa, komenda po prostu otworzy przeglądarkę.
+Przy pierwszym starcie aplikacja sama tworzy `.venv` i instaluje zależności (FastAPI, uvicorn oraz
+pywebview do okna natywnego — best-effort), a potem otwiera okno aplikacji.
 
-Opcje: `--no-browser`, `--port 9000`, `--install-desktop`.
+### Jak wyświetlane jest okno
 
-- **Menu KDE:** `python app.py --install-desktop` (albo Ustawienia → „Dodaj do menu KDE”).
-  Serwer uruchomiony z menu zatrzymasz w Ustawieniach przyciskiem „Zamknij serwer”.
-- **Windows:** dwuklik na `Cyber Quest.bat` albo `py app.py`.
-- **PWA:** w Chrome/Chromium/Edge kliknij ikonę instalacji w pasku adresu (albo Ustawienia → „Zainstaluj jako aplikację”).
+1. **Okno natywne (pywebview):** Windows → wbudowany WebView2 (działa bez dodatków); Linux → Qt lub GTK,
+   jeśli są w systemie (`sudo pacman -S python-pyqt6 qt6-webengine` **lub** `webkit2gtk python-gobject`;
+   bez pacmana: `pip install -r requirements-desktop.txt` — duże).
+2. **Okno aplikacji w Chromium** (`--app`, bez paska adresu i kart) — gdy brak backendu natywnego,
+   a jest zainstalowana przeglądarka Chromium/Chrome/Edge/Brave. Wygląda jak osobna aplikacja.
+3. **Zwykła karta przeglądarki** — ostateczność.
+
+Opcje: `--native` (wymuś okno natywne), `--app` (wymuś okno Chromium), `--browser` (zwykła karta),
+`--no-browser` (sam serwer), `--port 9000`, `--install-desktop`.
+
+- **Menu KDE/GNOME:** `python app.py --install-desktop` (albo Ustawienia → „Dodaj do menu KDE”).
+- **Windows:** dwuklik na `Cyber Quest.bat` (z kodu) albo na `CyberQuest.exe` (zbudowana aplikacja).
+- **PWA:** aplikację webową można też zainstalować z paska adresu w Chrome/Chromium/Edge.
 
 ## Plan i koszty
 

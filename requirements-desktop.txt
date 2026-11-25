@@ -1,0 +1,4 @@
+# Opcjonalne: pewne okno natywne na Linuksie bez pakietów systemowych (duże, ~150 MB).
+# Instaluj tylko, jeśli nie masz Qt/WebKit w systemie, a nie chcesz trybu --app:
+#   .venv/bin/pip install -r requirements-desktop.txt
+PySide6>=6.6

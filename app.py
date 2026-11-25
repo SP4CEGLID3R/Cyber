@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Cyber Quest — uruchom: python app.py
 
-Sam tworzy środowisko .venv i instaluje zależności (przy pierwszym starcie),
-wybiera wolny port, startuje serwer i otwiera przeglądarkę.
+Domyślnie otwiera się jako aplikacja z własnym oknem (nie karta w przeglądarce).
+Przy pierwszym starcie z kodu źródłowego sam tworzy .venv i instaluje zależności,
+wybiera wolny port i startuje serwer lokalny (tylko 127.0.0.1).
 
 Opcje:
-  --no-browser        nie otwieraj przeglądarki
-  --port N            preferowany port (domyślnie z ustawień, zwykle 8765)
-  --install-desktop   dodaj skrót do menu KDE / GNOME (Linux) i zakończ
+  --native        wymuś okno natywne (pywebview; Windows: WebView2, Linux: Qt/GTK)
+  --app           wymuś okno aplikacji w Chromium (--app, bez paska adresu)
+  --browser       otwórz w zwykłej karcie przeglądarki
+  --no-browser    sam serwer, bez otwierania czegokolwiek (tryb nagłówkowy)
+  --port N         preferowany port (domyślnie z ustawień, zwykle 8765)
+  --install-desktop  dodaj skrót do menu KDE / GNOME (Linux) i zakończ
 """
 from __future__ import annotations
 
@@ -22,7 +26,8 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-APP_DIR = Path(__file__).resolve().parent
+FROZEN = getattr(sys, "frozen", False)
+APP_DIR = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
 VENV_DIR = APP_DIR / ".venv"
 REQUIREMENTS = APP_DIR / "requirements.txt"
 DEFAULT_PORT = 8765
@@ -50,13 +55,29 @@ def deps_ok() -> bool:
         return False
 
 
+def _ensure_pywebview(py: str) -> None:
+    """Okno natywne (pywebview) — instalacja best-effort; brak nie przerywa startu
+    (wtedy używamy okna aplikacji w Chromium)."""
+    try:
+        if subprocess.run([py, "-c", "import webview"], capture_output=True).returncode == 0:
+            return
+        print("[Cyber Quest] Instaluję obsługę okna natywnego (pywebview)…")
+        subprocess.run([py, "-m", "pip", "install", "--disable-pip-version-check", "-q", "pywebview"],
+                       timeout=300, check=False)
+    except Exception:
+        pass
+
+
 def bootstrap() -> None:
     """Zapewnia zależności: .venv + pip install, a potem ponowne uruchomienie w .venv."""
+    if FROZEN:  # w zbudowanej aplikacji zależności są w środku
+        return
     if in_our_venv():
         if not deps_ok():
             print("[Cyber Quest] Instaluję zależności w .venv…")
             subprocess.check_call([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "-q",
                                    "-r", str(REQUIREMENTS)])
+            _ensure_pywebview(sys.executable)
         return
     if not venv_python().exists():
         if deps_ok() and os.environ.get("CYBERQUEST_NO_VENV"):
@@ -77,8 +98,9 @@ def bootstrap() -> None:
     if check.returncode != 0:
         print("[Cyber Quest] Instaluję zależności (fastapi, uvicorn)…")
         subprocess.check_call([py, "-m", "pip", "install", "--disable-pip-version-check", "-q", "-r", str(REQUIREMENTS)])
+    _ensure_pywebview(py)
     # uruchom ponownie w .venv
-    args = [py, str(APP_DIR / "app.py"), *sys.argv[1:]]
+    args = [py, str(Path(__file__).resolve()), *sys.argv[1:]]
     if os.name == "nt":
         sys.exit(subprocess.call(args))
     os.execv(py, args)
@@ -86,7 +108,8 @@ def bootstrap() -> None:
 
 def port_free(port: int) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) if os.name != "nt" else None
+        if os.name != "nt":
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             s.bind(("127.0.0.1", port))
             return True
@@ -139,6 +162,13 @@ def open_browser_when_ready(url: str) -> None:
     threading.Thread(target=run, daemon=True).start()
 
 
+def window_mode() -> str:
+    for flag, mode in (("--native", "native"), ("--app", "app"), ("--browser", "browser")):
+        if flag in sys.argv:
+            return mode
+    return "auto"
+
+
 def main() -> None:
     if sys.version_info < (3, 9):
         print("Cyber Quest wymaga Pythona 3.9 lub nowszego.")
@@ -150,22 +180,51 @@ def main() -> None:
         print(f"Zainstalowano skrót: {install_desktop_entry(APP_DIR)}")
         return
     bootstrap()
-    sys.path.insert(0, str(APP_DIR))
+    if not FROZEN:
+        sys.path.insert(0, str(APP_DIR))
+
     port, running = choose_port(preferred_port())
     url = f"http://127.0.0.1:{port}/"
-    no_browser = "--no-browser" in sys.argv
+    mode = window_mode()
+
+    # Druga instancja: serwer już działa — tylko otwórz okno/kartę do niego.
     if running:
         print(f"[Cyber Quest] Już działa: {url}")
-        if not no_browser:
+        if "--no-browser" in sys.argv:
+            return
+        if mode == "browser":
             webbrowser.open(url)
+            return
+        from cyberquest.appwindow import pywebview_gui, run_chromium_app, run_pywebview
+        data_dir = APP_DIR / "data"
+        gui = pywebview_gui() if mode in ("auto", "native") else None
+        if gui and run_pywebview(url, gui):
+            return
+        if mode in ("auto", "native", "app") and run_chromium_app(url, data_dir / "browser-profile"):
+            return
+        webbrowser.open(url)
         return
-    import uvicorn
+
     from cyberquest.server import create_app
     app = create_app(APP_DIR)
-    print(f"[Cyber Quest] Działa pod adresem {url}  (Ctrl+C kończy)")
-    if not no_browser:
+
+    if "--no-browser" in sys.argv:
+        import uvicorn
+        print(f"[Cyber Quest] Serwer: {url}  (Ctrl+C kończy)")
+        uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+        return
+
+    if mode == "browser":
+        import uvicorn
+        print(f"[Cyber Quest] Działa pod adresem {url}  (Ctrl+C kończy)")
         open_browser_when_ready(url)
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+        uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+        return
+
+    # Tryb okna aplikacji (domyślny): serwer w tle + natywne okno / okno Chromium.
+    from cyberquest.appwindow import run_app_window
+    print(f"[Cyber Quest] Uruchamiam jako aplikację (okno). Serwer lokalny: {url}")
+    run_app_window(app, port, mode, APP_DIR / "data")
 
 
 if __name__ == "__main__":
