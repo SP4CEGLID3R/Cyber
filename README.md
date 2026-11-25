@@ -47,6 +47,18 @@ Płatne materiały mają w aplikacji znaczek 💰. Starszy `plan.json` jest aktu
 Zapis jest atomowy (plik tymczasowy + rename). Przy każdym starcie powstaje kopia w `data/backups/` (ostatnie 10).
 Notatki to pliki `.md` w folderze vaulta (domyślnie `./vault`; w Ustawieniach możesz wskazać vault Obsidiana).
 
+## Lekcje krok po kroku
+
+Każdy dzień planu ma lekcję: **cel**, instrukcje **krok po kroku** przypisane do bloków sesji
+(w „Dziś" i w timerze widzisz dokładnie, co robić w danym bloku), **źródła** (filmy na YouTube,
+darmowe laby TryHackMe/HTB/PortSwigger, dokumentacja, narzędzia), oraz sekcje **Zapamiętaj**
+i **Zanotuj**. Przycisk „Notatka z lekcji" tworzy w vaulcie gotowy szablon notatki.
+
+Treść lekcji to pliki Markdown w `cyberquest/lessons/` — możesz je edytować bezpośrednio albo
+w aplikacji (Plan → dzień → 📖 Lekcja). Format: `cel:`, sekcje `### Blok 1` / `### Krok 2`
+(nazwa = początek nazwy kroku dnia), `### Źródła` (`- film: Tytuł | https://…`),
+`### Zapamiętaj`, `### Zanotuj`. Piątkowy quiz i niedzielne portfolio generują się automatycznie.
+
 ## Skróty klawiszowe
 
 `spacja` start/pauza timera · `d` Dziś · `n` nowa notatka · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
