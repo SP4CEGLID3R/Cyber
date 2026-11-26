@@ -42,3 +42,19 @@ def test_desktop_entry_frozen(tmp_path):
 def test_wait_ready_false_on_dead_port():
     # Port, na którym nic nie słucha → szybki False (krótki timeout).
     assert appwindow.wait_ready(1, timeout=0.3) is False
+
+
+def test_autoinstall_once(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    (home / "Pulpit").mkdir(parents=True)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("XDG_DATA_HOME", str(home / ".local" / "share"))
+    monkeypatch.delenv("XDG_DESKTOP_DIR", raising=False)
+    monkeypatch.setattr(desktop.sys, "platform", "linux")
+    data = tmp_path / "data"
+    assert desktop.autoinstall_once(tmp_path, data, exec_cmd='"/opt/CyberQuest"') is True
+    assert (home / ".local" / "share" / "applications" / "cyber-quest.desktop").exists()
+    assert (home / "Pulpit" / "Cyber Quest.desktop").exists()
+    assert (data / ".shortcut-installed").exists()
+    # drugi raz nic nie robi
+    assert desktop.autoinstall_once(tmp_path, data) is False

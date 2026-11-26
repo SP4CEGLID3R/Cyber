@@ -187,6 +187,15 @@ def main() -> None:
     url = f"http://127.0.0.1:{port}/"
     mode = window_mode()
 
+    # Przy pierwszym uruchomieniu GUI załóż skrót w menu i na pulpicie (Linux) — bez wiersza poleceń.
+    if "--no-browser" not in sys.argv:
+        try:
+            from cyberquest.desktop import autoinstall_once
+            if autoinstall_once(APP_DIR, APP_DIR / "data"):
+                print("[Cyber Quest] Dodałem skrót do menu aplikacji i na pulpit.")
+        except Exception:
+            pass
+
     # Druga instancja: serwer już działa — tylko otwórz okno/kartę do niego.
     if running:
         print(f"[Cyber Quest] Już działa: {url}")
