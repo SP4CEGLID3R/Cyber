@@ -169,7 +169,57 @@ def window_mode() -> str:
     return "auto"
 
 
+LOG_FILE = APP_DIR / "CyberQuest.log"
+
+
+def _redirect_output() -> None:
+    """W zbudowanej aplikacji bez konsoli (Windows --windowed) sys.stdout/stderr to None — wtedy każde
+    print() i logi uvicorna wywracają program po cichu. Kierujemy je do pliku logu obok .exe."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    try:
+        logf = open(LOG_FILE, "a", encoding="utf-8", buffering=1)
+    except Exception:
+        import io
+        logf = io.StringIO()
+    if sys.stdout is None:
+        sys.stdout = logf
+    if sys.stderr is None:
+        sys.stderr = logf
+
+
+def _show_error(message: str) -> None:
+    """Pokaż okienko z błędem (Windows) — żeby awaria nie była „cicha”."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(
+                0, message[-1800:], "Cyber Quest — błąd uruchomienia", 0x10)
+            return
+        except Exception:
+            pass
+
+
 def main() -> None:
+    _redirect_output()
+    try:
+        _run()
+    except SystemExit:
+        raise
+    except BaseException:
+        import traceback
+        err = traceback.format_exc()
+        try:
+            (APP_DIR / "CyberQuest-error.log").write_text(err, encoding="utf-8")
+        except Exception:
+            pass
+        print(err)
+        _show_error("Aplikacja nie mogła wystartować.\n\nSzczegóły zapisano w pliku CyberQuest-error.log "
+                    "obok programu.\n\n" + err)
+        raise
+
+
+def _run() -> None:
     if sys.version_info < (3, 9):
         print("Cyber Quest wymaga Pythona 3.9 lub nowszego.")
         sys.exit(1)
@@ -220,14 +270,14 @@ def main() -> None:
     if "--no-browser" in sys.argv:
         import uvicorn
         print(f"[Cyber Quest] Serwer: {url}  (Ctrl+C kończy)")
-        uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+        uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", log_config=None)
         return
 
     if mode == "browser":
         import uvicorn
         print(f"[Cyber Quest] Działa pod adresem {url}  (Ctrl+C kończy)")
         open_browser_when_ready(url)
-        uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+        uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", log_config=None)
         return
 
     # Tryb okna aplikacji (domyślny): serwer w tle + natywne okno / okno Chromium.

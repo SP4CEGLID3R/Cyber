@@ -23,22 +23,33 @@ WINDOW_TITLE = "Cyber Quest"
 
 
 # ---------------------------------------------------------------- serwer ----
+SERVER_ERROR: list[str] = []
+
+
 def serve_in_thread(app, port: int) -> threading.Thread:
-    """Startuje uvicorn w wątku demona (nie instaluje handlerów sygnałów poza wątkiem głównym)."""
+    """Startuje uvicorn w wątku demona (nie instaluje handlerów sygnałów poza wątkiem głównym).
+    Błąd serwera zapisujemy w SERVER_ERROR, żeby nie przepadł po cichu."""
     import uvicorn
 
     def run():
-        uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+        try:
+            # log_config=None: bez konfiguracji logów pisanej na konsolę (której w .exe nie ma)
+            uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", log_config=None)
+        except BaseException:
+            import traceback
+            SERVER_ERROR.append(traceback.format_exc())
 
     t = threading.Thread(target=run, daemon=True, name="cyberquest-server")
     t.start()
     return t
 
 
-def wait_ready(port: int, timeout: float = 30.0) -> bool:
+def wait_ready(port: int, timeout: float = 30.0, thread: threading.Thread | None = None) -> bool:
     url = f"http://127.0.0.1:{port}/api/ping"
     deadline = time.time() + timeout
     while time.time() < deadline:
+        if SERVER_ERROR or (thread is not None and not thread.is_alive()):
+            return False
         try:
             with urllib.request.urlopen(url, timeout=0.5) as r:
                 if r.status == 200:
@@ -149,11 +160,17 @@ def run_app_window(app, port: int, mode: str, data_dir: Path) -> None:
     """mode: 'auto' | 'native' | 'app' | 'browser'. Startuje serwer i otwiera okno."""
     import webbrowser
 
-    serve_in_thread(app, port)
+    thread = serve_in_thread(app, port)
     url = f"http://127.0.0.1:{port}/"
-    if not wait_ready(port):
-        print("[Cyber Quest] Serwer nie wystartował w czas.")
-        sys.exit(1)
+    if not wait_ready(port, thread=thread):
+        detail = SERVER_ERROR[0] if SERVER_ERROR else "serwer nie odpowiedział w ciągu 30 s"
+        raise RuntimeError(f"Lokalny serwer Cyber Quest nie wystartował (port {port}).\n\n{detail}")
+
+    # Windows: najpierw okno aplikacji Edge/Chrome (Edge jest w każdym Windows 10/11 i nie wymaga
+    # dodatkowych bibliotek .NET), dopiero potem pywebview — tak start jest najpewniejszy.
+    if mode == "auto" and os.name == "nt":
+        if run_chromium_app(url, data_dir / "browser-profile"):
+            return
 
     if mode in ("auto", "native"):
         gui = pywebview_gui()

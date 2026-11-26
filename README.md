@@ -22,6 +22,13 @@ i uruchamiaj **dwuklikiem** — nie wymaga Pythona ani instalacji. Dane (`data/`
 w folderze obok pliku. Na Linuksie powstaje też gotowy `dist/CyberQuest.desktop` do menu
 (albo `./dist/CyberQuest --install-desktop`). Buduj osobno na Linuksie i osobno na Windowsie.
 
+**Windows krok po kroku:** dwuklik na `Zbuduj aplikacje.bat` → po 1–3 minutach otworzy się folder `dist`
+→ dwuklik na `CyberQuest.exe` (pierwszy start trwa ~10 s, bo plik się rozpakowuje). Jeśli pojawi się
+SmartScreen: „Więcej informacji” → „Uruchom mimo to”. Skrót na pulpit: prawy przycisk na `CyberQuest.exe`
+→ „Wyślij do” → „Pulpit (utwórz skrót)”. Gdyby aplikacja nie wystartowała, pokaże okienko z błędem,
+a obok pliku powstaną `CyberQuest-error.log` i `CyberQuest.log`. Wersja diagnostyczna z konsolą:
+`python build_app.py --debug`.
+
 ### B. Uruchomienie z kodu (wymaga Pythona 3.9+)
 
 ```bash

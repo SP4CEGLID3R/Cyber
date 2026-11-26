@@ -44,9 +44,10 @@ def main() -> None:
         (APP_DIR / "cyberquest" / "lessons", "cyberquest/lessons"),
     ]
     icon = APP_DIR / "static" / "icons" / ("icon-512.png")
+    debug = "--debug" in sys.argv  # wersja z konsolą: widać logi i błędy
     args = [
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
-        "--name", NAME, "--windowed",
+        "--name", NAME, "--console" if debug else "--windowed",
         "--collect-submodules", "uvicorn",
         "--hidden-import", "uvicorn.loops.auto", "--hidden-import", "uvicorn.loops.asyncio",
         "--hidden-import", "uvicorn.protocols.http.auto", "--hidden-import", "uvicorn.protocols.http.h11_impl",
@@ -59,11 +60,19 @@ def main() -> None:
         args.append("--onefile")
     for src, dst in data:
         args += ["--add-data", f"{src}{SEP}{dst}"]
-    try:
-        import webview  # noqa: F401
-        args += ["--collect-submodules", "webview"]
-    except ImportError:
-        pass
+    # Okno natywne: pywebview potrzebuje swoich plików DLL (WebView2 na Windows) — zbierz WSZYSTKO
+    for mod in ("webview", "clr_loader", "pythonnet", "proxy_tools", "bottle"):
+        try:
+            __import__(mod)
+            args += ["--collect-all", mod]
+        except ImportError:
+            pass
+    if os.name == "nt" and icon.exists():
+        try:  # ikona .exe (PyInstaller sam skonwertuje PNG, jeśli jest Pillow)
+            import PIL  # noqa: F401
+            args += ["--icon", str(icon)]
+        except ImportError:
+            pass
     args.append(str(APP_DIR / "app.py"))
 
     print("[build] PyInstaller…")
