@@ -1,0 +1,97 @@
+{
+ "steps_done": {
+  "t0-d1-k1": "2026-11-26T11:14:02+00:00"
+ },
+ "days_done": {},
+ "exam_done": {},
+ "bosses_defeated": {},
+ "loot": {},
+ "notes_created": [
+  {
+   "path": "10-Pojecia/T0 Pon — Kopie i dyski.md",
+   "ts": "2026-11-26T11:14:00+00:00",
+   "kind": "lekcja"
+  }
+ ],
+ "journal": [],
+ "badges": {
+  "first_note": "2026-11-26T11:14:00+00:00",
+  "first_step": "2026-11-26T11:14:02+00:00"
+ },
+ "pauses": [],
+ "commits": 0,
+ "portfolio": [
+  {
+   "id": "p1",
+   "title": "README profilu GitHub",
+   "status": "todo",
+   "link": "https://github.com",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p2",
+   "title": "Repozytorium z narzędziami",
+   "status": "todo",
+   "link": "",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p3",
+   "title": "Blog / writeupy",
+   "status": "todo",
+   "link": "",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p4",
+   "title": "Laboratorium Active Directory",
+   "status": "todo",
+   "link": "",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p5",
+   "title": "Przykładowy raport z pentestu",
+   "status": "todo",
+   "link": "",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p6",
+   "title": "Profil Hack The Box",
+   "status": "todo",
+   "link": "https://app.hackthebox.com",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p7",
+   "title": "Profil TryHackMe",
+   "status": "todo",
+   "link": "https://tryhackme.com",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p8",
+   "title": "Profil Intigriti",
+   "status": "todo",
+   "link": "https://www.intigriti.com",
+   "date": "",
+   "note": ""
+  },
+  {
+   "id": "p9",
+   "title": "CTF-y",
+   "status": "todo",
+   "link": "",
+   "date": "",
+   "note": ""
+  }
+ ]
+}

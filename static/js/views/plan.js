@@ -225,7 +225,8 @@ export async function render(root) {
         h('button', { class: 'iconbtn', onClick: () => { isOpen ? openDays.delete(d.id) : openDays.add(d.id); drawStage(); } }, isOpen ? '▾' : '▸'),
         wd, ty, h('div', { class: 'title-input' }, inp(d, 'title')),
         h('span', { class: 'tiny muted mono' }, `${d.steps.length} kr. · ${mins} min`),
-        h('button', { class: `btn small ghost ${d.lesson_md ? 'green' : ''}`, title: 'Lekcja krok po kroku dla tego dnia', onClick: () => editLesson(d) }, d.lesson_md ? '📖 Lekcja ✏️' : '📖 Lekcja'), dchk,
+        h('a', { class: 'btn small ghost', title: 'Otwórz lekcję w trybie skupienia (z notatnikiem)', href: `#/lekcja?day=${encodeURIComponent(d.id)}&from=plan` }, '📖 Otwórz'),
+        h('button', { class: `btn small ghost ${d.lesson_md ? 'green' : ''}`, title: 'Edytuj treść lekcji', onClick: () => editLesson(d) }, d.lesson_md ? '✏️ Edytuj ✓' : '✏️ Edytuj'), dchk,
         del('Usuń dzień', () => { if (confirm(`Usunąć dzień „${d.title}”?`)) { w.days.splice(w.days.indexOf(d), 1); structural(); } })));
     if (isOpen) {
       const steps = h('div', { class: 'sortable' }, d.steps.map((st) => stepEl(w, d, st)));

@@ -65,6 +65,7 @@ export async function render(root, params) {
         h('div', { class: 'timer-controls' },
           h('button', { class: 'btn solid', style: { '--c': t.running ? 'var(--yellow)' : 'var(--green)' }, onClick: togglePause }, t.running ? '⏸ Pauza' : '▶ Wznów'),
           isSession ? h('button', { class: 'btn ghost', title: 'Odhacz bieżący krok i przejdź dalej', onClick: nextStep }, '⏭ Następny krok') : null,
+          isSession && t.day_id ? h('a', { class: 'btn ghost', href: `#/lekcja?day=${encodeURIComponent(t.day_id)}`, title: 'Tylko lekcja i notatnik' }, '📖 Lekcja') : null,
           h('button', { class: 'btn danger', onClick: () => { if (confirm('Zakończyć i zapisać czas?')) stopTimer(); } }, '⏹ Stop')));
       if (isSession) {
         stepList = h('ul', { class: 'steps' }, t.steps.map((s, i) => h('li', {

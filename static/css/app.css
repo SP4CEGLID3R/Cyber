@@ -42,7 +42,7 @@ code, pre, .mono { font-family: var(--mono); }
 
 .scanlines { pointer-events: none; position: fixed; inset: 0; z-index: 100; opacity: .05;
   background: repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px 3px); }
-body.calm .scanlines { display: none; }
+.scanlines { display: none; } /* było efektem „CRT” — rozpraszało */
 
 /* ---------- topbar ---------- */
 .topbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -421,3 +421,95 @@ body.calm *, body.calm *::before, body.calm *::after { animation: none !importan
 .lesson-box.l-notes { border-color: rgba(255,230,0,.4); background: rgba(255,230,0,.04); }
 .timer-lesson { margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed var(--border2); }
 .lesson-editor textarea { min-height: 55vh; font: .85rem/1.5 var(--mono); }
+
+/* ================= TRYB LEKCJI (skupienie) ================= */
+body.focus-mode { display: block; background-image: none; background: #0b0f15; }
+body.focus-mode .topbar, body.focus-mode .sidebar, body.focus-mode .scanlines { display: none !important; }
+body.focus-mode main { padding: 0; overflow: visible; }
+.focus { --fx-text: #d6dde7; --fx-muted: #8592a3; --fx-line: #1c2531; --fx-acc: #5fb3c9;
+  height: 100vh; display: flex; flex-direction: column; color: var(--fx-text); }
+.fx-bar { flex: none; display: flex; align-items: center; gap: .8rem; padding: .55rem 1rem; border-bottom: 1px solid var(--fx-line); background: #0b0f15; }
+.fx-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.fx-title small { color: var(--fx-muted); font-size: .72rem; }
+.fx-title span { font-weight: 600; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-btn { font: 500 .85rem var(--sans); color: var(--fx-text); background: transparent; border: 1px solid var(--fx-line);
+  border-radius: 8px; padding: .38rem .75rem; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.fx-btn:hover { border-color: #33414f; background: #121922; text-shadow: none; }
+.fx-btn.on { border-color: var(--fx-acc); color: #bfe6ef; }
+.fx-btn.small { font-size: .78rem; padding: .25rem .55rem; }
+.fx-btn.icon { padding: .3rem .55rem; }
+.fx-timer { display: flex; align-items: center; gap: .4rem; }
+.fx-clock { font: 600 1rem var(--mono); min-width: 4.2em; text-align: right; color: var(--fx-text); }
+.fx-clock.paused { color: var(--fx-muted); }
+
+.fx-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; }
+.fx-body.notes-open { grid-template-columns: minmax(0, 1fr) minmax(320px, 40%); }
+.fx-scroll { overflow-y: auto; min-height: 0; }
+.fx-lesson { max-width: 46rem; margin: 0 auto; padding: 2.2rem 1.5rem 5rem; font-size: 1.04rem; line-height: 1.7; }
+.fx-h1 { font: 700 1.6rem/1.25 var(--sans); margin: 0 0 .6rem; letter-spacing: -.01em; }
+.fx-goal { color: var(--fx-muted); margin: 0 0 1.2rem; }
+.fx-progress { height: 3px; background: var(--fx-line); border-radius: 3px; overflow: hidden; margin-bottom: 1.6rem; }
+.fx-progress > div { height: 100%; background: var(--fx-acc); transition: width .4s; }
+.fx-lesson code { background: #151c26; color: #e7b97a; padding: .05em .35em; border-radius: 4px; font-size: .88em; }
+.fx-lesson a { color: #7cc4d6; }
+.fx-lesson a:hover { text-shadow: none; text-decoration: underline; }
+
+.fx-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.fx-step { border-radius: 10px; border: 1px solid transparent; }
+.fx-step.current { border-color: var(--fx-line); background: #0f151d; }
+.fx-step-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; padding: .55rem .8rem; cursor: pointer; border-radius: 10px; }
+.fx-step-head:hover { background: #10161e; }
+.fx-step-text { font-weight: 600; }
+.fx-step:not(.current) .fx-step-text { font-weight: 500; color: var(--fx-muted); }
+.fx-step.done .fx-step-text { text-decoration: line-through; text-decoration-color: #3b4756; }
+.fx-min { font: .78rem var(--mono); color: var(--fx-muted); }
+.fx-step .chk { accent-color: var(--fx-acc); width: 1.05rem; height: 1.05rem; margin: 0; }
+.fx-step-body { padding: .1rem 1rem 1rem 2.6rem; }
+.fx-items { margin: 0; padding-left: 1.2rem; display: grid; gap: .55rem; }
+.fx-items li::marker { color: var(--fx-muted); font-size: .9em; }
+.fx-hint { color: var(--fx-muted); margin: .2rem 0; }
+.fx-done { margin-top: 1rem; border-color: #2c4a52; color: #bfe6ef; }
+.fx-finish { margin: 1.5rem 0 0; padding: 1rem; border: 1px solid var(--fx-line); border-radius: 10px; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.fx-finish-t { flex: 1; font-weight: 600; }
+.fx-sec { margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid var(--fx-line); }
+.fx-sec h2 { font: 600 .78rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--fx-muted); margin: 0 0 .6rem; }
+.fx-sec ul { margin: 0 0 .8rem; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.fx-res { list-style: none; padding-left: 0 !important; }
+.fx-res a { text-decoration: none; }
+
+.fx-notes { display: none; min-height: 0; flex-direction: column; border-left: 1px solid var(--fx-line); background: #0d1218; }
+.fx-body.notes-open .fx-notes { display: flex; }
+.fx-notes-head { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid var(--fx-line); }
+.fx-status { font-size: .75rem; color: var(--fx-muted); }
+.fx-ta { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; outline: none; background: transparent; color: var(--fx-text);
+  padding: 1.1rem 1.2rem; font: .95rem/1.65 var(--mono); }
+.fx-ta::placeholder { color: #4d5a6a; }
+.fx-ta:focus-visible { outline: none; }
+.fx-preview { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.2rem; line-height: 1.65; }
+.fx-path { flex: none; padding: .4rem .8rem; font-size: .72rem; color: var(--fx-muted); border-top: 1px solid var(--fx-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-path:empty { display: none; }
+.fx-path a { color: var(--fx-muted); }
+
+@media (max-width: 900px) {
+  .fx-body.notes-open { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .fx-body.notes-open .fx-notes { border-left: 0; border-top: 1px solid var(--fx-line); }
+  .fx-lesson { padding: 1.4rem 1rem 3rem; }
+  .fx-bar { flex-wrap: wrap; gap: .5rem; }
+  .fx-title { order: 5; flex-basis: 100%; }
+}
+
+/* ================= DZIŚ (uproszczone) ================= */
+.today { max-width: 46rem; margin: 0 auto; }
+.today-card { padding: 1.6rem 1.6rem 1.4rem; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); border-top: 3px solid var(--accent); }
+.tc-meta { font-size: .8rem; color: var(--muted); }
+.tc-title { font: 700 clamp(1.35rem, 3vw, 1.8rem)/1.25 var(--sans); margin: .35rem 0 .5rem; }
+.tc-goal { color: var(--muted); margin: 0 0 1rem; line-height: 1.6; }
+.tc-goal code { background: #161f2b; padding: .05em .35em; border-radius: 4px; color: var(--orange); font-size: .88em; }
+.tc-progress { height: 4px; background: #1a2330; border-radius: 4px; overflow: hidden; margin: .6rem 0 1rem; }
+.tc-progress > div { height: 100%; background: var(--accent); transition: width .5s; }
+.tc-now { font-weight: 600; margin-bottom: 1.2rem; }
+.tc-actions { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.more-fold { margin-top: 1.4rem; }
+.more-body { display: grid; gap: 1.2rem; }
+.more-h { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+.more-sec.today-foot { justify-content: flex-start; margin-top: 0; }

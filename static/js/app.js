@@ -12,9 +12,10 @@ import * as stats from './views/stats.js';
 import * as portfolio from './views/portfolio.js';
 import * as badges from './views/badges.js';
 import * as settings from './views/settings.js';
+import * as lesson from './views/lesson.js';
 
-const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings };
-let current = { name: null, cleanup: null };
+const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson };
+let current = { name: null, params: new URLSearchParams(), cleanup: null };
 
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '') || 'dzis';
@@ -31,7 +32,7 @@ async function route() {
   const container = document.createElement('div');
   view.append(container);
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === name));
-  const me = { name, cleanup: null };
+  const me = { name, params, cleanup: null };
   current = me;
   try {
     const cleanup = (await ROUTES[name].render(container, params)) || null;
@@ -74,11 +75,14 @@ function shortcuts(e) {
   if (document.querySelector('.modal-back')) return;
   if (isTyping(e)) return;
   const k = e.key;
-  if (k === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(); }
+  const inLesson = current.name === 'lekcja';
+  if (k === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(inLesson ? (current.params.get('day') || null) : null); }
+  else if (k === 'n') { e.preventDefault(); if (inLesson) window.dispatchEvent(new CustomEvent('cq:focus-notes')); else openNewNote(); }
+  else if (inLesson && k !== '?') return; // w lekcji bez przypadkowych przeskoków
   else if (k === 'd') location.hash = '#/dzis';
   else if (k === 't') location.hash = '#/timer';
   else if (k === 'p') location.hash = '#/plan';
-  else if (k === 'n') { e.preventDefault(); openNewNote(); }
+  else if (k === 'l' && !inLesson) location.hash = '#/lekcja';
   else if (k === 'j') openJournal(state.summary?.today_id || '');
   else if (k === 'q') runQuiz();
   else if (k === '?') openHelp();

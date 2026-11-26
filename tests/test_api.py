@@ -135,3 +135,24 @@ def test_backup_on_start(tmp_path):
 
 def test_static_pages(client):
     assert client.get("/api/ping").json() == {"app": "cyber-quest"}
+
+
+def test_lesson_note_autosave(client):
+    day_id = client.get("/api/today").json()["today"]["day"]["id"]
+    r = client.get(f"/api/lesson-note/{day_id}").json()
+    assert r == {"path": None, "body": ""}
+    # pusty tekst nie tworzy pliku
+    assert client.put(f"/api/lesson-note/{day_id}", json={"body": "  "}).json()["path"] is None
+    r = client.put(f"/api/lesson-note/{day_id}", json={"body": "# Moje notatki\nkopia na dysku E:"}).json()
+    assert r["created"] and r["path"].endswith(".md")
+    path = r["path"]
+    # kolejne zapisy trafiają do tego samego pliku, frontmatter zostaje
+    r2 = client.put(f"/api/lesson-note/{day_id}", json={"body": "drugi zapis", "path": path}).json()
+    assert r2["path"] == path and not r2["created"]
+    got = client.get(f"/api/lesson-note/{day_id}").json()
+    assert got["path"] == path and got["body"].strip() == "drugi zapis"
+    raw = client.get("/api/notes/file", params={"path": path}).json()
+    assert raw["plan_day"] == day_id and "lekcja" in raw["tags"]
+    # notatka jest widoczna jako notatka tego dnia
+    assert any(n["path"] == path for n in client.get(f"/api/notes/for-day/{day_id}").json()["notes"])
+    assert client.get("/api/lesson-note/nie-ma-takiego").status_code == 404

@@ -58,9 +58,9 @@ export async function startFree(topic, dayId = null) {
   } catch (e) { toastError(e.message); }
 }
 
-export async function togglePause() {
+export async function togglePause(dayId = null) {
   const t = timerNow();
-  if (!t) return startSession();
+  if (!t) return startSession(typeof dayId === 'string' ? dayId : null);
   try { await POST(t.running ? '/api/timer/pause' : '/api/timer/resume'); sound('click'); window.dispatchEvent(new CustomEvent('cq:tick')); } catch (e) { toastError(e.message); }
 }
 

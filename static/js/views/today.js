@@ -1,10 +1,10 @@
 // Ekran „Dziś”: jedna rzecz do zrobienia teraz.
 import { GET, POST, state } from '../api.js';
 import { sound, toast, toastError } from '../fx.js';
-import { openJournal, openNewNote } from '../modals.js';
+import { openJournal } from '../modals.js';
 import { startSession, timerNow } from '../timercore.js';
-import { debounce, h, ring } from '../util.js';
-import { lessonFull, lessonSteps, noteFromLesson, resourceLinks } from '../lessonview.js';
+import { debounce, h } from '../util.js';
+import { renderInline } from '../md.js';
 
 const STEP_LABEL = { rozgrzewka: 'Rozgrzewka', blok: 'Blok', przerwa: 'Przerwa', dziennik: 'Dziennik', zadanie: 'Zadanie' };
 
@@ -61,7 +61,7 @@ export async function render(root) {
     }
     if (s.next_step) {
       wrap.append(h('div', { class: 'banner next' }, h('span', { style: { fontSize: '1.3rem' } }, '➡️'),
-        h('div', {}, h('b', {}, 'Następny krok: '), s.next_step)));
+        h('div', {}, h('b', {}, 'Z dziennika, na dziś: '), s.next_step)));
     }
     const t = data.today;
     if (!t) {
@@ -78,79 +78,41 @@ export async function render(root) {
     const tm = timerNow();
     const active = tm && tm.day_id === day.id && tm.mode === 'session';
 
-    const pct = steps.length ? done / steps.length : 0;
-    const rg = ring(pct, { size: 104, color: t.stage.color, label: `${done}/${steps.length}`, sub: 'kroki' });
-    const startBtn = active
-      ? h('a', { class: 'btn huge solid', href: '#/timer', style: { '--c': t.stage.color } }, tm.running ? '⏱ Trwa sesja' : '⏯ Wznów sesję')
-      : h('button', { class: 'btn huge solid', style: { '--c': t.stage.color }, onClick: async () => { await startSession(day.id); location.hash = '#/timer'; } },
-        done ? '▶ Kontynuuj sesję' : '▶ Zacznij sesję');
+    const lessonHref = `#/lekcja?day=${encodeURIComponent(day.id)}`;
+    const meta = [`Tydzień ${t.week.num}`, day.weekday_label, `${t.type_meta.icon} ${t.type_meta.label}`, `${day.minutes} min`].filter(Boolean).join(' · ');
+    wrap.append(h('section', { class: 'today-card', style: { '--accent': t.stage.color } },
+      h('div', { class: 'tc-meta' }, meta),
+      h('h1', { class: 'tc-title' }, (t.lesson && t.lesson.title) || day.title),
+      t.lesson && t.lesson.goal ? h('p', { class: 'tc-goal' }, renderInline(t.lesson.goal)) : null,
+      h('div', { class: 'tc-progress', title: `${done}/${steps.length} kroków` }, h('div', { style: { width: `${steps.length ? (done / steps.length) * 100 : 0}%` } })),
+      h('div', { class: 'tc-now' }, cur ? [h('span', { class: 'muted' }, 'Teraz: '), cur.text] : 'Wszystkie kroki zrobione 🎉'),
+      h('div', { class: 'tc-actions' },
+        h('a', { class: 'btn huge solid', href: lessonHref, style: { '--c': t.stage.color }, title: 'Tylko lekcja i notatnik — bez rozpraszaczy (skrót: l)' },
+          done && cur ? '📖 Wróć do lekcji' : cur ? '📖 Otwórz lekcję' : '📖 Zobacz lekcję'),
+        active
+          ? h('a', { class: 'btn ghost', href: lessonHref }, tm.running ? '⏱ Trwa sesja' : '⏯ Sesja wstrzymana')
+          : cur ? h('button', { class: 'btn ghost', title: 'Timer odlicza kroki i sam je odhacza', onClick: async () => { await startSession(day.id); location.hash = lessonHref; } }, '▶ Z timerem') : null)));
 
-    wrap.append(h('section', { class: `hero dt-${day.type}`, style: { '--accent': t.stage.color } },
-      h('div', { class: 'hero-top' },
-        h('div', { style: { flex: 1, minWidth: 0 } },
-          h('div', { class: 'hero-meta' },
-            h('span', { class: 'chip', style: { '--c': t.stage.color } }, `ETAP ${t.stage.num}`),
-            h('span', { class: 'chip' }, `TYDZIEŃ ${t.week.num}`),
-            day.weekday_label ? h('span', { class: 'chip' }, day.weekday_label.toUpperCase()) : null,
-            h('span', { class: 'chip', style: { '--c': t.type_meta.color } }, `${t.type_meta.icon} ${t.type_meta.label}`),
-            h('span', { class: 'chip', title: 'Pozycja w planie' }, `#${t.position.index}/${t.position.total}`)),
-          h('h1', {}, day.title),
-          h('div', { class: 'muted small' }, `${t.stage.title}${t.week.title !== t.stage.title ? ' · ' + t.week.title : ''} · ${day.minutes} min`)),
-        rg),
-      h('div', { class: 'now-box' },
-        h('div', { class: 'now-label' }, cur ? 'TERAZ' : 'GOTOWE'),
-        cur ? [h('div', { class: 'now-text' }, cur.text, h('span', { class: 'muted small' }, `  ${cur.minutes} min`)),
-          (cur.lesson || []).length ? lessonSteps(cur.lesson, { cls: 'now-steps' }) : h('div', { class: 'now-what' }, cur.what ? `→ ${cur.what}` : cur.hint),
-          cur.what && (cur.lesson || []).length ? h('div', { class: 'now-what' }, `→ ${cur.what}`) : null,
-          cur.link ? h('a', { href: cur.link, target: '_blank', rel: 'noopener' }, cur.link) : null]
-          : h('div', { class: 'now-text' }, 'Wszystkie kroki odhaczone 🎉')),
-      t.lesson && (t.lesson.resources || []).length ? h('div', { class: 'now-res' }, h('div', { class: 'now-label' }, 'ŹRÓDŁA LEKCJI'), resourceLinks(t.lesson.resources)) : null,
-      h('div', { class: 'hero-actions' }, startBtn,
-        h('a', { class: 'btn ghost', href: '#/timer?mode=free' }, '⏱ Tryb wolny'))));
+    wrap.append(h('ul', { class: 'steps' }, steps.map((st, i) => stepRow(st, { onToggle: toggle, onWhat: saveWhat, current: i === curIdx, compact: true }))));
 
-    if (t.lesson) {
-      const lf = h('details', { class: 'fold lesson-fold' }, h('summary', {}, `📖 Cała lekcja krok po kroku${t.lesson.title ? ': ' + t.lesson.title : ''}`),
-        h('div', { class: 'fold-body' }, lessonFull(t.lesson, { dayId: day.id, currentLabel: cur ? cur.text : '' })));
-      try { lf.open = localStorage.getItem('cq-lesson-open') === '1'; } catch (_) { /* ignore */ }
-      lf.addEventListener('toggle', () => { try { localStorage.setItem('cq-lesson-open', lf.open ? '1' : '0'); } catch (_) { /* ignore */ } });
-      wrap.append(lf);
-    }
-
-    wrap.append(h('ul', { class: 'steps' }, steps.map((st, i) => stepRow(st, { onToggle: toggle, onWhat: saveWhat, current: i === curIdx }))));
-
-    // tydzień w kropkach
+    // wszystko inne — schowane
+    const more = h('div', { class: 'fold-body more-body' });
     const icons = (state.meta && state.meta.day_types) || {};
-    wrap.append(h('details', { class: 'fold', open: true },
-      h('summary', {}, `Tydzień ${t.week.num}: ${t.week.title}`),
-      h('div', { class: 'fold-body' },
-        h('div', { class: 'week-dots' }, t.week.days.map((d) => h('div', {
-          class: `wdot dt-${d.type} ${d.done ? 'done' : ''} ${d.id === day.id ? 'is-today' : ''}`, title: `${d.title}${d.done ? ' ✓' : ''}`,
-        }, h('span', { class: 'i' }, d.done ? '✓' : (icons[d.type] || {}).icon || '•'), (state.meta?.weekday_labels || {})[d.weekday] || ''))),
-        t.week.can_do ? h('div', { class: 'small', style: { marginTop: '.7rem' } }, h('b', { style: { color: 'var(--green)' } }, 'Umiem po tygodniu: '), t.week.can_do) : null)));
-
+    more.append(h('div', { class: 'more-sec' }, h('div', { class: 'more-h' }, `Tydzień ${t.week.num}: ${t.week.title}`),
+      h('div', { class: 'week-dots' }, t.week.days.map((d) => h('div', {
+        class: `wdot dt-${d.type} ${d.done ? 'done' : ''} ${d.id === day.id ? 'is-today' : ''}`, title: `${d.title}${d.done ? ' ✓' : ''}`,
+      }, h('span', { class: 'i' }, d.done ? '✓' : (icons[d.type] || {}).icon || '•'), (state.meta?.weekday_labels || {})[d.weekday] || ''))),
+      t.week.can_do ? h('div', { class: 'small muted', style: { marginTop: '.6rem' } }, 'Po tygodniu umiesz: ', t.week.can_do) : null));
     const mats = [...t.materials, ...t.always_materials];
     if (mats.length) {
-      wrap.append(h('details', { class: 'fold' }, h('summary', {}, `📚 Materiały etapu (${mats.length})`),
-        h('div', { class: 'fold-body links' }, mats.map((m) => h('a', { href: m.url, target: '_blank', rel: 'noopener', title: m.paid ? `${m.url} (płatne)` : m.url, class: m.paid ? 'paid' : '' }, m.title || m.url, m.paid ? ' 💰' : '')))));
+      more.append(h('div', { class: 'more-sec' }, h('div', { class: 'more-h' }, `Materiały etapu (${mats.length})`),
+        h('div', { class: 'links' }, mats.map((m) => h('a', { href: m.url, target: '_blank', rel: 'noopener', title: m.paid ? `${m.url} (płatne)` : m.url, class: m.paid ? 'paid' : '' }, m.title || m.url, m.paid ? ' 💰' : '')))));
     }
-    const notesBody = h('div', { class: 'fold-body' }, h('span', { class: 'muted small' }, 'Ładuję…'));
-    const notesFold = h('details', { class: 'fold' }, h('summary', {}, '🗒️ Notatki tego dnia'), notesBody);
-    notesFold.addEventListener('toggle', async () => {
-      if (!notesFold.open) return;
-      try {
-        const r = await GET(`/api/notes/for-day/${encodeURIComponent(day.id)}`);
-        notesBody.innerHTML = '';
-        notesBody.append(r.notes.length
-          ? h('div', { class: 'links' }, r.notes.map((n) => h('a', { href: `#/notatki?p=${encodeURIComponent(n.path)}` }, n.name)))
-          : h('span', { class: 'muted small' }, 'Brak notatek powiązanych z tym dniem.'),
-        h('div', { style: { marginTop: '.6rem' } }, h('button', { class: 'btn small ghost', onClick: () => openNewNote({ planDay: day.id }) }, '＋ Notatka do tego dnia')));
-      } catch (e) { toastError(e.message); }
-    });
-    wrap.append(notesFold);
-
-    wrap.append(h('div', { class: 'today-foot' },
+    const notesBox = h('div', { class: 'more-sec' }, h('div', { class: 'more-h' }, 'Notatki tego dnia'), h('span', { class: 'muted small' }, 'Ładuję…'));
+    more.append(notesBox);
+    more.append(h('div', { class: 'more-sec today-foot' },
       h('button', { class: 'btn ghost small', onClick: () => openJournal(day.id, day.title) }, '📓 Dziennik'),
-      t.lesson ? h('button', { class: 'btn ghost small', onClick: () => noteFromLesson(day.id) }, '🗒️ Notatka z lekcji') : h('button', { class: 'btn ghost small', onClick: () => openNewNote({ planDay: day.id }) }, '🗒️ Nowa notatka'),
+      h('a', { class: 'btn ghost small', href: '#/timer?mode=free' }, '⏱ Tryb wolny'),
       h('button', { class: 'btn ghost small', title: 'Oznacza dzień jako ukończony bez odhaczania kroków', onClick: async () => {
         if (!confirm('Oznaczyć cały dzień jako ukończony?')) return;
         try { await POST(`/api/days/${day.id}`, { done: true }); load(); } catch (e) { toastError(e.message); }
@@ -158,6 +120,25 @@ export async function render(root) {
       !s.paused ? h('button', { class: 'btn ghost small', title: 'Urlop/choroba: zamraża serię', onClick: async () => {
         await POST('/api/pause', { on: true }); toast('Pauza włączona. Seria zamrożona ❄️', { icon: '🏖️' }); load();
       } }, '❄️ Pauza (urlop)') : null));
+    const moreFold = h('details', { class: 'fold more-fold' }, h('summary', {}, 'Więcej'), more);
+    try { moreFold.open = localStorage.getItem('cq-today-more') === '1'; } catch (_) { /* ignore */ }
+    const loadNotes = async () => {
+      try {
+        const r = await GET(`/api/notes/for-day/${encodeURIComponent(day.id)}`);
+        notesBox.lastChild.remove();
+        notesBox.append(r.notes.length
+          ? h('div', { class: 'links' }, r.notes.map((n) => h('a', { href: `#/notatki?p=${encodeURIComponent(n.path)}` }, n.name)))
+          : h('span', { class: 'muted small' }, 'Brak — notatki piszesz w lekcji (📖), zapisują się same.'));
+      } catch (e) { toastError(e.message); }
+    };
+    let notesLoaded = false;
+    const onToggleMore = () => {
+      try { localStorage.setItem('cq-today-more', moreFold.open ? '1' : '0'); } catch (_) { /* ignore */ }
+      if (moreFold.open && !notesLoaded) { notesLoaded = true; loadNotes(); }
+    };
+    moreFold.addEventListener('toggle', onToggleMore);
+    if (moreFold.open) { notesLoaded = true; loadNotes(); }
+    wrap.append(moreFold);
   }
 
   const onRefresh = () => load();

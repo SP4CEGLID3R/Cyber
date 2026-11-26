@@ -614,6 +614,72 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             A.save("progress.json")
         return {**A.respond(ctx), "path": res["path"], "content": content}
 
+    # ------------------------------------------- notatka w trybie lekcji ----
+    def _lesson_note_target(day_id: str):
+        """Notatka lekcji dla dnia: istniejąca (preferowany tag „lekcja”, najnowsza) albo None."""
+        notes = A.vault().notes_for_days({day_id})
+        if not notes:
+            return None
+        from .vault import extract_tags
+        def key(n):
+            p = A.vault().safe(n["path"])
+            return ("lekcja" in [t.lower() for t in extract_tags(n["content"])], p.stat().st_mtime)
+        return max(notes, key=key)
+
+    @api.get("/api/lesson-note/{day_id}")
+    def lesson_note_get(day_id: str):
+        if not logic.find_day(A.plan, day_id):
+            raise HTTPException(404, "Nie ma takiego dnia")
+        from .vault import parse_frontmatter
+        n = _lesson_note_target(day_id)
+        if not n:
+            return {"path": None, "body": ""}
+        _, body = parse_frontmatter(n["content"])
+        return {"path": n["path"], "body": body.lstrip("\n")}
+
+    @api.put("/api/lesson-note/{day_id}")
+    def lesson_note_put(day_id: str, payload: dict = Body(...)):
+        body = str(payload.get("body") or "")
+        from .vault import dump_frontmatter, parse_frontmatter
+        with A.mutation() as ctx:
+            found = logic.find_day(A.plan, day_id)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego dnia")
+            _, week, day = found
+            v = A.vault()
+            n = None
+            hint = str(payload.get("path") or "")
+            if hint:  # szybka ścieżka przy autozapisie: klient zna już plik
+                try:
+                    cur = v.read(hint)
+                    if cur.get("plan_day") == day_id:
+                        n = {"path": cur["path"], "content": cur["content"]}
+                except Exception:
+                    n = None
+            n = n or _lesson_note_target(day_id)
+            if n:
+                fm, _ = parse_frontmatter(n["content"])
+                rel = n["path"]
+            else:
+                if not body.strip():
+                    return {"ok": True, "path": None, "created": False}
+                lesson = lessons_mod.lesson_for_day(day, week) or {}
+                title = (f"T{week.get('num')} {WEEKDAY_LABELS.get(day.get('weekday'), '')} — "
+                         f"{lesson.get('title') or day.get('title', '')}")
+                p = v.unique_path("10-Pojecia", title)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                rel = v.rel(p)
+                fm = {"tags": ["lekcja", f"tydzien-{week.get('num')}"], "plan_day": day_id,
+                      "created": A.now().date().isoformat()}
+                A.progress["notes_created"].append({"path": rel, "ts": logic.iso(A.now()), "kind": "lekcja"})
+                A.save("progress.json")
+            created = not n
+            content = (dump_frontmatter(fm) + "\n" if fm else "") + body.rstrip() + "\n"
+            res = v.write(rel, content)
+        if created:
+            return {**A.respond(ctx), "path": res["path"], "created": True}
+        return {"ok": True, "path": res["path"], "created": False}
+
     @api.post("/api/notes/folder")
     def note_folder(payload: dict = Body(...)):
         return {"path": A.vault().mkdir(str(payload.get("path", "")))}

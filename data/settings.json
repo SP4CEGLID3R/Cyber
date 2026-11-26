@@ -1,0 +1,10 @@
+{
+ "sounds": true,
+ "calm": false,
+ "font_size": 16,
+ "vault_path": "./vault",
+ "notifications": true,
+ "min_days_per_week": 4,
+ "port": 8765,
+ "paused": false
+}

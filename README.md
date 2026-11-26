@@ -80,6 +80,12 @@ Notatki to pliki `.md` w folderze vaulta (domyślnie `./vault`; w Ustawieniach m
 
 ## Lekcje krok po kroku
 
+**Tryb lekcji (skupienie):** „📖 Otwórz lekcję” na ekranie Dziś (albo klawisz `l`, albo Plan → dzień → 📖 Otwórz)
+pokazuje tylko lekcję — bez menu, paska postępu gry i ozdobników. Obok jest notatnik: piszesz w trakcie
+lekcji, a tekst zapisuje się sam (co ~1 s) do pliku `vault/10-Pojecia/T… — tytuł.md`, powiązanego z dniem
+(widać go też w Obsidianie i w zakładce Notatki). „＋ Pytania z lekcji” wstawia punkty z sekcji Zanotuj jako
+nagłówki. Timer jest w górnym pasku (spacja = pauza). `n` przenosi do notatnika, `Esc` wychodzi.
+
 Każdy dzień planu ma lekcję: **cel**, instrukcje **krok po kroku** przypisane do bloków sesji
 (w „Dziś" i w timerze widzisz dokładnie, co robić w danym bloku), **źródła** (filmy na YouTube,
 darmowe laby TryHackMe/HTB/PortSwigger, dokumentacja, narzędzia), oraz sekcje **Zapamiętaj**
@@ -92,7 +98,7 @@ w aplikacji (Plan → dzień → 📖 Lekcja). Format: `cel:`, sekcje `### Blok 
 
 ## Skróty klawiszowe
 
-`spacja` start/pauza timera · `d` Dziś · `n` nowa notatka · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
+`spacja` start/pauza timera · `d` Dziś · `l` lekcja (tryb skupienia) · `n` nowa notatka / notatnik w lekcji · `Esc` wyjście z lekcji · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
 
 ## Import planu z Markdown
 
