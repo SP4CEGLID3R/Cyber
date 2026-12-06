@@ -168,6 +168,17 @@ export async function render(root, params) {
     return isLab() ? addBesideButtons(el) : el;
   }
 
+  /** Rozgrzewka = powtórki FSRS z kolejki (do 10), jeśli jakieś są. */
+  function warmupBox(st) {
+    const rv = (state.summary && state.summary.reviews) || { due: 0, new: 0 };
+    const n = rv.due + rv.new;
+    if (!n) return h('p', { class: 'fx-warm muted' }, '🔁 Brak powtórek na dziś — zrób rozgrzewkę z punktów poniżej.');
+    const k = Math.min(n, 10);
+    return h('div', { class: 'fx-warm' },
+      h('div', {}, h('b', {}, '🔁 Rozgrzewka z powtórek'), h('span', { class: 'muted' }, ` · ${k} ${k === 1 ? 'pytanie' : (k < 5 ? 'pytania' : 'pytań')} · ~${Math.max(1, Math.round(k / 3))} min`)),
+      h('a', { class: 'btn ghost small', href: `#/powtorka?limit=10&from=lesson&day=${encodeURIComponent(dayId)}&step=${encodeURIComponent(st.id)}` }, 'Zacznij rozgrzewkę →'));
+  }
+
   /** Zadanie z labu: karta z polem odpowiedzi albo — gdy już rozwiązane — krótka linijka. */
   function taskBlock(q) {
     if (taskDone.has(q.id)) {
@@ -340,6 +351,7 @@ export async function render(root, params) {
     const content = h('div', { class: 'fx-seg-body' });
     if (text) content.append(h('p', { class: 'fx-seg-text' }, richText(text, glossSeg.get(pos - 1))));
     else content.append(h('p', { class: 'fx-seg-text' }, st.hint || REST_HINT[st.type] || 'Zrób ten krok i przejdź dalej.'));
+    if (st.type === 'rozgrzewka' && ii === 0) { const w = warmupBox(st); if (w) content.append(w); }
     if (ii === 0 && st.link && !(text || '').includes(st.link)) {
       content.append(h('p', { class: 'fx-seg-link' }, h('a', { href: st.link, target: '_blank', rel: 'noopener' }, '↗ Otwórz: ', st.link.replace(/^https?:\/\//, '')),
         ' ', besideButton(st.link)));
@@ -440,6 +452,7 @@ export async function render(root, params) {
       const li = h('li', { class: `fx-step ${st.done ? 'done' : ''} ${isCur ? 'current' : ''} ${open ? 'open' : ''}` }, head);
       if (open) {
         const inner = h('div', { class: 'fx-step-body' });
+        if (st.type === 'rozgrzewka' && !st.done) { const w = warmupBox(st); if (w) inner.append(w); }
         if ((st.lesson || []).length) inner.append(h('ol', { class: 'fx-items' }, st.lesson.map((t, k) => h('li', {}, richText(t, glossList.get(offsets[i] + k))))));
         else inner.append(h('p', { class: 'fx-hint' }, st.hint || REST_HINT[st.type] || 'Zrób ten krok i odhacz go.'));
         if (st.link) inner.append(h('p', {}, h('a', { href: st.link, target: '_blank', rel: 'noopener' }, '↗ ', st.link), ' ', besideButton(st.link)));
@@ -563,6 +576,11 @@ export async function render(root, params) {
     const lp = data.day.lesson_pos;
     pos = !allDone() && lp && lp.pos >= 1 && lp.pos <= segs.length ? lp.pos : 0;
     if (params.get('seg')) pos = Math.max(0, Math.min(segs.length + 1, Number(params.get('seg')) || 0));
+    if (params.get('after')) { // po rozgrzewce z powtórek: następny krok
+      const si = steps().findIndex((st) => st.id === params.get('after'));
+      const k = segs.findIndex((sg) => sg.si === si + 1);
+      if (k >= 0) { pos = k + 1; view = 'seg'; }
+    }
     if (params.get('step')) { // „Wróć do fragmentu lekcji” z pytania
       const k = segs.findIndex((sg) => sg.st.id === params.get('step') && !sg.q);
       if (k >= 0) { pos = k + 1; view = 'seg'; }

@@ -41,7 +41,7 @@ def empty_progress() -> dict:
     return {
         "steps_done": {}, "days_done": {}, "exam_done": {}, "bosses_defeated": {}, "loot": {},
         "notes_created": [], "journal": [], "badges": {}, "pauses": [], "commits": 0,
-        "portfolio": default_portfolio(), "lesson_pos": {}, "answers": [],
+        "portfolio": default_portfolio(), "lesson_pos": {}, "answers": [], "srs": {}, "review_log": [],
     }
 
 
@@ -64,6 +64,7 @@ def default_settings() -> dict:
         "sounds": True, "calm": False, "font_size": 17, "vault_path": "./vault", "notifications": True,
         "min_days_per_week": 4, "port": 8765, "paused": False,
         "lesson_view": {"read": "seg", "lab": "list"},
+        "new_cards_per_day": 10,
     }
 
 
@@ -71,6 +72,8 @@ def ensure_progress(p: dict) -> dict:
     base = empty_progress()
     for k, v in base.items():
         p.setdefault(k, v)
+    from . import srs
+    srs.seed_from_answers(p)  # odpowiedzi sprzed powtórek stają się kartami (raz)
     return p
 
 
@@ -276,6 +279,7 @@ def xp_breakdown(plan: dict, progress: dict, timelog: dict) -> dict:
         "dni": len(progress.get("days_done", {})) * XP_DAY,
         "timer": timer_xp,
         "odpowiedzi": sum(int(a.get("xp", 0)) for a in progress.get("answers", [])),
+        "powtórki": sum(int(r.get("xp", 0)) for r in progress.get("review_log", [])),
         "notatki": len(progress.get("notes_created", [])) * XP_NOTE,
         "dziennik": len(progress.get("journal", [])) * XP_JOURNAL,
         "sprawdziany": len(progress.get("exam_done", {})) * XP_EXAM_ITEM + len(progress.get("bosses_defeated", {})) * XP_BOSS,

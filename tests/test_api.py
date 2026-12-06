@@ -248,3 +248,36 @@ def test_lab_hints_tasks_and_reference(client):
     cmds = [c["cmd"] for c in sheet["commands"]]
     assert "ls -la" in cmds and any(c.startswith("find /") for c in cmds) and sheet["concepts"]
     assert client.get("/api/cheatsheet/brak").status_code == 404
+
+
+def test_reviews_queue_rate_and_xp(client, clock):
+    # utrwalenie: błędna odpowiedź → karta do powtórki za 10 minut
+    qs = client.get("/api/questions/t0-d1").json()["questions"]
+    closed = next(q for q in qs if q["kind"] == "closed")
+    client.post("/api/answers", json={"day_id": "t0-d1", "qid": closed["id"], "grade": "wrong"})
+    r = client.get("/api/reviews").json()
+    assert r["due"] == 0 and r["cards"] == 1
+    clock.tick(minutes=11)
+    r = client.get("/api/reviews").json()
+    assert r["due"] == 1 and r["items"][0]["id"] == closed["id"] and r["items"][0]["preview"]["1"] == "za 10 min"
+    assert client.get("/api/summary").json()["reviews"]["due"] == 1
+    res = client.post(f"/api/reviews/{closed['id']}", json={"rating": 3}).json()
+    assert res["xp"] == 5 and res["next"] and res["summary"]["reviews"]["due"] == 0
+    assert client.post(f"/api/reviews/{closed['id']}", json={"rating": 3}).json()["xp"] == 0  # raz dziennie
+    assert client.post(f"/api/reviews/{closed['id']}", json={"rating": 7}).status_code == 400
+    assert client.post("/api/reviews/nieistnieje", json={"rating": 3, "day_id": "t0-d1"}).status_code == 404
+
+
+def test_reviews_new_cards_from_completed_lessons_with_daily_limit(client):
+    day = client.get("/api/day/t0-d1").json()
+    for s in day["day"]["steps"]:
+        client.post(f"/api/steps/{s['id']}", json={"done": True})
+    client.put("/api/settings", json={"new_cards_per_day": 2})
+    r = client.get("/api/reviews").json()
+    assert r["new"] == 2 and all(x["is_new"] for x in r["items"]) and r["new_left"] == 2
+    assert all(x["kind"] != "note" for x in r["items"])
+    q = r["items"][0]
+    client.post(f"/api/reviews/{q['id']}", json={"rating": 3, "day_id": q["day_id"]})
+    r = client.get("/api/reviews").json()
+    assert r["new_left"] == 1 and r["new"] == 1
+    assert client.get("/api/summary").json()["settings"]["new_cards_per_day"] == 2

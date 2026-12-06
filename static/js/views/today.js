@@ -63,6 +63,16 @@ export async function render(root) {
       wrap.append(h('div', { class: 'banner next' }, h('span', { style: { fontSize: '1.3rem' } }, '➡️'),
         h('div', {}, h('b', {}, 'Z dziennika, na dziś: '), s.next_step)));
     }
+    const rv = s.reviews || { due: 0, new: 0 };
+    if (rv.due + rv.new > 0) { // zaległe powtórki mają pierwszeństwo — krótka sesja przed lekcją
+      const n = rv.due + rv.new;
+      const first = Math.min(n, 15);
+      wrap.append(h('a', { class: 'rv-banner', href: '#/powtorka?limit=15' },
+        h('span', { class: 'rv-ico', 'aria-hidden': 'true' }, '🔁'),
+        h('span', {}, h('b', {}, `Powtórki na dziś: ${n}`), h('span', { class: 'muted' }, ` · ~${Math.max(1, Math.round(first / 3))} min`),
+          n > 15 ? h('span', { class: 'muted' }, ` · zacznijmy od ${first}`) : null),
+        h('span', { class: 'rv-go' }, 'Zacznij →')));
+    }
     const t = data.today;
     if (!t) {
       wrap.append(h('div', { class: 'hero', style: { '--accent': 'var(--green)' } },

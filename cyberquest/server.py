@@ -21,6 +21,7 @@ from .migrations import migrate_plan
 from . import lessons as lessons_mod
 from . import questions as questions_mod
 from . import reference as reference_mod
+from . import srs
 from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
                        template_day, template_week)
 from .storage import Store
@@ -123,9 +124,37 @@ class App:
             "stage_color": (td[0].get("color") or "") if td else "",
             "stage_num": td[0].get("num") if td else None,
             "badges": len(self.progress.get("badges", {})), "badges_total": len(logic.BADGES),
+            "reviews": self.review_counts(),
             "timer": timer.view(self.timelog, self.plan, self.now()),
             "settings": self.settings,
         }
+
+    # -------------------------------------------------------- powtórki ----
+    def new_card_candidates(self, week_id: str | None = None) -> list[tuple[dict, dict, dict, dict]]:
+        """Pytania z ukończonych lekcji, które nie są jeszcze w powtórkach: [(pytanie, etap, tydzień, dzień)]."""
+        cards = self.progress.get("srs", {})
+        done = self.progress.get("days_done", {})
+        out = []
+        for stage, week, day in logic.iter_days(self.plan):
+            if day["id"] not in done or (week_id and week["id"] != week_id):
+                continue
+            lesson = lessons_mod.lesson_for_day(day, week)
+            for q in questions_mod.build(lesson, day.get("steps", []), day["id"]):
+                if q["kind"] != "note" and q["id"] not in cards:
+                    out.append((q, stage, week, day))
+        return out
+
+    def new_cards_left(self) -> int:
+        limit = int(self.settings.get("new_cards_per_day", srs.DEFAULT_NEW_PER_DAY))
+        return max(0, limit - srs.new_introduced_today(self.progress, self.now()))
+
+    def review_counts(self) -> dict:
+        try:
+            due = len(srs.due_cards(self.progress, self.now()))
+            new = min(self.new_cards_left(), len(self.new_card_candidates())) if self.progress.get("days_done") else 0
+        except Exception:  # licznik w nagłówku nie może zepsuć reszty aplikacji
+            return {"due": 0, "new": 0}
+        return {"due": due, "new": new}
 
     def respond(self, ctx: dict | None = None, **extra) -> dict:
         out = {"ok": True, **extra, "summary": self.summary()}
@@ -417,7 +446,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
     @api.put("/api/settings")
     def put_settings(payload: dict = Body(...)):
         allowed = {"sounds": bool, "calm": bool, "font_size": int, "vault_path": str, "notifications": bool,
-                   "min_days_per_week": int, "port": int}
+                   "min_days_per_week": int, "port": int, "new_cards_per_day": int}
         with A.lock:
             s = A.settings
             for k, typ in allowed.items():
@@ -433,6 +462,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                         lv[cat] = v
             s["font_size"] = max(16, min(22, s["font_size"]))
             s["min_days_per_week"] = max(1, min(7, s["min_days_per_week"]))
+            s["new_cards_per_day"] = max(0, min(50, int(s.get("new_cards_per_day", srs.DEFAULT_NEW_PER_DAY))))
             if not s["vault_path"].strip():
                 s["vault_path"] = "./vault"
             A.save("settings.json")
@@ -734,6 +764,98 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             return {**A.respond(ctx), "path": res["path"], "created": True}
         return {"ok": True, "path": res["path"], "created": False}
 
+    # ------------------------------------------------------- powtórki ----
+    def _review_item(q: dict, stage: dict, week: dict, day: dict, lesson: dict | None, card: dict | None, now) -> dict:
+        return {**q, "lesson_title": (lesson or {}).get("title") or day.get("title", ""),
+                "weekday_label": WEEKDAY_LABELS.get(day.get("weekday"), ""), "week_num": week.get("num"),
+                "week_id": week["id"], "stage_color": stage.get("color") or "",
+                "is_new": card is None, "preview": srs.preview(card, now),
+                "lapses": (card or {}).get("lapses", 0), "reps": (card or {}).get("reps", 0)}
+
+    @api.get("/api/reviews")
+    def get_reviews(limit: int = 15, week: str = ""):
+        """Kolejka powtórek: zaległe i dzisiejsze karty (przeplatane między lekcjami) + nowe pytania z ukończonych lekcji."""
+        limit = max(1, min(100, limit))
+        with A.lock:
+            now = A.now()
+            due = srs.due_cards(A.progress, now)
+            found_days: dict[str, tuple] = {}
+            for _, c in due:
+                did = c.get("day", "")
+                if did and did not in found_days:
+                    f = logic.find_day(A.plan, did)
+                    if f:
+                        st, wk, dy = f
+                        found_days[did] = (st, wk, dy, lessons_mod.lesson_for_day(dy, wk),
+                                           _lesson_note_open(did, wk, dy, create=False))
+            new_cands = A.new_card_candidates(week or None)
+            new_left = A.new_cards_left()
+            cards = dict(A.progress.get("srs", {}))
+            weeks_all: dict[str, dict] = {}
+        qcache: dict[str, dict] = {}
+        groups: dict[str, list] = {}
+        for qid, card in due:
+            did = card.get("day", "")
+            if did not in found_days:
+                continue
+            st, wk, dy, lesson, note = found_days[did]
+            if did not in qcache:
+                qcache[did] = {q["id"]: q for q in questions_mod.build(lesson, dy.get("steps", []), did)}
+            q = qcache[did].get(qid)
+            if not q:
+                continue  # pytanie zniknęło z lekcji (edycja treści) — karta czeka, nie pokazujemy jej
+            q = dict(q)
+            if q["kind"] == "note":
+                mine = questions_mod.read_answer(note[2], q["text"]) if note else ""
+                if not (mine or "").strip():
+                    continue
+                q.update(kind="recall", answer=mine, ref=(lesson or {}).get("remember", []))
+            w = weeks_all.setdefault(wk["id"], {"id": wk["id"], "num": wk.get("num"), "title": wk.get("title", ""), "due": 0})
+            w["due"] += 1
+            if week and wk["id"] != week:
+                continue
+            groups.setdefault(did, []).append(_review_item(q, st, wk, dy, lesson, card, now))
+        due_items = questions_mod.interleave(list(groups.values()))
+        new_items = []
+        for q, st, wk, dy in new_cands[:new_left]:
+            new_items.append(_review_item(q, st, wk, dy, lessons_mod.lesson_for_day(dy, wk), None, now))
+        new_items = questions_mod.interleave([[x for x in new_items if x["day_id"] == d] for d in dict.fromkeys(x["day_id"] for x in new_items)])
+        items = due_items + new_items
+        with A.lock:
+            fc = srs.forecast(A.progress, now)
+        return {"items": items[:limit], "due": len(due_items), "new": len(new_items), "total": len(items),
+                "new_per_day": int(A.settings.get("new_cards_per_day", srs.DEFAULT_NEW_PER_DAY)), "new_left": new_left,
+                "weeks": sorted(weeks_all.values(), key=lambda w: w["num"] or 0), "forecast": fc,
+                "cards": len(cards)}
+
+    @api.post("/api/reviews/{qid}")
+    def post_review(qid: str, payload: dict = Body(...)):
+        """Ocena powtórki 1–4 → nowy termin z FSRS, XP (raz dziennie na kartę)."""
+        try:
+            rating = int(payload.get("rating"))
+        except (TypeError, ValueError):
+            raise HTTPException(400, "Ocena musi być 1–4") from None
+        if rating not in srs.RATINGS:
+            raise HTTPException(400, "Ocena musi być 1–4")
+        where = str(payload.get("ctx") or "powtorki")[:20]
+        day_id = str(payload.get("day_id") or "")
+        with A.mutation() as ctx:
+            now = A.now()
+            cards = A.progress.setdefault("srs", {})
+            card = cards.get(qid)
+            if card is None:  # nowa karta — tylko pytanie, które naprawdę jest w tej lekcji
+                _, _, _, _, qs = _day_questions(day_id)
+                if not any(q["id"] == qid for q in qs):
+                    raise HTTPException(404, "Nie ma takiego pytania (lekcja mogła się zmienić)")
+            xp = srs.review_xp(A.progress, qid, rating, now)
+            new_card = srs.review(card, rating, now, day_id or (card or {}).get("day", ""))
+            cards[qid] = new_card
+            A.progress.setdefault("review_log", []).append({"qid": qid, "rating": rating, "ts": logic.iso(now), "ctx": where,
+                                                            "ivl": new_card["ivl"], "xp": xp, "new": card is None})
+            A.save("progress.json")
+        return A.respond(ctx, xp=xp, card=new_card, next=srs.interval_label(new_card["ivl"]),
+                         preview=srs.preview(new_card, now))
+
     # ------------------------------------------- słowniczek i ściąga ----
     @api.get("/api/reference")
     def get_reference():
@@ -873,6 +995,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                 A.vault().write(rel, (dump_frontmatter(fm) + "\n" if fm else "") + body)
                 note_path = rel
             xp = logic.answer_xp(A.progress, q["id"], kind, grade, A.now(), own)
+            srs.on_answer(A.progress, q["id"], day_id, kind, grade, A.now())  # odpowiedź trafia do powtórek
             A.progress.setdefault("answers", []).append({"qid": q["id"], "day": day_id, "kind": kind, "grade": grade,
                                                          "ts": logic.iso(A.now()), "ctx": where, "xp": xp})
             A.save("progress.json")

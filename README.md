@@ -200,9 +200,22 @@ i tylko za kroki z pracą (nie za przerwę, rozgrzewkę ani dziennik).
 
 Zadanie z labu: XP 10 przy pierwszej próbie, 6 po kolejnych, 4 po „Pokaż odpowiedź” (serwer sam sprawdza odpowiedź).
 
+### Powtórki (FSRS)
+
+- Każda odpowiedź w lekcji, utrwaleniu i powtórce tygodnia trafia do powtórek (błędna wraca po 10 minutach).
+  Pytania z ukończonych lekcji dochodzą jako nowe — domyślnie najwyżej 10 dziennie (ustawienie na ekranie „Powtórki”).
+- Sesja: jedna karta na ekran, pytania z różnych lekcji przemieszane. Zamknięte i komendy sprawdzane od razu,
+  otwarte odsłaniasz spacją. Potem ocena 1 Nie pamiętam · 2 Trudne · 3 Dobrze · 4 Łatwo — przy każdym przycisku
+  widać, kiedy pytanie wróci. „Nie pamiętam” wraca jeszcze w tej samej rundzie.
+- Terminy liczy FSRS 4.5 (domyślne wagi, docelowo 90% zapamiętania), napisany w Pythonie bez zależności
+  (`cyberquest/srs.py`). Stan kart: `progress.json` → `srs`, historia ocen → `review_log`.
+- Rozgrzewka na początku lekcji to krótka sesja powtórek (do 10 pytań); po niej krok „Rozgrzewka” jest odhaczony.
+- Na „Dziś” pasek „Powtórki na dziś”, w menu licznik. Zaległości: „zacznijmy od 15”, reszta w kolejnej rundzie.
+- XP: 5 za powtórkę (2 za „Nie pamiętam”), raz dziennie na pytanie.
+
 ## Skróty klawiszowe
 
-`spacja` start/pauza timera · `d` Dziś · `l` lekcja (tryb skupienia) · `n` nowa notatka / notatnik w lekcji · `g` słowniczek · `Esc` wyjście z lekcji · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
+`spacja` start/pauza timera · `d` Dziś · `l` lekcja (tryb skupienia) · `n` nowa notatka / notatnik w lekcji · `g` słowniczek · `r` powtórki · `Esc` wyjście z lekcji · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
 
 ## Import planu z Markdown
 

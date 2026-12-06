@@ -19,7 +19,7 @@ def test_xp_breakdown(plan, progress, timelog):
     progress["commits"] = 2
     timelog["entries"] = [{"seconds": 30 * 60 + 59}, {"seconds": 600}]
     xp = xp_breakdown(plan, progress, timelog)
-    assert xp["parts"] == {"kroki": 20, "dni": 50, "timer": 40, "odpowiedzi": 0, "notatki": 15, "dziennik": 20,
+    assert xp["parts"] == {"kroki": 20, "dni": 50, "timer": 40, "odpowiedzi": 0, "powtórki": 0, "notatki": 15, "dziennik": 20,
                            "sprawdziany": 25 + 250, "loot": 25, "commity": 10}
     assert xp["total"] == sum(xp["parts"].values())
 

@@ -16,8 +16,10 @@ import * as settings from './views/settings.js';
 import * as lesson from './views/lesson.js';
 import * as patterns from './views/patterns.js';
 import * as review from './views/review.js';
+import * as reviews from './views/reviews.js';
+import * as reviewSession from './views/reviewsession.js';
 
-const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson, utrwal: review, wzorce: patterns };
+const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson, utrwal: review, powtorki: reviews, powtorka: reviewSession, wzorce: patterns };
 let current = { name: null, params: new URLSearchParams(), cleanup: null };
 
 function parseHash() {
@@ -65,6 +67,9 @@ function renderHud(s) {
   document.getElementById('hud-streak').title = s.paused ? 'Pauza (urlop): seria jest zamrożona'
     : `Seria: ${st.weeks} tyg. z rzędu (min. ${st.min_days} dni nauki w tygodniu). Najlepsza: ${st.best}. W tym tygodniu: ${st.this_week_days} dni.`;
   applySettings(s.settings);
+  const rv = s.reviews || { due: 0, new: 0 };
+  const badge = document.getElementById('nav-reviews');
+  if (badge) { const n = rv.due + rv.new; badge.textContent = n ? String(n) : ''; badge.hidden = !n; badge.title = `${rv.due} do powtórzenia, ${rv.new} nowe`; }
   // jeden akcent na ekranie = kolor bieżącego etapu
   if (s.stage_color) document.documentElement.style.setProperty('--accent', s.stage_color);
 }
@@ -82,7 +87,7 @@ function shortcuts(e) {
   const k = e.key;
   const inLesson = current.name === 'lekcja';
   if (k === 'g') { e.preventDefault(); openGlossary(); return; } // słowniczek działa wszędzie, także w lekcji
-  if (current.name === 'utrwal' && k !== '?') return; // sesja pytań ma własne klawisze (spacja, 1–4)
+  if ((current.name === 'utrwal' || current.name === 'powtorka') && k !== '?') return; // sesje pytań mają własne klawisze (spacja, 1–4)
   if ((k === ' ' || e.code === 'Space') && document.querySelector('[data-space-owner]')) return; // spacja = „Pokaż odpowiedź”
   if (k === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(inLesson ? (current.params.get('day') || null) : null); }
   else if (k === 'n') { e.preventDefault(); if (inLesson) window.dispatchEvent(new CustomEvent('cq:focus-notes')); else openNewNote(); }
@@ -90,6 +95,7 @@ function shortcuts(e) {
   else if (k === 'd') location.hash = '#/dzis';
   else if (k === 't') location.hash = '#/timer';
   else if (k === 'p') location.hash = '#/plan';
+  else if (k === 'r') location.hash = '#/powtorki';
   else if (k === 'l' && !inLesson) location.hash = '#/lekcja';
   else if (k === 'j') openJournal(state.summary?.today_id || '');
   else if (k === 'q') runQuiz();
