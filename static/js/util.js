@@ -94,7 +94,7 @@ export function isTyping(e) {
 }
 
 /** Pierścień postępu SVG. */
-export function ring(pct, { size = 96, stroke = 9, color = 'var(--cyan)', label = '', sub = '' } = {}) {
+export function ring(pct, { size = 96, stroke = 9, color = 'var(--accent)', label = '', sub = '' } = {}) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
   const wrap = h('div', { class: 'ring', style: { width: size + 'px', height: size + 'px' } });
   wrap.innerHTML = `<svg width="${size}" height="${size}"><circle class="ring-bg" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}"/>` +
@@ -178,4 +178,32 @@ export async function copyText(text) {
     ta.remove();
     return ok;
   }
+}
+
+// ------------------------------------------------------- komponenty bazowe ----
+const sentence = (s) => { const t = String(s || '').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+/** Typ dnia: ikona + etykieta + kolor (nigdy sam kolor). `types` = meta.day_types. */
+export function dayTypeBadge(type, types = {}) {
+  const t = types[type] || { label: type || 'dzień', icon: '📌' };
+  return h('span', { class: `daytype dt-${type}` }, h('span', { 'aria-hidden': 'true' }, t.icon), sentence(t.label));
+}
+
+const STATUS_TXT = { todo: 'nie rozpoczęta', doing: 'w trakcie', done: 'ukończona', review: 'do powtórki' };
+/** Status lekcji: ikona + tekst. `done`/`total` dopisuje „(x/y)” do „w trakcie”. */
+export function statusBadge(status, { done = null, total = null } = {}) {
+  const txt = STATUS_TXT[status] || status;
+  return h('span', { class: `status ${status}` }, status === 'doing' && total ? `${txt} (${done}/${total})` : txt);
+}
+
+/** Ramka treści: kind = def | remember | example | mistake | legal. */
+export function callout(kind, title, ...body) {
+  return h('div', { class: `callout ${kind}`, role: 'note' }, h('div', { class: 'callout-h' }, title), ...body);
+}
+
+/** Uczciwy pasek postępu (wartość 0–1) z etykietą dla czytników ekranu. */
+export function progressBar(value, label = '') {
+  const pct = Math.round(Math.max(0, Math.min(1, value || 0)) * 100);
+  return h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-label': label || `${pct}%` },
+    h('div', { style: { width: `${pct}%` } }));
 }

@@ -61,7 +61,7 @@ def empty_timelog() -> dict:
 
 def default_settings() -> dict:
     return {
-        "sounds": True, "calm": False, "font_size": 16, "vault_path": "./vault", "notifications": True,
+        "sounds": True, "calm": False, "font_size": 17, "vault_path": "./vault", "notifications": True,
         "min_days_per_week": 4, "port": 8765, "paused": False,
     }
 
@@ -76,6 +76,11 @@ def ensure_progress(p: dict) -> dict:
 def ensure_settings(s: dict) -> dict:
     for k, v in default_settings().items():
         s.setdefault(k, v)
+    if s.get("ui_version", 1) < 2:  # nowa typografia: tekst 17–18 px, minimum 16 px bazy
+        if s.get("font_size") == 16:
+            s["font_size"] = 17
+        s["ui_version"] = 2
+    s["font_size"] = min(22, max(16, int(s.get("font_size") or 17)))
     return s
 
 

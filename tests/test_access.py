@@ -146,3 +146,14 @@ def test_xdg_install_and_remove(tmp_path, monkeypatch):
     assert st["installed"] and st["method"] == "autostart (XDG)"
     assert autostart.xdg_autostart_path().exists()
     assert autostart.remove(tmp_path)["installed"] is False
+
+
+def test_contrast_tokens():
+    """Wszystkie pary kolorów z base.css spełniają WCAG (tekst 4,5:1, elementy UI 3:1)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("contrast", Path(__file__).resolve().parent.parent / "tools" / "contrast.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    t = mod.tokens((Path(__file__).resolve().parent.parent / "static" / "css" / "base.css").read_text(encoding="utf-8"))
+    bad = [(d, round(mod.ratio(f, b), 2)) for d, f, b, need in mod.checks(t) if mod.ratio(f, b) < need]
+    assert not bad

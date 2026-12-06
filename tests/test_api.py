@@ -70,8 +70,19 @@ def test_pause_and_settings(client):
     r = client.post("/api/pause", json={"on": False}).json()
     assert not r["summary"]["paused"]
     s = client.put("/api/settings", json={"sounds": False, "font_size": 99, "vault_path": "moj-vault"}).json()
-    assert s["summary"]["settings"]["font_size"] == 24 and s["vault_resolved"].endswith("moj-vault")
+    assert s["summary"]["settings"]["font_size"] == 22 and s["vault_resolved"].endswith("moj-vault")
     assert (client.base / "moj-vault" / "00-Dziennik").is_dir()
+    s = client.put("/api/settings", json={"font_size": 12}).json()
+    assert s["summary"]["settings"]["font_size"] == 16  # minimum: tekst nie mniejszy niż 14 px
+
+
+def test_settings_migrate_font_and_stage_accent(client):
+    from cyberquest import logic
+    assert logic.ensure_settings({"font_size": 16})["font_size"] == 17  # stary domyślny rozmiar → nowy
+    assert logic.ensure_settings({"font_size": 16, "ui_version": 2})["font_size"] == 16
+    assert logic.ensure_settings({"font_size": 13})["font_size"] == 16
+    summ = client.get("/api/today").json()["summary"]
+    assert summ["stage_color"].startswith("#") and summ["stage_num"] == 0
 
 
 def test_plan_put_import_export(client):

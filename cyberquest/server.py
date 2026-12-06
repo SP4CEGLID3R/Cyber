@@ -118,6 +118,8 @@ class App:
             "paused": bool(self.settings.get("paused")),
             "next_step": logic.next_step_banner(self.progress),
             "today_id": td[2]["id"] if td else None,
+            "stage_color": (td[0].get("color") or "") if td else "",
+            "stage_num": td[0].get("num") if td else None,
             "badges": len(self.progress.get("badges", {})), "badges_total": len(logic.BADGES),
             "timer": timer.view(self.timelog, self.plan, self.now()),
             "settings": self.settings,
@@ -400,7 +402,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                         s[k] = typ(payload[k])
                     except (TypeError, ValueError):
                         raise HTTPException(400, f"Nieprawidłowa wartość: {k}") from None
-            s["font_size"] = max(12, min(24, s["font_size"]))
+            s["font_size"] = max(16, min(22, s["font_size"]))
             s["min_days_per_week"] = max(1, min(7, s["min_days_per_week"]))
             if not s["vault_path"].strip():
                 s["vault_path"] = "./vault"

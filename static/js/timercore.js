@@ -70,7 +70,7 @@ export async function stopTimer() {
   try {
     const r = await POST('/api/timer/stop');
     const e = r.events && r.events.entry;
-    if (e) toast(h('div', {}, h('b', {}, 'Zapisano czas: '), fmtClock(e.seconds)), { icon: '💾', color: 'var(--cyan)' });
+    if (e) toast(h('div', {}, h('b', {}, 'Zapisano czas: '), fmtClock(e.seconds)), { icon: '💾', color: 'var(--accent)' });
     else toast('Za krótko, by zapisać (min. 30 s)', { icon: 'ℹ️' });
     if (e && e.seconds >= 300) setTimeout(() => openJournal(prev.day_id || '', prev.day_title || ''), 400);
     window.dispatchEvent(new CustomEvent('cq:refresh'));

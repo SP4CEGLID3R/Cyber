@@ -16,7 +16,7 @@ export async function render(root) {
       h('div', {}, h('div', { style: { fontWeight: 600 } }, label), h('div', { class: 'tiny muted' }, desc)), el);
   };
   const fontVal = h('span', { class: 'mono' }, `${s.font_size}px`);
-  const font = h('input', { type: 'range', min: 12, max: 24, value: s.font_size, style: { width: '200px' } });
+  const font = h('input', { type: 'range', min: 16, max: 22, value: s.font_size, style: { width: '200px' } });
   const putFont = debounce((v) => put({ font_size: v }), 300);
   font.addEventListener('input', () => { fontVal.textContent = `${font.value}px`; document.documentElement.style.fontSize = `${font.value}px`; putFont(Number(font.value)); });
   const vaultIn = h('input', { type: 'text', value: s.vault_path, placeholder: './vault albo /home/ja/Obsidian/Cyber' });

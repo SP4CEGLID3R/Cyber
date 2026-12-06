@@ -159,3 +159,12 @@ i eksportować cały plan do Markdown/JSON.
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 ```
+
+Kontrast kolorów interfejsu (WCAG: tekst ≥ 4,5:1, elementy ≥ 3:1) sprawdza `python tools/contrast.py`
+(uruchamiany też w testach). Wszystkie komponenty bazowe są na stronie `#/wzorce`.
+
+## Wygląd
+
+Tokeny i komponenty bazowe są w `static/css/base.css`, a style ekranów w `static/css/app.css`.
+Czcionki Inter i JetBrains Mono są dołączone lokalnie (`static/fonts`, licencja SIL OFL 1.1).
+Akcent każdego ekranu to kolor bieżącego etapu.

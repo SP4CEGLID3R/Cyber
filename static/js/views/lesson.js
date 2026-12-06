@@ -4,7 +4,7 @@ import { sound, toastError } from '../fx.js';
 import { openJournal } from '../modals.js';
 import { renderInline, renderMarkdown } from '../md.js';
 import { nextStep, startSession, timerNow, togglePause } from '../timercore.js';
-import { debounce, fmtClock, h } from '../util.js';
+import { callout, debounce, fmtClock, h } from '../util.js';
 
 const KIND_ICON = { film: '🎬', wideo: '🎬', lab: '🧪', 'ćwiczenie': '🏋️', 'artykuł': '📄', kurs: '🎓', 'narzędzie': '🛠️',
   'książka': '📖', docs: '📚', ctf: '🚩', blog: '✍️', strona: '🌐', podcast: '🎧' };
@@ -182,8 +182,8 @@ export async function render(root, params) {
           r.paid ? h('span', { class: 'fx-paid', title: 'płatne (w abonamencie)' }, ' 💰') : null)))));
     }
     if (lesson && (lesson.remember || []).length) {
-      lessonCol.append(h('section', { class: 'fx-sec' }, h('h2', {}, 'Zapamiętaj'),
-        h('ul', {}, lesson.remember.map((t) => h('li', {}, renderInline(t))))));
+      lessonCol.append(h('section', { class: 'fx-sec' }, callout('remember', 'Zapamiętaj',
+        h('ul', {}, lesson.remember.map((t) => h('li', {}, renderInline(t)))))));
     }
     if (lesson && (lesson.notes || []).length) {
       lessonCol.append(h('section', { class: 'fx-sec' }, h('h2', {}, 'Zanotuj'),

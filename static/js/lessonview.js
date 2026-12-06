@@ -2,7 +2,7 @@
 import { POST } from './api.js';
 import { toast, toastError } from './fx.js';
 import { renderInline } from './md.js';
-import { h } from './util.js';
+import { callout, h } from './util.js';
 
 const KIND_ICON = { film: '🎬', wideo: '🎬', lab: '🧪', 'ćwiczenie': '🏋️', 'artykuł': '📄', kurs: '🎓', 'narzędzie': '🛠️',
   'książka': '📖', docs: '📚', ctf: '🚩', blog: '✍️', strona: '🌐', podcast: '🎧' };
@@ -35,8 +35,7 @@ export function lessonFull(lesson, { dayId, currentLabel = '' } = {}) {
       h('div', { class: 'lesson-sec-label' }, isCur ? '▶ ' : '', sec.label), lessonSteps(sec.items)));
   }
   if ((lesson.remember || []).length) {
-    wrap.append(h('div', { class: 'lesson-box l-remember' }, h('b', {}, '🧠 Zapamiętaj'),
-      h('ul', {}, lesson.remember.map((t) => h('li', {}, renderInline(t))))));
+    wrap.append(callout('remember', 'Zapamiętaj', h('ul', {}, lesson.remember.map((t) => h('li', {}, renderInline(t))))));
   }
   if ((lesson.notes || []).length) {
     wrap.append(h('div', { class: 'lesson-box l-notes' }, h('b', {}, '✍️ Zanotuj'),

@@ -52,7 +52,7 @@ export async function render(root, params) {
     top.innerHTML = '';
     const t = timerNow();
     lastKey = t ? `${t.id}:${t.step_index}:${t.running}` : 'none';
-    const accent = (t && t.stage_color) || 'var(--cyan)';
+    const accent = (t && t.stage_color) || 'var(--accent)';
     const left = h('div', { class: 'card big-ring', style: { '--accent': accent } });
     const right = h('div', { class: 'card' });
     top.append(h('div', { class: 'timer-wrap' }, left, right));

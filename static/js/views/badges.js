@@ -8,7 +8,7 @@ export async function render(root) {
   const got = b.badges.filter((x) => x.unlocked).length;
   root.append(h('h1', { class: 'view-title' }, '🏆 Odznaki i poziomy', h('span', { class: 'sub' }, `${got}/${b.badges.length} odblokowanych`)),
     h('div', { class: 'card' },
-      h('div', { class: 'row' }, h('div', { style: { fontFamily: 'var(--mono)', fontSize: '2rem', color: 'var(--green)', textShadow: '0 0 14px var(--green)' } }, `Lv ${L.level}`),
+      h('div', { class: 'row' }, h('div', { style: { fontFamily: 'var(--mono)', fontSize: '2rem', color: 'var(--green)' } }, `Lv ${L.level}`),
         h('div', { style: { flex: 1 } }, h('div', { style: { fontWeight: 800, fontSize: '1.15rem' } }, L.title),
           h('div', { class: 'pill-progress', style: { '--c': 'var(--green)', margin: '.3rem 0' } }, h('div', { style: { width: `${Math.round(L.progress * 100)}%` } })),
           h('div', { class: 'tiny muted' }, `${L.xp} XP · ${L.level_xp}/${L.level_span} do poziomu ${L.level + 1}`))),

@@ -13,8 +13,9 @@ import * as portfolio from './views/portfolio.js';
 import * as badges from './views/badges.js';
 import * as settings from './views/settings.js';
 import * as lesson from './views/lesson.js';
+import * as patterns from './views/patterns.js';
 
-const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson };
+const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson, wzorce: patterns };
 let current = { name: null, params: new URLSearchParams(), cleanup: null };
 
 function parseHash() {
@@ -62,11 +63,13 @@ function renderHud(s) {
   document.getElementById('hud-streak').title = s.paused ? 'Pauza (urlop): seria jest zamrożona'
     : `Seria: ${st.weeks} tyg. z rzędu (min. ${st.min_days} dni nauki w tygodniu). Najlepsza: ${st.best}. W tym tygodniu: ${st.this_week_days} dni.`;
   applySettings(s.settings);
+  // jeden akcent na ekranie = kolor bieżącego etapu
+  if (s.stage_color) document.documentElement.style.setProperty('--accent', s.stage_color);
 }
 
 export function applySettings(cfg) {
   if (!cfg) return;
-  document.documentElement.style.fontSize = `${cfg.font_size || 16}px`;
+  document.documentElement.style.fontSize = `${cfg.font_size || 17}px`;
   document.body.classList.toggle('calm', !!cfg.calm);
 }
 
