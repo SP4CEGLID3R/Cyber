@@ -167,3 +167,13 @@ def test_lesson_note_autosave(client):
     # notatka jest widoczna jako notatka tego dnia
     assert any(n["path"] == path for n in client.get(f"/api/notes/for-day/{day_id}").json()["notes"])
     assert client.get("/api/lesson-note/nie-ma-takiego").status_code == 404
+
+
+def test_lesson_position_and_view(client):
+    assert client.put("/api/lesson-pos/t0-d1", json={"pos": 5, "total": 12}).json()["ok"]
+    day = client.get("/api/day/t0-d1").json()["day"]
+    assert day["lesson_pos"]["pos"] == 5 and day["lesson_pos"]["total"] == 12
+    assert client.put("/api/lesson-pos/brak", json={"pos": 1}).status_code == 404
+    assert client.put("/api/lesson-pos/t0-d1", json={"pos": "x"}).status_code == 400
+    s = client.put("/api/settings", json={"lesson_view": {"lab": "seg", "read": "zly", "inne": "list"}}).json()
+    assert s["summary"]["settings"]["lesson_view"] == {"read": "seg", "lab": "seg"}

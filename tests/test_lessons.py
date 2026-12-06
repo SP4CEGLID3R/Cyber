@@ -101,3 +101,17 @@ def test_all_lesson_files_parse():
     L.load_library.cache_clear()
     for f in sorted(L.LESSONS_DIR.glob("*.md")):
         L.parse_lessons_text(f.read_text(encoding="utf-8"), f.name)  # nie rzuca
+
+
+def test_optional_goals_and_concepts():
+    """Opcjonalne „Umiesz” i „Pojęcia” — bez nich lekcja działa jak dotąd (goals/concepts puste)."""
+    from cyberquest.lessons import lesson_to_markdown, parse_day_body
+    day = parse_day_body([
+        "cel: Skanujesz porty.", "### Blok 1", "1. Uruchom nmap.",
+        "### Umiesz", "- Uruchomić skan wersji usług", "- Odczytać wynik nmapa",
+        "### Pojęcia", "- Port — numer usługi na hoście", "- Banner — tekst przedstawienia usługi",
+    ], {"title": "", "goal": "", "sections": [], "resources": [], "remember": [], "notes": [], "goals": [], "concepts": []})
+    assert day["goals"] == ["Uruchomić skan wersji usług", "Odczytać wynik nmapa"]
+    assert day["concepts"][0] == "Port — numer usługi na hoście"
+    md = lesson_to_markdown(day)
+    assert "### Umiesz" in md and "### Pojęcia" in md

@@ -18,6 +18,10 @@ Format:
     - …
     ### Zanotuj
     - …
+    ### Umiesz                         (opcjonalnie: 2–4 cele „Po tej lekcji będziesz umieć…”; bez niej — `cel:`)
+    - …
+    ### Pojęcia                        (opcjonalnie: „Termin — krótka definicja”, pokazywane przed lekcją)
+    - …
 
 Piątek (NOTATKI + QUIZ) i niedziela (PORTFOLIO + PLAN) są generowane z danych tygodnia,
 chyba że plik zawiera dla nich własną sekcję. Brakujące „Rozgrzewka” i „Dziennik” dostają treść domyślną.
@@ -40,7 +44,8 @@ ITEM_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+(.*)$")
 RES_RE = re.compile(r"^(?:(\w[\wąćęłńóśźż]*)\s*:\s*)?(.+?)\s*\|\s*(\S+)\s*$", re.IGNORECASE)
 
 SPECIAL = {"źródła": "resources", "zrodla": "resources", "zapamiętaj": "remember", "zapamietaj": "remember",
-           "zanotuj": "notes"}
+           "zanotuj": "notes", "umiesz": "goals", "po tej lekcji umiesz": "goals", "pojęcia": "concepts",
+           "pojecia": "concepts", "kluczowe pojecia": "concepts"}
 RESOURCE_KINDS = {"film", "lab", "ćwiczenie", "artykuł", "kurs", "narzędzie", "książka", "docs", "ctf", "blog",
                   "strona", "podcast", "wideo"}
 
@@ -66,7 +71,8 @@ class LessonError(ValueError):
 
 
 def _new_day(title: str = "") -> dict:
-    return {"title": title, "goal": "", "sections": [], "resources": [], "remember": [], "notes": []}
+    return {"title": title, "goal": "", "sections": [], "resources": [], "remember": [], "notes": [],
+            "goals": [], "concepts": []}
 
 
 def parse_resource(text: str) -> dict:
@@ -376,7 +382,7 @@ def lesson_to_markdown(lesson: dict) -> str:
     if lesson.get("resources"):
         out.append("\n### Źródła")
         out += [f"- {r['kind']}: {r['title']}{' 💰' if r.get('paid') else ''} | {r['url']}" for r in lesson["resources"]]
-    for key, label in (("remember", "Zapamiętaj"), ("notes", "Zanotuj")):
+    for key, label in (("remember", "Zapamiętaj"), ("notes", "Zanotuj"), ("goals", "Umiesz"), ("concepts", "Pojęcia")):
         if lesson.get(key):
             out.append(f"\n### {label}")
             out += [f"- {t}" for t in lesson[key]]

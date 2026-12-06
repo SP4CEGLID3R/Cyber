@@ -1,6 +1,6 @@
 // Logika timera po stronie przeglądarki: tykanie, synchronizacja z serwerem, tytuł karty.
 import { GET, POST, state } from './api.js';
-import { askNotifications, notify, sound, toast, toastError } from './fx.js';
+import { askNotifications, isQuiet, notify, sound, toast, toastError } from './fx.js';
 import { openJournal } from './modals.js';
 import { fmtClock, h } from './util.js';
 
@@ -22,13 +22,13 @@ export function timerNow() {
 function afterEvents(r, prev) {
   const ev = r.events || {};
   if (ev.completed_steps && ev.completed_steps.length) {
-    sound('timer');
+    sound('timer'); // sygnał przejścia, nie nagroda — zostaje też w lekcji
     const cur = timerNow();
     const nextTxt = cur && cur.step ? `Teraz: ${cur.step.text} (${cur.step.minutes} min)` : 'Sesja zakończona!';
-    notify(`✓ ${ev.completed_steps[ev.completed_steps.length - 1]}`, nextTxt);
-    toast(h('div', {}, h('b', {}, `✓ ${ev.completed_steps.join(', ')}`), h('div', { class: 'small' }, nextTxt)), { icon: '⏱️', color: 'var(--green)' });
+    if (document.hidden) notify(`✓ ${ev.completed_steps[ev.completed_steps.length - 1]}`, nextTxt); // tylko gdy karta w tle
+    if (!isQuiet()) toast(h('div', {}, h('b', {}, `✓ ${ev.completed_steps.join(', ')}`), h('div', { class: 'small' }, nextTxt)), { icon: '⏱️', color: 'var(--ok)' });
   }
-  if (ev.finished && ev.entry && prev) {
+  if (ev.finished && ev.entry && prev && !isQuiet()) { // w lekcji dziennik jest na ekranie końcowym
     setTimeout(() => openJournal(prev.day_id || '', prev.day_title || ''), ev.day_completed ? 1800 : 300);
   }
   window.dispatchEvent(new CustomEvent('cq:refresh'));
@@ -72,7 +72,7 @@ export async function stopTimer() {
     const e = r.events && r.events.entry;
     if (e) toast(h('div', {}, h('b', {}, 'Zapisano czas: '), fmtClock(e.seconds)), { icon: '💾', color: 'var(--accent)' });
     else toast('Za krótko, by zapisać (min. 30 s)', { icon: 'ℹ️' });
-    if (e && e.seconds >= 300) setTimeout(() => openJournal(prev.day_id || '', prev.day_title || ''), 400);
+    if (e && e.seconds >= 300 && !isQuiet()) setTimeout(() => openJournal(prev.day_id || '', prev.day_title || ''), 400);
     window.dispatchEvent(new CustomEvent('cq:refresh'));
   } catch (err) { toastError(err.message); }
 }

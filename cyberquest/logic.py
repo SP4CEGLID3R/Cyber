@@ -41,7 +41,7 @@ def empty_progress() -> dict:
     return {
         "steps_done": {}, "days_done": {}, "exam_done": {}, "bosses_defeated": {}, "loot": {},
         "notes_created": [], "journal": [], "badges": {}, "pauses": [], "commits": 0,
-        "portfolio": default_portfolio(),
+        "portfolio": default_portfolio(), "lesson_pos": {},
     }
 
 
@@ -63,6 +63,7 @@ def default_settings() -> dict:
     return {
         "sounds": True, "calm": False, "font_size": 17, "vault_path": "./vault", "notifications": True,
         "min_days_per_week": 4, "port": 8765, "paused": False,
+        "lesson_view": {"read": "seg", "lab": "list"},
     }
 
 

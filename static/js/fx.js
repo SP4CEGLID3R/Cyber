@@ -128,7 +128,35 @@ export function notify(title, body) {
 // ---------------------------------------------------------------- zdarzenia gry
 const RARITY_COLOR = { 'zwykły': '#9fb3c8', 'rzadki': 'var(--blue)', 'epicki': 'var(--purple)', 'legendarny': 'var(--orange)' };
 
+// W lekcji, utrwaleniu i powtórkach: cisza. Tylko małe „+N XP” przy odhaczonym kroku,
+// a łupy, odznaki, nowy poziom i konfetti czekają na ekran końcowy (playRewards).
+let quiet = null;
+export function setQuiet(on) { quiet = on ? (quiet || { events: [] }) : null; }
+export const isQuiet = () => !!quiet;
+/** Zabiera zebrane w ciszy zdarzenia (i czyści kolejkę). */
+export function takeRewards() { const ev = quiet ? quiet.events : []; if (quiet) quiet.events = []; return ev; }
+
+export function inlineXP(n, origin) {
+  if (!n || n < 0) return;
+  const at = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+  const el = h('div', { class: 'xp-inline', role: 'status', 'aria-live': 'polite',
+    style: { left: `${at ? at.right + 8 : window.innerWidth / 2}px`, top: `${at ? at.top + at.height / 2 - 11 : 90}px` } }, `+${n} XP`);
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1100);
+}
+
 export function handleEvents(ev, origin) {
+  if (!ev) return;
+  if (quiet) {
+    if (ev.xp_gain > 0) inlineXP(ev.xp_gain, origin);
+    if (ev.loot || ev.day_completed || ev.boss_defeated || ev.level_up || (ev.new_badges || []).length || ev.xp_gain) quiet.events.push(ev);
+    return;
+  }
+  playEvents(ev, origin);
+}
+
+/** Pełna oprawa nagród (poza lekcją albo na ekranie końcowym). */
+export function playEvents(ev, origin) {
   if (!ev) return;
   const at = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
   if (ev.xp_gain) floatXP(ev.xp_gain, at ? at.left + at.width / 2 : undefined, at ? at.top : undefined);
@@ -156,4 +184,27 @@ export function handleEvents(ev, origin) {
     setTimeout(() => { sound('badge'); toast(h('div', {}, h('div', { class: 'tiny muted' }, 'NOWA ODZNAKA'), h('b', {}, b.name), h('div', { class: 'small muted' }, b.desc)), { icon: b.icon, color: 'var(--yellow)', timeout: 5500 }); }, delay);
     delay += 500;
   }
+}
+
+/** Ekran końcowy lekcji/sesji: zbiera nagrody z kolejki i odpala oprawę (dźwięk, konfetti, glitch). */
+export function celebrateRewards(events, { effects = true } = {}) {
+  const agg = { xp: 0, loot: [], badges: [], level: null, boss: false, day: false };
+  for (const e of events || []) {
+    agg.xp += e.xp_gain > 0 ? e.xp_gain : 0;
+    if (e.loot) agg.loot.push(e.loot);
+    if (e.level_up && (!agg.level || e.level_up.level > agg.level.level)) agg.level = e.level_up;
+    agg.badges.push(...(e.new_badges || []));
+    agg.boss = agg.boss || !!e.boss_defeated;
+    agg.day = agg.day || !!e.day_completed;
+  }
+  if (!effects) return agg;
+  let t = 0;
+  if (agg.day || agg.boss || agg.loot.length || agg.badges.length || agg.level) {
+    sound(agg.boss ? 'boss' : 'day'); confetti(agg.boss ? 260 : 170); t += 700;
+  }
+  if (agg.loot.length) { setTimeout(() => sound('loot'), t); t += 400; }
+  if (agg.badges.length) { setTimeout(() => sound('badge'), t); t += 500; }
+  if (agg.boss) { setTimeout(() => glitch('BOSS POKONANY', '+250 XP'), t); t += 2800; }
+  if (agg.level) { const L = agg.level; setTimeout(() => { sound('level'); glitch(`LEVEL ${L.level}`, L.title); }, t); }
+  return agg;
 }

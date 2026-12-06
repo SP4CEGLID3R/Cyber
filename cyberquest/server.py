@@ -155,7 +155,8 @@ class App:
             "day": {**{k: v for k, v in day.items() if k not in ("steps", "lesson_md")}, "steps": steps,
                     "done": day["id"] in prog["days_done"],
                     "weekday_label": WEEKDAY_LABELS.get(day.get("weekday"), ""),
-                    "minutes": sum(s.get("minutes", 0) for s in day.get("steps", []))},
+                    "minutes": sum(s.get("minutes", 0) for s in day.get("steps", [])),
+                    "lesson_pos": prog.get("lesson_pos", {}).get(day["id"])},
             "type_meta": DAY_TYPES.get(day.get("type"), {"label": "", "icon": "📌", "color": "#888"}),
             "materials": list(stage.get("materials", [])),
             "always_materials": list(self.plan.get("always_materials", [])),
@@ -282,6 +283,21 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             A.save("plan.json")
         return {"ok": True}
 
+    @api.put("/api/lesson-pos/{day_id}")
+    def set_lesson_pos(day_id: str, payload: dict = Body(...)):
+        """Miejsce w lekcji (segment), żeby wznowić dokładnie tam, gdzie skończyłeś."""
+        try:
+            pos, total = int(payload.get("pos", 0)), int(payload.get("total", 0))
+        except (TypeError, ValueError):
+            raise HTTPException(400, "pos i total muszą być liczbami") from None
+        with A.lock:
+            if not logic.find_day(A.plan, day_id):
+                raise HTTPException(404, "Nie ma takiego dnia")
+            A.progress.setdefault("lesson_pos", {})[day_id] = {"pos": max(0, pos), "total": max(0, total),
+                                                               "at": A.now().isoformat(timespec="seconds")}
+            A.save("progress.json")
+        return {"ok": True}
+
     @api.post("/api/days/{day_id}")
     def toggle_day(day_id: str, payload: dict = Body(...)):
         with A.mutation() as ctx:
@@ -402,6 +418,11 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                         s[k] = typ(payload[k])
                     except (TypeError, ValueError):
                         raise HTTPException(400, f"Nieprawidłowa wartość: {k}") from None
+            if isinstance(payload.get("lesson_view"), dict):  # Segmenty/Lista — osobno dla lekcji do czytania i labów
+                lv = s.setdefault("lesson_view", {})
+                for cat, v in payload["lesson_view"].items():
+                    if cat in ("read", "lab") and v in ("seg", "list"):
+                        lv[cat] = v
             s["font_size"] = max(16, min(22, s["font_size"]))
             s["min_days_per_week"] = max(1, min(7, s["min_days_per_week"]))
             if not s["vault_path"].strip():
