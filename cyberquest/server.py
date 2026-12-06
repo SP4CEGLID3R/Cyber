@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from . import autostart, gitops, importer, logic, netaccess, timer
 from .migrations import migrate_plan
 from . import course as course_mod
+from . import mastery as mastery_mod
 from . import lessons as lessons_mod
 from . import questions as questions_mod
 from . import reference as reference_mod
@@ -461,7 +462,8 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
     @api.put("/api/settings")
     def put_settings(payload: dict = Body(...)):
         allowed = {"sounds": bool, "calm": bool, "font_size": int, "vault_path": str, "notifications": bool,
-                   "min_days_per_week": int, "port": int, "new_cards_per_day": int, "daily_goal_minutes": int}
+                   "min_days_per_week": int, "port": int, "new_cards_per_day": int, "daily_goal_minutes": int,
+                   "show_streak": bool}
         with A.lock:
             s = A.settings
             for k, typ in allowed.items():
@@ -856,6 +858,60 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                 "new_per_day": int(A.settings.get("new_cards_per_day", srs.DEFAULT_NEW_PER_DAY)), "new_left": new_left,
                 "weeks": sorted(weeks_all.values(), key=lambda w: w["num"] or 0), "forecast": fc,
                 "cards": len(cards)}
+
+    @api.get("/api/practice")
+    def get_practice(day: str = "", week: str = "", limit: int = 15):
+        """„Ćwicz ten temat”: pytania jednej lekcji (albo tygodnia) — najpierw najsłabsze, potem jeszcze nieprzerobione.
+        Oceny idą przez POST /api/reviews/{qid} (ctx „cwiczenie”), więc FSRS uwzględnia też wcześniejszą powtórkę."""
+        limit = max(1, min(50, limit))
+        with A.lock:
+            now = A.now()
+            if day:
+                found = logic.find_day(A.plan, day)
+                if not found:
+                    raise HTTPException(404, "Nie ma takiego dnia")
+                scope = [found]
+            elif week:
+                scope = [(st, wk, dy) for st, wk, dy in logic.iter_days(A.plan) if wk["id"] == week]
+                if not scope:
+                    raise HTTPException(404, "Nie ma takiego tygodnia")
+            else:
+                raise HTTPException(400, "Podaj lekcję (day) albo tydzień (week)")
+            hist = mastery_mod.history(A.progress)
+            cards = dict(A.progress.get("srs", {}))
+            notes = {dy["id"]: _lesson_note_open(dy["id"], wk, dy, create=False) for _, wk, dy in scope}
+        seen, fresh = [], []
+        for st, wk, dy in scope:
+            lesson = lessons_mod.lesson_for_day(dy, wk)
+            for q in questions_mod.build(lesson, dy.get("steps", []), dy["id"]):
+                q = dict(q)
+                if q["kind"] == "note":
+                    note = notes.get(dy["id"])
+                    mine = questions_mod.read_answer(note[2], q["text"]) if note else ""
+                    if not (mine or "").strip():
+                        continue  # bez Twojej notatki nie ma czego przypominać
+                    q.update(kind="recall", answer=mine, ref=(lesson or {}).get("remember", []))
+                item = _review_item(q, st, wk, dy, lesson, cards.get(q["id"]), now)
+                h = hist.get(q["id"])
+                if h:
+                    mem = mastery_mod._memory(cards.get(q["id"]), now)
+                    seen.append(((h["rating"] or 2.5), mem if mem is not None else 1.0, item))
+                else:
+                    fresh.append(item)
+        seen.sort(key=lambda x: (x[0], x[1]))
+        items = [x[2] for x in seen] + fresh
+        return {"items": items[:limit], "total": len(items), "weak": sum(1 for x in seen if x[0] <= 2)}
+
+    @api.get("/api/mastery")
+    def get_mastery():
+        """Postęp: opanowanie wg modułów i obszarów, najsłabsze tematy, kalendarz aktywności."""
+        with A.lock:
+            now = A.now()
+            out = mastery_mod.overview(A.plan, A.progress, now)
+            out["calendar"] = mastery_mod.calendar(A.progress, A.timelog, now.date())
+            out["streak"] = logic.streak_info(A.progress, A.timelog, A.settings, now.date())
+            out["show_streak"] = bool(A.settings.get("show_streak", True))
+            return out
 
     @api.post("/api/reviews/{qid}")
     def post_review(qid: str, payload: dict = Body(...)):

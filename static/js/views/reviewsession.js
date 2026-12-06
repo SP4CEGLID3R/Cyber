@@ -12,9 +12,12 @@ export async function render(root, params) {
   document.body.classList.add('focus-mode');
   const week = params.get('week') || '';
   const limit = Math.max(1, Math.min(50, Number(params.get('limit')) || ROUND));
-  const warmDay = params.get('from') === 'lesson' ? params.get('day') : null;
+  const practice = params.get('practice') === '1';       // „Ćwicz ten temat” z ekranu Postęp
+  const topicDay = practice ? (params.get('day') || '') : '';
+  const warmDay = !practice && params.get('from') === 'lesson' ? params.get('day') : null;
   const warmStep = params.get('step');
-  const back = warmDay ? `#/lekcja?day=${encodeURIComponent(warmDay)}` : `#/powtorki${week ? `?week=${encodeURIComponent(week)}` : ''}`;
+  const back = practice ? '#/postep' : warmDay ? `#/lekcja?day=${encodeURIComponent(warmDay)}` : `#/powtorki${week ? `?week=${encodeURIComponent(week)}` : ''}`;
+  const practiceUrl = () => `/api/practice?limit=${limit}${topicDay ? `&day=${encodeURIComponent(topicDay)}` : `&week=${encodeURIComponent(week)}`}`;
   setQuiet(true);
   let xpAtStart = state.summary ? state.summary.xp : 0;
 
@@ -36,7 +39,9 @@ export async function render(root, params) {
   let rewardsShown = false;
 
   function header() {
-    titleBox.replaceChildren(h('small', {}, warmDay ? 'Rozgrzewka' : 'Powtórki'), h('span', {}, warmDay ? 'Powtórki przed lekcją' : 'Powtórki rozłożone w czasie'));
+    const topic = practice && round[0] ? (topicDay ? round[0].lesson_title : `Tydzień ${round[0].week_num}`) : '';
+    titleBox.replaceChildren(h('small', {}, practice ? 'Ćwiczenie tematu' : warmDay ? 'Rozgrzewka' : 'Powtórki'),
+      h('span', {}, practice ? topic : warmDay ? 'Powtórki przed lekcją' : 'Powtórki rozłożone w czasie'));
     counter.textContent = i < round.length ? `${i + 1} / ${round.length}` : '';
     topProgress.firstChild.style.width = `${round.length ? (Math.min(i, round.length) / round.length) * 100 : 0}%`;
   }
@@ -48,9 +53,9 @@ export async function render(root, params) {
     const q = round[i];
     if (q.stage_color) root.firstChild.style.setProperty('--accent', q.stage_color);
     card = reviewCard(q, {
-      eyebrow: `T${q.week_num} ${q.weekday_label}: ${q.lesson_title}`,
+      eyebrow: practice && topicDay ? '' : `T${q.week_num} ${q.weekday_label}: ${q.lesson_title}`,
       onRate: async (n) => {
-        const r = await POST(`/api/reviews/${encodeURIComponent(q.id)}`, { rating: n, day_id: q.day_id, ctx: warmDay ? 'rozgrzewka' : 'powtorki' });
+        const r = await POST(`/api/reviews/${encodeURIComponent(q.id)}`, { rating: n, day_id: q.day_id, ctx: practice ? 'cwiczenie' : warmDay ? 'rozgrzewka' : 'powtorki' });
         tally[n] += 1;
         if (n === 1 && !again.has(q.id)) { again.add(q.id); round.push({ ...q, is_new: false, preview: r.preview }); }
         i += 1; show(); scroll.scrollTop = 0;
@@ -65,13 +70,20 @@ export async function render(root, params) {
     const page = h('section', { class: 'fx-end' });
     col.append(page);
     const done = Object.values(tally).reduce((a, b) => a + b, 0);
-    page.append(h('h1', { class: 'fx-h1' }, warmDay ? 'Rozgrzewka zrobiona' : 'Runda powtórek zrobiona'));
-    if (!rewardsShown) { page.append(rewardsBox(takeRewards(), xpAtStart, warmDay ? 'w rozgrzewce' : 'w tych powtórkach')); rewardsShown = true; }
+    page.append(h('h1', { class: 'fx-h1' }, practice ? 'Ćwiczenie zrobione' : warmDay ? 'Rozgrzewka zrobiona' : 'Runda powtórek zrobiona'));
+    if (!rewardsShown) { page.append(rewardsBox(takeRewards(), xpAtStart, practice ? 'w tym ćwiczeniu' : warmDay ? 'w rozgrzewce' : 'w tych powtórkach')); rewardsShown = true; }
     page.append(h('ul', { class: 'q-score' },
       h('li', {}, h('b', {}, `${firstCount} ${firstCount === 1 ? 'pytanie' : 'pytań'}`), ` · ${done} ${done === 1 ? 'ocena' : 'ocen'}`),
       h('li', { class: 'r-tally' }, RATINGS.map(([n, label, cls]) => h('span', { class: `r-chip ${cls}` }, `${label}: ${tally[n]}`)))));
     const actions = h('div', { class: 'fx-actions' });
     page.append(actions);
+    if (practice) {
+      actions.append(h('a', { class: 'btn solid', href: '#/postep' }, 'Wróć do Postępu →'),
+        h('button', { class: 'btn ghost', onClick: () => { stopCelebration(); start(); } }, 'Ćwicz jeszcze raz'));
+      page.append(h('p', { class: 'fx-meta' }, 'Oceny trafiły do powtórek — algorytm przesunie terminy tych pytań.'));
+      setTimeout(() => { const b = actions.querySelector('.btn.solid'); if (b) b.focus({ preventScroll: true }); }, 0);
+      return;
+    }
     let rest = null;
     try { rest = await GET(`/api/reviews?limit=1${week ? `&week=${encodeURIComponent(week)}` : ''}`); } catch (_) { /* ignore */ }
     if (warmDay) {
@@ -96,7 +108,13 @@ export async function render(root, params) {
 
   function emptyScreen(data) {
     header();
-    const page = h('section', { class: 'fx-end' }, h('h1', { class: 'fx-h1' }, warmDay ? 'Brak powtórek na rozgrzewkę' : 'Na teraz nie ma powtórek'));
+    const page = h('section', { class: 'fx-end' }, h('h1', { class: 'fx-h1' }, practice ? 'Nie ma tu jeszcze czego ćwiczyć' : warmDay ? 'Brak powtórek na rozgrzewkę' : 'Na teraz nie ma powtórek'));
+    if (practice) {
+      page.append(h('p', { class: 'fx-meta' }, 'Ten temat nie ma pytań, na które już odpowiadałeś. Zrób lekcję i jej utrwalenie.'),
+        h('div', { class: 'fx-actions' }, h('a', { class: 'btn solid', href: back }, 'Wróć')));
+      col.replaceChildren(page);
+      return;
+    }
     page.append(h('p', { class: 'fx-meta' }, data && data.cards
       ? 'Wszystko powtórzone. Kolejne pytania wrócą wtedy, gdy zaczniesz je zapominać.'
       : 'Nie masz jeszcze powtórek — ukończ lekcję i jej utrwalenie. Każda odpowiedź trafia tutaj.'));
@@ -107,7 +125,7 @@ export async function render(root, params) {
 
   async function start() {
     try {
-      const data = await GET(`/api/reviews?limit=${limit}${week ? `&week=${encodeURIComponent(week)}` : ''}`);
+      const data = await GET(practice ? practiceUrl() : `/api/reviews?limit=${limit}${week ? `&week=${encodeURIComponent(week)}` : ''}`);
       round = data.items.slice();
       firstCount = round.length;
       again.clear(); Object.keys(tally).forEach((k) => { tally[k] = 0; }); i = 0;

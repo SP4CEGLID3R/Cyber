@@ -61,6 +61,7 @@ export async function render(root) {
         h('label', { class: 'field' }, 'Folder vaulta (np. vault Obsidiana)', vaultIn),
         h('div', { class: 'tiny muted', style: { margin: '.3rem 0 1rem' } }, 'Ścieżka: ', vaultInfo),
         h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Seria: min. dni nauki w tygodniu'), minDays),
+        toggle('show_streak', 'Pokazuj serię', 'Seria tygodni na „Dziś” i w Postępie. Wyłączona dalej się liczy, ale jej nie widać.'),
         h('div', { class: 'row', style: { marginTop: '1rem' } }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Pauza (urlop) — zamraża serię'),
           h('input', { type: 'checkbox', class: 'switch', checked: state.summary.paused, onChange: (e) => POST('/api/pause', { on: e.target.checked }).catch((err) => toastError(err.message)) })))),
     h('div', { class: 'grid cols-2', style: { marginTop: '1rem' } },

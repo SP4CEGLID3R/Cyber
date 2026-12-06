@@ -229,14 +229,35 @@ w nowe miejsca, więc zakładki w przeglądarce działają dalej.
   kryptografia, AD, obrona, AI/LLM — przypisanie po tytule tygodnia i treści lekcji, `cyberquest/course.py`).
   Kamienie milowe certyfikatów (Security+ ok. tyg. 30, PNPT ok. tyg. 64) są wpięte między tygodnie.
   „Edytuj plan” otwiera dotychczasowy edytor.
-- **Postęp** — zakładki Przegląd (poziom, seria, tempo z ostatnich 4 tygodni i prognoza dat, statystyki),
-  Czas nauki (wpisy z ręczną korektą), Odznaki, Portfolio.
+- **Postęp** — zakładki Przegląd, Czas nauki (wpisy z ręczną korektą), Odznaki (odznaki, poziomy i „Skąd XP”),
+  Portfolio. Przegląd, od góry: pasek poziomu → podsumowanie → najsłabsze tematy → opanowanie według modułów →
+  kalendarz aktywności → czas nauki → tempo i prognoza dat (opis niżej). Mapa umiejętności (Kurs) pokazuje
+  opanowanie każdego obszaru, więc widać luki.
 - **Notatki** — vault; przycisk „📦 Commit notatek” (git add + commit) jest tutaj.
 - **Ustawienia** — m.in. cel dzienny i opcjonalne daty egzaminów.
 
 Timer nie ma już osobnego ekranu: sesja lekcji ma kompaktowy pasek w lekcji (dźwięk przy zmianie kroku,
 powiadomienie systemowe tylko, gdy karta jest w tle), a stoper — panel na „Dziś”. Kliknięcie timera w nagłówku
 prowadzi tam, gdzie trwa.
+
+### Postęp: opanowanie, najsłabsze tematy, kalendarz
+
+- **Opanowane pytanie** = jego *ostatnia* ocena z pamięci to „Dobrze” albo „Łatwo” (powtórka 3–4 albo odpowiedź
+  „ok” w lekcji/utrwaleniu). „Trudne”/„Nie pamiętam” (albo „częściowo”/„źle”) = do poprawy. Samo „Zanotuj” to
+  jeszcze nie przypomnienie — pytanie jest „widziane”, a opanowane dopiero po powtórce z pamięci.
+  Mianownik = wszystkie pytania lekcji. Nic nie jest zapisywane osobno — wszystko wynika z `answers`,
+  `review_log` i `srs` (`cyberquest/mastery.py`, `GET /api/mastery`).
+- **Pamięć teraz** — średnia szansa (FSRS), że pamiętasz widziane pytania w tej chwili.
+- **Najsłabsze tematy** — lekcje z co najmniej 2 ocenami z pamięci, posortowane wg odsetka „Dobrze/Łatwo”, potem
+  liczby pytań do poprawy, zapomnień i pamięci; do 5 pozycji. Przycisk **„Ćwicz ten temat”** otwiera sesję
+  ćwiczenia: najpierw słabe pytania, potem jeszcze nieprzećwiczone (`GET /api/practice?day=…`, do 15 pytań).
+  Oceny w ćwiczeniu działają jak zwykła powtórka (FSRS, XP raz dziennie na pytanie). Moduł (tydzień) da się
+  przećwiczyć linkiem „ćwicz” w tabeli modułów (`?week=…`).
+- **Opanowanie według modułów** — etap → rozpoczęte tygodnie; dwa paski: przerobione dni i opanowane pytania.
+- **Kalendarz aktywności** — ostatnie 12 miesięcy, od poniedziałku. Kolor = minuty (timer + powtórki ~20 s na
+  pytanie); w dymku też liczba działań (kroki, odpowiedzi, powtórki) i ukończone lekcje.
+- **Seria** jest opcjonalna (Ustawienia → „Pokazuj serię”) i tygodniowa: liczy tygodnie z min. N dniami nauki,
+  więc dni wolne jej nie przerywają. Bez rankingów, bez konfetti — nagrody tylko na ekranach końcowych.
 
 ## Skróty klawiszowe
 

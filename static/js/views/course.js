@@ -113,21 +113,29 @@ function listView(c, todayId) {
   return wrap;
 }
 
-function mapView(c) {
+function mapView(c, mastery) {
+  const ms = new Map(((mastery && mastery.areas) || []).map((a) => [a.id, a]));
   return h('div', { class: 'skill-map' },
-    h('p', { class: 'muted small' }, 'Obszar = tygodnie, których temat lub lekcje dotyczą tej dziedziny (jeden tydzień może należeć do kilku). Procent = ukończone dni tych tygodni.'),
-    h('div', { class: 'sk-grid' }, c.areas.map((a) => h('section', { class: `sk-card ${a.total ? '' : 'empty'}` },
-      h('div', { class: 'sk-head' }, h('span', { class: 'sk-ico', 'aria-hidden': 'true' }, a.icon), h('h3', {}, a.label),
-        h('span', { class: 'sk-pct mono' }, a.total ? `${Math.round(a.pct * 100)}%` : '—')),
-      bar(a.done, a.total, `${a.label}: ${a.done} z ${a.total} dni`),
-      h('p', { class: 'small muted' }, a.total
-        ? `${a.done}/${a.total} dni · tygodnie ${a.weeks.join(', ')}`
-        : 'Brak tygodni w planie, które skupiają się na tym obszarze.')))));
+    h('p', { class: 'muted small' }, 'Obszar = tygodnie, których temat lub lekcje dotyczą tej dziedziny (jeden tydzień może należeć do kilku). ',
+      'Opanowanie = pytania z tych tygodni, które ostatnio oceniłeś z pamięci na „Dobrze/Łatwo”. Luki widać po niskim opanowaniu.'),
+    h('div', { class: 'sk-grid' }, c.areas.map((a) => {
+      const m = ms.get(a.id);
+      return h('section', { class: `sk-card ${a.total ? '' : 'empty'}` },
+        h('div', { class: 'sk-head' }, h('span', { class: 'sk-ico', 'aria-hidden': 'true' }, a.icon), h('h3', {}, a.label),
+          h('span', { class: 'sk-pct mono', title: 'opanowanie' }, m && m.total ? `${Math.round(m.pct * 100)}%` : '—')),
+        a.total ? [
+          h('div', { class: 'sk-row small' }, h('span', {}, 'Opanowanie'), bar(m ? m.mastered : 0, m ? m.total : 0, `${a.label}: opanowane ${m ? m.mastered : 0} z ${m ? m.total : 0} pytań`),
+            h('span', { class: 'mono muted' }, m ? `${m.mastered}/${m.total}` : '0')),
+          h('div', { class: 'sk-row small' }, h('span', {}, 'Przerobione'), bar(a.done, a.total, `${a.label}: ${a.done} z ${a.total} dni`),
+            h('span', { class: 'mono muted' }, `${a.done}/${a.total} dni`)),
+          h('p', { class: 'small muted' }, `Tygodnie ${a.weeks.join(', ')}`)]
+          : h('p', { class: 'small muted' }, 'Brak tygodni w planie, które skupiają się na tym obszarze.'));
+    })));
 }
 
 export async function render(root, params) {
   const view = params.get('view') === 'mapa' ? 'mapa' : 'lista';
-  const c = await GET('/api/course');
+  const [c, mastery] = await Promise.all([GET('/api/course'), view === 'mapa' ? GET('/api/mastery').catch(() => null) : null]);
   const todayId = state.summary.today_id;
   const p = c.pace;
   const allWeeks = c.stages.flatMap((s) => s.weeks);
@@ -142,7 +150,7 @@ export async function render(root, params) {
         h('a', { class: view === 'mapa' ? 'on' : '', role: 'tab', 'aria-selected': String(view === 'mapa'), href: '#/kurs?view=mapa' }, 'Mapa umiejętności')),
       h('span', { class: 'spacer' }),
       h('a', { class: 'btn ghost small', href: '#/plan', title: 'Edytor planu: etapy, tygodnie, dni, kroki i treść lekcji' }, '✏️ Edytuj plan')),
-    view === 'mapa' ? mapView(c) : listView(c, todayId));
+    view === 'mapa' ? mapView(c, mastery) : listView(c, todayId));
   if (view === 'lista') {
     const now = root.querySelector('.cs-lesson.is-today');
     if (now) setTimeout(() => now.scrollIntoView({ block: 'center' }), 0);
