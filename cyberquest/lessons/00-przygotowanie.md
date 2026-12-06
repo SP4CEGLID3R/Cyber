@@ -31,6 +31,38 @@ cel: Masz kopię najważniejszych plików, bezpiecznie zapisany klucz BitLocker 
 ### Zanotuj
 - Gdzie jest kopia, gdzie jest klucz BitLocker (miejsce, nie sam klucz), tryb UEFI i stan Secure Boot.
 - Zrzut „Zarządzania dyskami” i decyzja: zmniejszanie C: czy osobny SSD.
+### Pojęcia
+- Zasada 3-2-1 — 3 kopie danych, na 2 różnych nośnikach, 1 poza domem.
+- BitLocker — wbudowane w Windows szyfrowanie całego dysku.
+- Klucz odzyskiwania — 48-cyfrowy kod, który odblokowuje dysk z BitLockerem, gdy Windows nie zrobi tego sam.
+- UEFI — oprogramowanie startowe nowych komputerów (następca BIOS-u).
+- GPT — tablica partycji używana razem z UEFI.
+### Pytania
+- zamknięte: Co oznacza „Protection On” w wyniku `manage-bde -status`?
+  - Dysk jest zaszyfrowany BitLockerem i ochrona jest włączona *
+  - Secure Boot jest włączony
+  - Kopia zapasowa jest aktualna
+  - Dysk ma tablicę partycji GPT
+  - wyjaśnienie: `manage-bde` to narzędzie BitLockera. „Protection On” znaczy, że dysk jest chroniony, więc po zmianach w UEFI Windows może poprosić o klucz odzyskiwania.
+  - po: Krok 2
+- zamknięte: Gdzie trzymasz klucz odzyskiwania BitLocker?
+  - Poza komputerem, który jest nim zaszyfrowany (menedżer haseł + kartka albo telefon) *
+  - W pliku tekstowym na pulpicie tego komputera
+  - Na partycji C:
+  - Nigdzie — Windows pamięta go sam
+  - wyjaśnienie: Klucz jest potrzebny właśnie wtedy, gdy dysk jest zablokowany. Plik zapisany na tym samym dysku będzie wtedy nieczytelny.
+- komenda: Jaką komendą (cmd jako administrator) sprawdzisz, czy dysk jest szyfrowany BitLockerem?
+  - odpowiedź: manage-bde -status
+  - wyjaśnienie: Szukasz „Protection On” przy dysku C:.
+- zamknięte: Jak sprawdzisz, czy komputer startuje w trybie UEFI?
+  - `Win + R` → `msinfo32` → „Tryb systemu BIOS” *
+  - `manage-bde -status`
+  - „Zarządzanie dyskami” → właściwości C:
+  - Panel sterowania → „Opcje zasilania”
+  - wyjaśnienie: `msinfo32` pokazuje tryb rozruchu i „Stan bezpiecznego rozruchu” (Secure Boot).
+  - po: Krok 3
+- otwarte: Na czym polega zasada kopii 3-2-1 i co wystarczy na start?
+  - odpowiedź: 3 kopie danych, na 2 różnych nośnikach, 1 poza domem. Na start wystarczy jedna sprawdzona kopia na dysku zewnętrznym albo w chmurze.
 
 ## Wt: Przygotowanie Windowsa i pendrive'a
 cel: Windows nie blokuje dysku przed Linuxem, masz miejsce na CachyOS i bootowalny pendrive.
@@ -62,6 +94,32 @@ cel: Windows nie blokuje dysku przed Linuxem, masz miejsce na CachyOS i bootowal
 - Nieprzydzielone miejsce zostawiasz instalatorowi Linuxa.
 ### Zanotuj
 - Rozmiar oddany Linuxowi, klawisz menu startowego, wynik porównania sumy SHA256.
+### Pojęcia
+- Szybkie uruchamianie — tryb Windowsa, w którym wyłączenie to częściowa hibernacja; dysk NTFS zostaje „zablokowany”.
+- Suma kontrolna SHA256 — „odcisk palca” pliku; inny lub uszkodzony plik ma inną sumę.
+- Ventoy — program, który robi z pendrive'a nośnik startowy dla wielu plików ISO naraz.
+- Nieprzydzielone miejsce — część dysku bez żadnej partycji.
+### Pytania
+- zamknięte: Dlaczego przed instalacją Linuxa wyłączasz „Szybkie uruchamianie”?
+  - Zostawia dysk Windowsa „zablokowany” i Linux może uszkodzić dane przy zapisie na NTFS *
+  - Spowalnia instalator Linuxa
+  - Blokuje internet w trybie live
+  - Wyłącza Secure Boot
+  - wyjaśnienie: Przy szybkim uruchamianiu Windows nie zamyka czysto systemu plików, tylko go hibernuje.
+  - po: Krok 1
+- zamknięte: Co robisz z miejscem odzyskanym po zmniejszeniu C:?
+  - Zostawiasz je nieprzydzielone — partycje utworzy instalator Linuxa *
+  - Formatujesz je w Windowsie jako NTFS
+  - Tworzysz na nim partycję FAT32
+  - Dołączasz je do partycji EFI
+  - po: Krok 2
+- komenda: Jak w PowerShellu policzysz sumę SHA256 pliku `cachyos.iso` z bieżącego katalogu?
+  - odpowiedź: Get-FileHash .\cachyos.iso -Algorithm SHA256
+  - akceptuj: Get-FileHash cachyos.iso -Algorithm SHA256 || Get-FileHash -Algorithm SHA256 .\cachyos.iso || Get-FileHash .\cachyos.iso || Get-FileHash cachyos.iso
+  - wyjaśnienie: SHA256 to domyślny algorytm `Get-FileHash`. Wynik porównujesz z sumą z pliku `.sha256` od autorów.
+  - po: Krok 3
+- otwarte: Co potwierdza zgodna suma SHA256 pobranego obrazu ISO?
+  - odpowiedź: Że plik jest dokładnie tym, co opublikował autor: nie uszkodził się przy pobieraniu i nikt go nie podmienił.
 
 ## Śr: Instalacja CachyOS
 cel: CachyOS działa obok Windowsa, a w menu startowym wybierasz system.
@@ -93,6 +151,31 @@ cel: CachyOS działa obok Windowsa, a w menu startowym wybierasz system.
 - BitLocker może poprosić o klucz po zmianach w bootowaniu — to normalne, nie awaria.
 ### Zanotuj
 - Wybrany bootloader, układ partycji (zrzut z KDE Partition Manager), co nie działało w trybie live i jak to naprawiłeś.
+### Pojęcia
+- Tryb live — system uruchomiony z pendrive'a, bez instalacji na dysku.
+- Bootloader — program, który przy starcie komputera pozwala wybrać system.
+- pacman — menedżer pakietów Arch Linuxa i CachyOS.
+- sudo — uruchomienie komendy z uprawnieniami administratora.
+### Pytania
+- zamknięte: Której opcji partycjonowania NIE wybierasz, gdy Windows jest na tym samym dysku?
+  - „Wymaż dysk” *
+  - „Zainstaluj obok”
+  - „Zastąp partycję” na nieprzydzielonym miejscu
+  - Osobny dysk SSD
+  - wyjaśnienie: „Wymaż dysk” kasuje cały dysk razem z Windowsem i Twoimi plikami.
+  - po: Krok 2
+- zamknięte: Po instalacji Linuxa Windows prosi o klucz BitLocker. Co to znaczy?
+  - To normalne po zmianach w bootowaniu — wpisujesz klucz z notatki *
+  - Dysk Windowsa jest uszkodzony
+  - Linux zaszyfrował dysk Windowsa
+  - Trzeba przeinstalować Windowsa
+  - po: Krok 3
+- komenda: Jaką komendą zaktualizujesz cały system CachyOS?
+  - odpowiedź: sudo pacman -Syu
+  - wyjaśnienie: `-S` synchronizuj, `y` odśwież bazę pakietów, `u` zaktualizuj wszystko.
+  - po: Krok 4
+- otwarte: Dlaczego na CachyOS (Arch) nie instalujesz pakietów bez aktualizacji całego systemu?
+  - odpowiedź: Bo częściowa aktualizacja (partial upgrade) miesza nowe pakiety ze starymi bibliotekami i może popsuć system. Najpierw `sudo pacman -Syu`.
 
 ## Czw: Gry na Linuxie
 cel: Steam z Protonem działa, wiesz, jak sprawdzić i poprawić gry, które nie startują.
@@ -118,6 +201,26 @@ cel: Steam z Protonem działa, wiesz, jak sprawdzić i poprawić gry, które nie
 - GE-Proton zawiera poprawki, których nie ma jeszcze w oficjalnym Protonie.
 ### Zanotuj
 - Która wersja Protona działa z Twoimi grami i jakie opcje uruchamiania wpisałeś.
+### Pojęcia
+- Proton — warstwa zgodności Steama oparta na Wine; tłumaczy wywołania Windows na Linuxa.
+- GE-Proton — wersja Protona z poprawkami, których nie ma jeszcze w oficjalnym.
+- ProtonDB — baza raportów graczy o tym, jak gry działają na Linuxie.
+### Pytania
+- zamknięte: Czym jest Proton?
+  - Warstwą zgodności opartą na Wine, która tłumaczy wywołania Windows na Linuxa *
+  - Emulatorem całego komputera z Windowsem
+  - Sterownikiem karty graficznej
+  - Osobną wersją Steama tylko na Linuxa
+  - po: Krok 1
+- zamknięte: Co sprawdzasz przed zakupem gry z anty-cheatem?
+  - Raporty w ProtonDB *
+  - Wersję jądra Linuxa
+  - Wolne miejsce na dysku
+  - Czy gra działa w trybie live
+  - wyjaśnienie: Gry z anty-cheatem bywają zablokowane na Linuxie. ProtonDB pokazuje aktualne zgłoszenia graczy.
+  - po: Krok 4
+- otwarte: Gra nie startuje z domyślnym Protonem. Co robisz po kolei?
+  - odpowiedź: Wymuszam inną wersję Protona (Właściwości → Zgodność), dodaję GE-Proton przez ProtonUp-Qt i sprawdzam w ProtonDB raporty oraz opcje uruchamiania.
 
 ## Pt: Laboratorium: VirtualBox + Kali
 cel: Masz Kali Linux w maszynie wirtualnej i snapshot, do którego wrócisz po każdym „zepsuciu”.
@@ -143,6 +246,30 @@ cel: Masz Kali Linux w maszynie wirtualnej i snapshot, do którego wrócisz po k
 - Snapshot „czysty” + regularne aktualizacje = zawsze działające laboratorium.
 ### Zanotuj
 - Parametry VM (RAM, CPU, sieć NAT), nowe hasło zapisane w menedżerze haseł, jak przywrócić snapshot.
+### Pojęcia
+- Maszyna wirtualna — komputer uruchomiony jako program wewnątrz Twojego systemu.
+- Snapshot (migawka) — zapis stanu maszyny, do którego wracasz jednym kliknięciem.
+- Hiperwizor — program, który uruchamia maszyny wirtualne (np. VirtualBox, KVM).
+- VT-x / AMD-V — sprzętowa obsługa wirtualizacji w procesorze, włączana w UEFI.
+### Pytania
+- komenda: Jak dodasz swoje konto do grupy `vboxusers`?
+  - odpowiedź: sudo usermod -aG vboxusers $USER
+  - wyjaśnienie: `-a` dopisuje do grupy bez usuwania z innych, `-G` podaje grupy dodatkowe. Potem wyloguj się i zaloguj.
+  - po: Krok 1
+- zamknięte: Po co robisz snapshot „czysty”?
+  - Żeby po zepsuciu Kali wrócić do działającego stanu w kilka sekund *
+  - Żeby przyspieszyć maszynę
+  - Żeby zaszyfrować dysk maszyny
+  - Żeby Kali aktualizowało się samo
+  - po: Krok 3
+- zamknięte: VirtualBox pisze, że VT-x/AMD-V jest zajęte przez inny hiperwizor. Co to zwykle jest?
+  - KVM *
+  - BitLocker
+  - Secure Boot
+  - Proton
+  - wyjaśnienie: KVM to hiperwizor wbudowany w jądro Linuxa. Rozwiązanie opisuje ArchWiki (VirtualBox → „KVM”).
+- otwarte: Skąd i co wolno Ci atakować?
+  - odpowiedź: Tylko z maszyny wirtualnej i tylko cele, na które masz zgodę: laby, CTF-y i własne maszyny.
 
 ## Sob: Konta i społeczności
 cel: Masz konta na platformach do nauki, zabezpieczone 2FA, i wiesz, gdzie pytać o pomoc.
@@ -172,6 +299,26 @@ cel: Masz konta na platformach do nauki, zabezpieczone 2FA, i wiesz, gdzie pyta�
 - Dobre pytanie na Discordzie: co robię, co już sprawdziłem, czego się spodziewałem, co dostałem.
 ### Zanotuj
 - Lista kont (bez haseł) i które mają 2FA.
+### Pojęcia
+- 2FA — logowanie dwoma składnikami: hasło + kod z aplikacji albo klucz sprzętowy.
+- Menedżer haseł — sejf, który generuje i pamięta unikalne hasła do każdego konta.
+- Klucz SSH — para kluczy: prywatny zostaje u Ciebie, publiczny dajesz serwerowi.
+- VDP — program zgłaszania podatności, zwykle bez nagród pieniężnych.
+### Pytania
+- zamknięte: Który plik wklejasz na GitHubie w „SSH keys”?
+  - `~/.ssh/id_ed25519.pub` *
+  - `~/.ssh/id_ed25519`
+  - `~/.ssh/known_hosts`
+  - `~/.ssh/config`
+  - wyjaśnienie: `.pub` to klucz publiczny. Prywatny (bez `.pub`) nigdy nie opuszcza Twojego komputera.
+  - po: Krok 5
+- komenda: Jak wygenerujesz klucz SSH typu ed25519 z komentarzem „github”?
+  - odpowiedź: ssh-keygen -t ed25519 -C "github"
+  - akceptuj: ssh-keygen -t ed25519 -C github || ssh-keygen -C "github" -t ed25519
+- komenda: Jak sprawdzisz, czy GitHub przyjmuje Twój klucz SSH?
+  - odpowiedź: ssh -T git@github.com
+- otwarte: Jak wygląda dobre pytanie o pomoc na Discordzie?
+  - odpowiedź: Piszę, co robię, co już sprawdziłem, czego się spodziewałem i co dostałem. Proszę o podpowiedź, nie o rozwiązanie.
 
 ## Ndz: Notatki i plan
 cel: Masz vault na notatki w Gicie, profil GitHub z README, plan tygodnia 1 i stały przelew na egzamin.
@@ -201,3 +348,21 @@ cel: Masz vault na notatki w Gicie, profil GitHub z README, plan tygodnia 1 i st
 - Plan w kalendarzu działa lepiej niż „jak znajdę czas”.
 ### Zanotuj
 - Adres repo z notatkami, link do profilu GitHub, godziny sesji na tydzień 1.
+### Pojęcia
+- Vault — folder z notatkami Markdown, który otwiera Obsidian.
+- Repozytorium Git — folder z pełną historią zmian.
+- Commit — zapisany punkt w historii repozytorium.
+- Push — wysłanie commitów na serwer (np. GitHub).
+### Pytania
+- zamknięte: Które repozytorium ma być prywatne?
+  - Repo z notatkami (`notatki-cyber`) *
+  - Repo z README profilu
+  - Repo z writeupami
+  - Repo `narzedzia` ze skryptami
+  - wyjaśnienie: Notatki mogą zawierać hasła z labów i szczegóły Twojego sprzętu. Writeupy i narzędzia są do pokazania.
+  - po: Krok 3
+- komenda: Jak pierwszy raz wyślesz gałąź `main` na GitHub, ustawiając śledzenie?
+  - odpowiedź: git push -u origin main
+  - akceptuj: git push --set-upstream origin main
+- otwarte: Jak sprawić, żeby README pokazywało się na Twoim profilu GitHub?
+  - odpowiedź: Utworzyć publiczne repo o nazwie dokładnie takiej jak login i napisać w nim README.

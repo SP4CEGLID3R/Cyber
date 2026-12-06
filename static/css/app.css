@@ -445,3 +445,55 @@ body.focus-mode main { padding: 0; overflow: visible; }
 .rw-item { font-size: var(--fs-md); }
 .fx-ta:focus { box-shadow: none; border: 0; }
 .fx-min { white-space: nowrap; }
+
+/* ---------------------------------------------------------------- etap 3: pytania ---- */
+.qcard { display: flex; flex-direction: column; gap: var(--s4); }
+.qcard .fx-eyebrow { margin-bottom: 0; }
+.q-text { font: 700 var(--fs-h2)/var(--lh-tight) var(--sans); margin: 0; }
+.q-body { display: grid; gap: var(--s3); }
+.q-opts { display: grid; gap: var(--s2); }
+.q-opt { display: flex; align-items: flex-start; gap: var(--s3); width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--border2); border-radius: var(--radius); padding: var(--s3) var(--s4); min-height: 48px;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.q-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--panel2); }
+.q-opt:disabled { cursor: default; color: var(--muted); }
+.q-opt kbd { flex: none; margin-top: .15em; }
+.q-opt.ok { border-color: var(--ok); color: var(--text); background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.q-opt.bad { border-color: var(--err); color: var(--text); background: color-mix(in srgb, var(--err) 10%, var(--panel)); }
+.q-mark { margin-left: auto; padding-left: var(--s3); font-weight: 700; white-space: nowrap; font-size: var(--fs-sm); }
+.q-opt.ok .q-mark { color: var(--ok); } .q-opt.bad .q-mark { color: var(--err); }
+.q-ta { width: 100%; min-height: 7rem; resize: vertical; font: var(--fs-read)/var(--lh) var(--sans); }
+.q-ta[readonly] { color: var(--muted); }
+.q-cmdrow { display: flex; align-items: center; gap: var(--s2); background: var(--code-bg, var(--bg2)); border: 1px solid var(--border2); border-radius: var(--radius); padding: 0 var(--s3); }
+.q-cmdrow:focus-within { border-color: var(--accent); }
+.q-prompt { color: var(--muted); user-select: none; }
+.q-cmd { flex: 1; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: var(--fs-md); padding: var(--s3) 0; min-width: 0; }
+.q-cmd.ok { color: var(--ok); } .q-cmd.bad { color: var(--err); }
+.q-cmdrow:has(.q-cmd.ok) { border-color: var(--ok); } .q-cmdrow:has(.q-cmd.bad) { border-color: var(--err); }
+.q-hint { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.q-err { color: var(--err); margin: 0; }
+.q-fb:empty { display: none; }
+.q-fb { display: grid; gap: var(--s3); }
+.q-fb.reveal { animation: segin 200ms var(--ease); }
+.q-verdict { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border-radius: var(--radius); border: 1px solid; border-left-width: 4px; background: var(--panel); }
+.q-verdict p { margin: 0; }
+.q-verdict.ok { border-color: var(--ok); } .q-verdict.ok > b { color: var(--ok); }
+.q-verdict.bad { border-color: var(--err); } .q-verdict.bad > b { color: var(--err); }
+.q-verdict.warn { border-color: var(--warn); } .q-verdict.warn > b { color: var(--warn); }
+.q-verdict .code { margin: 0; }
+.q-model { padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border2); border-left: 4px solid var(--accent); }
+.q-model p, .q-model ul { margin: 0; } .q-model ul { padding-left: 1.2rem; display: grid; gap: var(--s1); }
+.q-model-h { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); margin-bottom: var(--s1); }
+.q-link { font-size: var(--fs-sm); color: var(--accent-text); }
+.q-actions { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s2); }
+.q-ask { color: var(--muted); font-size: var(--fs-sm); }
+.q-grades { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.q-grade { min-height: 44px; }
+.q-grade kbd { margin-right: var(--s1); }
+.q-grade.g-wrong:hover, .q-grade.g-wrong.picked { border-color: var(--err); }
+.q-grade.g-partial:hover, .q-grade.g-partial.picked { border-color: var(--warn); }
+.q-grade.g-ok:hover, .q-grade.g-ok.picked { border-color: var(--ok); }
+.fx-qseg .qcard { flex: 1; }
+.q-score { list-style: none; padding: 0; margin: 0 0 var(--s4); display: grid; gap: var(--s2); font-size: var(--fs-md); }
+.q-missed { margin: 0; padding-left: 1.4rem; display: grid; gap: var(--s2); }
+.q-missed .status { font-size: var(--fs-xs); }

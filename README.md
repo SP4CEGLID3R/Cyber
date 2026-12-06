@@ -132,6 +132,42 @@ Treść lekcji to pliki Markdown w `cyberquest/lessons/` — możesz je edytowa�
 w aplikacji (Plan → dzień → 📖 Lekcja). Format: `cel:`, sekcje `### Blok 1` / `### Krok 2`
 (nazwa = początek nazwy kroku dnia), `### Źródła` (`- film: Tytuł | https://…`),
 `### Zapamiętaj`, `### Zanotuj`. Piątkowy quiz i niedzielne portfolio generują się automatycznie.
+Opcjonalnie: `### Umiesz` (cele), `### Pojęcia` (`- Termin — definicja`, pokazywane przed lekcją)
+i `### Pytania` (niżej).
+
+### Utrwalenie i pytania
+
+Po lekcji „Przejdź do utrwalenia” otwiera sesję pytań: jedno pytanie na ekran, bez menu i powiadomień.
+- **Zanotuj:** każdy punkt to pytanie otwarte. Odpowiedź zapisuje się w notatce lekcji (pod `### pytanie`
+  w sekcji `## Zanotuj`). XP dostajesz, gdy piszesz własnymi słowami, a nie kopiujesz tekst lekcji.
+- **Pytania zamknięte:** wybór klawiszem 1–4, od razu poprawna odpowiedź i wyjaśnienie (także gdy trafisz).
+- **Pytania otwarte:** „Pokaż odpowiedź” (spacja), potem samoocena 1–3.
+- **Komendy:** wpisujesz komendę, sprawdzenie od razu (prompt `$`/`PS>` jest pomijany).
+- Na końcu wynik, lista do poprawy z linkiem do fragmentu lekcji i „Powtórz błędne”.
+- W piątek „Powtórka tygodnia” miesza pytania ze wszystkich lekcji tygodnia (po 15 na rundę).
+
+Pytania z `po: Krok 2` pojawiają się też w samej lekcji, zaraz po tym kroku (pytanie sprawdzające).
+Format w pliku lekcji:
+
+```markdown
+### Pytania
+- zamknięte: Co oznacza „Protection On” w wyniku `manage-bde -status`?
+  - Dysk jest zaszyfrowany BitLockerem *
+  - Secure Boot jest włączony
+  - wyjaśnienie: To stan BitLockera, nie UEFI.
+  - po: Krok 2
+- otwarte: Po co sprawdzasz sumę SHA256?
+  - odpowiedź: Żeby wiedzieć, że plik nie jest uszkodzony ani podmieniony.
+- komenda: Jak zaktualizujesz cały system CachyOS?
+  - odpowiedź: sudo pacman -Syu
+  - akceptuj: sudo pacman -Suy || sudo pacman -Syyu
+  - kod: |
+      fragment wyniku narzędzia pokazany w pytaniu
+```
+
+XP: odpowiedź 10 (dobrze) / 6 (częściowo) / 4 (błędnie — to też nauka), raz dziennie na pytanie;
+odpowiedź w „Zanotuj” 15 (raz). Minuty timera dają najwyżej 60 XP dziennie. Łup wypada rzadziej (~12%)
+i tylko za kroki z pracą (nie za przerwę, rozgrzewkę ani dziennik).
 
 ## Skróty klawiszowe
 

@@ -41,7 +41,7 @@ def empty_progress() -> dict:
     return {
         "steps_done": {}, "days_done": {}, "exam_done": {}, "bosses_defeated": {}, "loot": {},
         "notes_created": [], "journal": [], "badges": {}, "pauses": [], "commits": 0,
-        "portfolio": default_portfolio(), "lesson_pos": {},
+        "portfolio": default_portfolio(), "lesson_pos": {}, "answers": [],
     }
 
 
@@ -141,7 +141,8 @@ LOOT_TABLE = [
     ("Flaga root.txt", "legendarny", 100, 3),
     ("0-day (legendarny!)", "legendarny", 150, 1),
 ]
-LOOT_CHANCE = 0.2
+LOOT_CHANCE = 0.12
+NO_LOOT_STEPS = {"przerwa", "rozgrzewka", "dziennik"}  # łup tylko za faktyczną pracę, nie za przerwę
 
 
 def roll_loot(rng: random.Random) -> dict | None:
@@ -164,7 +165,7 @@ def set_step_done(plan: dict, progress: dict, step_id: str, done: bool, now: dat
     if done:
         if step_id not in sd:
             sd[step_id] = iso(now)
-            if step_id not in progress.setdefault("loot", {}):
+            if step_id not in progress.setdefault("loot", {}) and found[3].get("type") not in NO_LOOT_STEPS:
                 loot = roll_loot(rng or random.Random())
                 if loot:
                     loot["ts"] = iso(now)
@@ -242,6 +243,22 @@ XP_JOURNAL = 20
 XP_EXAM_ITEM = 25
 XP_BOSS = 250
 XP_COMMIT = 5
+XP_TIMER_DAY_CAP = 60          # minuty timera dają XP, ale najwyżej tyle dziennie — XP głównie za naukę
+XP_ANSWER = {"ok": 10, "partial": 6, "wrong": 4}  # odpowiedź z pamięci (też błędna — to nadal nauka)
+XP_NOTE_ANSWER = 15            # odpowiedź w „Zanotuj” własnymi słowami (raz na pytanie)
+
+
+def answer_xp(progress: dict, qid: str, kind: str, grade: str, now: datetime, own_words: bool = True) -> int:
+    """XP za odpowiedź. Za to samo pytanie najwyżej raz dziennie (notatka: raz w ogóle)."""
+    answers = progress.get("answers", [])
+    if kind == "note":
+        if not own_words or any(a.get("qid") == qid and a.get("xp", 0) > 0 for a in answers):
+            return 0
+        return XP_NOTE_ANSWER
+    day = iso(now)[:10]
+    if any(a.get("qid") == qid and str(a.get("ts", ""))[:10] == day and a.get("xp", 0) > 0 for a in answers):
+        return 0
+    return XP_ANSWER.get(grade, 0)
 
 
 def entry_minutes(e: dict) -> float:
@@ -249,11 +266,16 @@ def entry_minutes(e: dict) -> float:
 
 
 def xp_breakdown(plan: dict, progress: dict, timelog: dict) -> dict:
-    minutes = sum(entry_minutes(e) for e in timelog.get("entries", []))
+    per_day: dict[str, float] = {}
+    for e in timelog.get("entries", []):
+        k = str(e.get("start", ""))[:10]
+        per_day[k] = per_day.get(k, 0.0) + entry_minutes(e)
+    timer_xp = sum(min(XP_TIMER_DAY_CAP, int(m) * XP_PER_MINUTE) for m in per_day.values())
     parts = {
         "kroki": len(progress.get("steps_done", {})) * XP_STEP,
         "dni": len(progress.get("days_done", {})) * XP_DAY,
-        "timer": int(minutes) * XP_PER_MINUTE,
+        "timer": timer_xp,
+        "odpowiedzi": sum(int(a.get("xp", 0)) for a in progress.get("answers", [])),
         "notatki": len(progress.get("notes_created", [])) * XP_NOTE,
         "dziennik": len(progress.get("journal", [])) * XP_JOURNAL,
         "sprawdziany": len(progress.get("exam_done", {})) * XP_EXAM_ITEM + len(progress.get("bosses_defeated", {})) * XP_BOSS,

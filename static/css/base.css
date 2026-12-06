@@ -224,6 +224,7 @@ input[type=range] { accent-color: var(--accent); }
 .status.doing { color: var(--text); } .status.doing::before { content: "◐"; color: var(--accent); }
 .status.done { color: var(--ok); } .status.done::before { content: "✓"; }
 .status.review { color: var(--warn); } .status.review::before { content: "↻"; }
+.status.bad { color: var(--err); } .status.bad::before { content: "✗"; }
 
 /* postęp — uczciwy, bez animowanego „napełniania” */
 .progress { height: 6px; border-radius: 99px; background: var(--bg2); overflow: hidden; }

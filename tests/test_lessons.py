@@ -115,3 +115,22 @@ def test_optional_goals_and_concepts():
     assert day["concepts"][0] == "Port — numer usługi na hoście"
     md = lesson_to_markdown(day)
     assert "### Umiesz" in md and "### Pojęcia" in md
+
+
+def test_library_questions_valid_and_placed():
+    """Pytania z biblioteki: komendy przechodzą własne sprawdzenie, a „po:” wskazuje istniejący krok planu."""
+    from cyberquest import logic, questions
+    from cyberquest.plan_gen import generate_plan
+    L.load_library.cache_clear()
+    plan = generate_plan()
+    total = 0
+    for _, week, day in logic.iter_days(plan):
+        lesson = L.lesson_for_day(day, week)
+        for q in questions.build(lesson, day.get("steps", []), day["id"]):
+            if q["kind"] == "note":
+                continue
+            total += 1
+            assert not q.get("after") or q["step_id"], (week["num"], day["weekday"], q["text"])
+            if q["kind"] == "cmd":
+                assert all(questions.check_cmd(q, a) for a in [q["answer"], *q["accept"]]), q["text"]
+    assert total >= 40  # tygodnie 0–1 mają pytania

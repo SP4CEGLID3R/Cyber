@@ -27,6 +27,36 @@ cel: Łączysz się przez SSH, poruszasz się po katalogach (`pwd`, `ls`, `cd`) 
 ### Zanotuj
 - Tabelka: komenda | co robi | przykład (pwd, ls -la, cd, cat, man, ssh -p).
 - Różnica między ścieżką względną a bezwzględną własnymi słowami.
+### Pojęcia
+- Powłoka (shell) — program, który czyta i uruchamia Twoje komendy (np. bash, zsh).
+- Ścieżka bezwzględna — zaczyna się od `/`, np. `/etc`; działa z każdego miejsca.
+- Ścieżka względna — liczona od bieżącego katalogu, np. `Dokumenty`.
+- SSH — szyfrowane logowanie do zdalnego komputera.
+- man — wbudowana instrukcja komend (`man ls`).
+### Pytania
+- komenda: Pokaż wszystkie pliki w bieżącym katalogu, także ukryte, z uprawnieniami.
+  - odpowiedź: ls -la
+  - akceptuj: ls -al || ls -l -a || ls -a -l
+- komenda: Połącz się z Bandit jako `bandit0` (serwer `bandit.labs.overthewire.org`, port 2220).
+  - odpowiedź: ssh bandit0@bandit.labs.overthewire.org -p 2220
+  - akceptuj: ssh -p 2220 bandit0@bandit.labs.overthewire.org
+  - wyjaśnienie: `-p` podaje port. Bez niego SSH łączy się z domyślnym portem 22.
+  - po: Blok 1
+- zamknięte: Plik nazywa się `-`. Która komenda wypisze jego treść?
+  - `cat ./-` *
+  - `cat -`
+  - `cat "-"`
+  - `less -`
+  - wyjaśnienie: Samo `-` (także w cudzysłowie) `cat` rozumie jako „czytaj z klawiatury”. `./-` to ścieżka do pliku w bieżącym katalogu.
+  - po: Blok 2
+- zamknięte: Która ścieżka jest bezwzględna?
+  - `/etc/ssh` *
+  - `Dokumenty/notatki`
+  - `../etc`
+  - `./skrypt.sh`
+  - wyjaśnienie: Ścieżka bezwzględna zaczyna się od `/`, czyli od korzenia systemu plików.
+- otwarte: Jak szybko znajdziesz w `man ls` informację o plikach ukrytych?
+  - odpowiedź: W `man` wpisuję `/hidden` i Enter. `n` przechodzi do następnego wyniku, `q` zamyka instrukcję.
 
 ## Wt: Pliki ukryte, typy plików i wyszukiwanie
 cel: Znajdujesz ukryte pliki, rozpoznajesz typ pliku i wyszukujesz pliki po rozmiarze i właścicielu.
@@ -50,6 +80,36 @@ cel: Znajdujesz ukryte pliki, rozpoznajesz typ pliku i wyszukujesz pliki po rozm
 ### Zanotuj
 - 3 przykłady `find` (po nazwie, po rozmiarze, po właścicielu) z wyjaśnieniem każdego przełącznika.
 - Co oznaczają strumienie 0, 1, 2 (stdin, stdout, stderr).
+### Pojęcia
+- Plik ukryty — plik, którego nazwa zaczyna się od kropki; widać go dopiero w `ls -a`.
+- `file` — rozpoznaje typ pliku po zawartości, a nie po rozszerzeniu.
+- stderr (strumień 2) — wyjście z komunikatami o błędach.
+- `/dev/null` — „kosz”, który połyka wszystko, co do niego wyślesz.
+### Pytania
+- zamknięte: Masz taki wynik `file ./*`. Który plik czytasz?
+  - `./-file07` *
+  - `./-file00`
+  - `./-file08`
+  - Wszystkie trzy
+  - kod: |
+      ./-file00: data
+      ./-file07: ASCII text
+      ./-file08: data
+  - wyjaśnienie: „ASCII text” to czytelny tekst. „data” to dane binarne.
+  - po: Blok 1
+- komenda: Znajdź w bieżącym katalogu pliki o rozmiarze dokładnie 1033 bajty, które nie są wykonywalne.
+  - odpowiedź: find . -type f -size 1033c ! -executable
+  - akceptuj: find . -size 1033c -type f ! -executable || find . -type f -size 1033c -not -executable || find . -type f ! -executable -size 1033c
+  - wyjaśnienie: `c` w `-size 1033c` oznacza bajty, a `!` neguje następny warunek.
+- zamknięte: Co robi `2>/dev/null` na końcu komendy?
+  - Wyrzuca komunikaty o błędach (stderr) do kosza *
+  - Zapisuje wynik do pliku „null”
+  - Uruchamia komendę dwa razy
+  - Ukrywa zwykły wynik (stdout)
+  - wyjaśnienie: `2>` przekierowuje strumień 2 (błędy). Dzięki temu nie widzisz setek „Permission denied”.
+  - po: Blok 2
+- otwarte: Co oznaczają strumienie 0, 1 i 2?
+  - odpowiedź: 0 to stdin (wejście), 1 to stdout (zwykły wynik), 2 to stderr (błędy).
 
 ## Śr: Pierwsze skrypty w Bashu
 cel: Piszesz i uruchamiasz prosty skrypt Bash ze zmienną, pętlą i warunkiem.
@@ -74,6 +134,30 @@ cel: Piszesz i uruchamiasz prosty skrypt Bash ze zmienną, pętlą i warunkiem.
 ### Zanotuj
 - Szablon skryptu (shebang, sprawdzenie argumentów, pętla) jako blok kodu.
 - Wynik ShellCheck dla Twojego skryptu i co poprawiłeś.
+### Pojęcia
+- Shebang — pierwsza linia skryptu, np. `#!/bin/bash`; mówi, czym go uruchomić.
+- `$1` — pierwszy argument przekazany do skryptu.
+- `$(...)` — podstawienie: w to miejsce trafia wynik komendy.
+- Kod wyjścia — liczba zwracana przez komendę (0 = sukces), odczytasz ją z `$?`.
+### Pytania
+- zamknięte: Co wstawi `$(pwd)` w `echo "Katalog: $(pwd)"`?
+  - Wynik komendy `pwd`, czyli bieżący katalog *
+  - Napis „pwd”
+  - Wartość zmiennej o nazwie `pwd`
+  - Nic, bo w cudzysłowie nic się nie rozwija
+  - wyjaśnienie: W podwójnym cudzysłowie `$(...)` działa: powłoka uruchamia komendę i wstawia jej wynik.
+  - po: Blok 1
+- komenda: Nadaj plikowi `info.sh` prawo wykonywania.
+  - odpowiedź: chmod +x info.sh
+  - akceptuj: chmod u+x info.sh || chmod 755 info.sh || chmod 700 info.sh
+- zamknięte: Dlaczego piszesz zmienną w cudzysłowie, np. `"$plik"`?
+  - Żeby nazwa ze spacjami była jednym argumentem *
+  - Żeby skrypt działał szybciej
+  - Bo bez cudzysłowu zmienna jest zawsze pusta
+  - Żeby wypisać nazwę zmiennej zamiast wartości
+  - po: Blok 2
+- otwarte: Co oznaczają `$0`, `$1` i `$?`?
+  - odpowiedź: `$0` to nazwa skryptu, `$1` pierwszy argument, a `$?` kod wyjścia poprzedniej komendy.
 
 ## Czw: grep, sort, uniq i potoki
 cel: Łączysz komendy potokiem i wyciągasz z dużych plików dokładnie to, czego szukasz.
@@ -97,6 +181,29 @@ cel: Łączysz komendy potokiem i wyciągasz z dużych plików dokładnie to, cz
 ### Zanotuj
 - 5 przydatnych potoków z opisem (np. ranking z `uniq -c`).
 - Przełączniki grep z przykładami.
+### Pojęcia
+- Potok `|` — wyjście jednej komendy staje się wejściem następnej.
+- `uniq` — usuwa powtórzenia, ale tylko w sąsiednich liniach.
+- `strings` — wyciąga czytelny tekst z plików binarnych.
+### Pytania
+- zamknięte: Dlaczego przed `uniq -u` używasz `sort`?
+  - `uniq` porównuje tylko sąsiednie linie *
+  - `uniq` działa tylko na liczbach
+  - `sort` usuwa puste linie
+  - Bez `sort` `uniq` nie otworzy pliku
+  - po: Blok 1
+- komenda: Wypisz linie z `data.txt`, które występują dokładnie raz.
+  - odpowiedź: sort data.txt | uniq -u
+  - akceptuj: cat data.txt | sort | uniq -u
+- zamknięte: Który przełącznik `grep` ignoruje wielkość liter?
+  - `-i` *
+  - `-v`
+  - `-r`
+  - `-n`
+  - wyjaśnienie: `-v` odwraca dopasowanie, `-r` szuka rekurencyjnie, `-n` dodaje numery linii.
+  - po: Blok 2
+- otwarte: Co robi potok `sort | uniq -c | sort -rn`?
+  - odpowiedź: Robi ranking najczęstszych wartości: zlicza powtórzenia każdej linii i sortuje od największej liczby.
 
 ## Sob: Kodowanie, kompresja i klucze SSH
 cel: Rozpoznajesz base64, ROT13, hexdump i archiwa, a także logujesz się kluczem SSH.
@@ -128,6 +235,35 @@ cel: Rozpoznajesz base64, ROT13, hexdump i archiwa, a także logujesz się klucz
 ### Zanotuj
 - Tabela: kodowanie / szyfrowanie / hash — definicja, przykład, czy da się odwrócić.
 - Komendy rozpakowywania dla gzip, bzip2, tar i jak je rozpoznać przez `file`.
+### Pojęcia
+- Kodowanie — zmiana zapisu bez klucza (np. base64); odwróci je każdy.
+- Szyfrowanie — zmiana, którą odwrócisz tylko z kluczem.
+- Hash — jednokierunkowy skrót; nie da się go odwrócić.
+- Hexdump — zapis bajtów pliku w systemie szesnastkowym.
+### Pytania
+- zamknięte: Jakie to kodowanie?
+  - base64 *
+  - ROT13
+  - hexdump
+  - SHA256
+  - kod: dGVzdAo=
+  - wyjaśnienie: base64 używa znaków A–Z, a–z, 0–9, `+`, `/` i często kończy się `=`.
+  - po: Blok 1
+- komenda: Odkoduj base64 z pliku `data.txt`.
+  - odpowiedź: base64 -d data.txt
+  - akceptuj: base64 --decode data.txt || cat data.txt | base64 -d
+- zamknięte: Czym różni się kodowanie od szyfrowania?
+  - Kodowanie odwróci każdy, szyfrowanie wymaga klucza *
+  - Niczym, to dwie nazwy tego samego
+  - Kodowanie jest jednokierunkowe
+  - Szyfrowania nie da się odwrócić nawet z kluczem
+- komenda: Ustaw kluczowi `sshkey.private` uprawnienia, których wymaga SSH.
+  - odpowiedź: chmod 600 sshkey.private
+  - akceptuj: chmod u=rw,go= sshkey.private || chmod 400 sshkey.private
+  - wyjaśnienie: SSH odrzuca klucz prywatny, który mogą czytać inni użytkownicy.
+  - po: Blok 3
+- otwarte: Gdzie zostaje klucz prywatny SSH, a gdzie trafia publiczny?
+  - odpowiedź: Prywatny zostaje u Ciebie. Publiczny trafia na serwer do `~/.ssh/authorized_keys`.
 
 # Tydzień 2: Linux uprawnienia i procesy
 pojęcia: użytkownik i grupa, rwx, chmod (ósemkowo), chown, SUID, SGID, sticky bit, sudo, proces i PID, systemd, cron, netcat

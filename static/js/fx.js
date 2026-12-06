@@ -135,6 +135,27 @@ export function setQuiet(on) { quiet = on ? (quiet || { events: [] }) : null; }
 export const isQuiet = () => !!quiet;
 /** Zabiera zebrane w ciszy zdarzenia (i czyści kolejkę). */
 export function takeRewards() { const ev = quiet ? quiet.events : []; if (quiet) quiet.events = []; return ev; }
+/**
+ * Koniec cichego widoku: nagrody, których nie pokazał ekran końcowy, nie przepadają.
+ * Jeśli następny widok też jest cichy (np. lekcja → utrwalenie), czekają na jego ekran końcowy;
+ * inaczej odgrywamy je od razu (bez ponownego „+XP”, bo XP już się naliczyło).
+ */
+export function stopCelebration() {
+  celebration.forEach((id) => clearTimeout(id)); celebration.clear();
+  const ov = document.getElementById('glitch-overlay');
+  if (ov) ov.classList.add('hidden');
+}
+
+export function releaseQuiet() {
+  stopCelebration();
+  const pending = takeRewards().map((ev) => ({ ...ev, xp_gain: 0 }));
+  quiet = null;
+  if (!pending.length) return;
+  setTimeout(() => {
+    if (quiet) { quiet.events.push(...pending); return; }
+    pending.forEach((ev, i) => setTimeout(() => playEvents(ev), i * 200));
+  }, 250);
+}
 
 export function inlineXP(n, origin) {
   if (!n || n < 0) return;
@@ -186,6 +207,7 @@ export function playEvents(ev, origin) {
   }
 }
 
+const celebration = new Set(); // opóźnione efekty ekranu końcowego — anulowane po wyjściu z ekranu
 /** Ekran końcowy lekcji/sesji: zbiera nagrody z kolejki i odpala oprawę (dźwięk, konfetti, glitch). */
 export function celebrateRewards(events, { effects = true } = {}) {
   const agg = { xp: 0, loot: [], badges: [], level: null, boss: false, day: false };
@@ -199,12 +221,13 @@ export function celebrateRewards(events, { effects = true } = {}) {
   }
   if (!effects) return agg;
   let t = 0;
+  const later = (fn, ms) => { const id = setTimeout(() => { celebration.delete(id); fn(); }, ms); celebration.add(id); };
   if (agg.day || agg.boss || agg.loot.length || agg.badges.length || agg.level) {
     sound(agg.boss ? 'boss' : 'day'); confetti(agg.boss ? 260 : 170); t += 700;
   }
-  if (agg.loot.length) { setTimeout(() => sound('loot'), t); t += 400; }
-  if (agg.badges.length) { setTimeout(() => sound('badge'), t); t += 500; }
-  if (agg.boss) { setTimeout(() => glitch('BOSS POKONANY', '+250 XP'), t); t += 2800; }
-  if (agg.level) { const L = agg.level; setTimeout(() => { sound('level'); glitch(`LEVEL ${L.level}`, L.title); }, t); }
+  if (agg.loot.length) { later(() => sound('loot'), t); t += 400; }
+  if (agg.badges.length) { later(() => sound('badge'), t); t += 500; }
+  if (agg.boss) { later(() => glitch('BOSS POKONANY', '+250 XP'), t); t += 2800; }
+  if (agg.level) { const L = agg.level; later(() => { sound('level'); glitch(`LEVEL ${L.level}`, L.title); }, t); }
   return agg;
 }

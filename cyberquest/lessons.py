@@ -22,6 +22,8 @@ Format:
     - …
     ### Pojęcia                        (opcjonalnie: „Termin — krótka definicja”, pokazywane przed lekcją)
     - …
+    ### Pytania                        (opcjonalnie: pytania otwarte/zamknięte/komendy — format w questions.py)
+    - zamknięte: …
 
 Piątek (NOTATKI + QUIZ) i niedziela (PORTFOLIO + PLAN) są generowane z danych tygodnia,
 chyba że plik zawiera dla nich własną sekcję. Brakujące „Rozgrzewka” i „Dziennik” dostają treść domyślną.
@@ -34,6 +36,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .plan_gen import WEEKDAY_ALIASES
+from .questions import QuestionError, parse_questions, questions_to_markdown
 
 LESSONS_DIR = Path(__file__).resolve().parent / "lessons"
 
@@ -45,7 +48,7 @@ RES_RE = re.compile(r"^(?:(\w[\wąćęłńóśźż]*)\s*:\s*)?(.+?)\s*\|\s*(\S+)
 
 SPECIAL = {"źródła": "resources", "zrodla": "resources", "zapamiętaj": "remember", "zapamietaj": "remember",
            "zanotuj": "notes", "umiesz": "goals", "po tej lekcji umiesz": "goals", "pojęcia": "concepts",
-           "pojecia": "concepts", "kluczowe pojecia": "concepts"}
+           "pojecia": "concepts", "kluczowe pojecia": "concepts", "pytania": "questions"}
 RESOURCE_KINDS = {"film", "lab", "ćwiczenie", "artykuł", "kurs", "narzędzie", "książka", "docs", "ctf", "blog",
                   "strona", "podcast", "wideo"}
 
@@ -72,7 +75,7 @@ class LessonError(ValueError):
 
 def _new_day(title: str = "") -> dict:
     return {"title": title, "goal": "", "sections": [], "resources": [], "remember": [], "notes": [],
-            "goals": [], "concepts": []}
+            "goals": [], "concepts": [], "questions": []}
 
 
 def parse_resource(text: str) -> dict:
@@ -92,12 +95,16 @@ def parse_day_body(lines: list[str], day: dict) -> dict:
     section: dict | None = None
     special: str | None = None
     last: list | None = None
+    qlines: list[str] = []
     for raw in lines:
         line = raw.rstrip()
-        if not line.strip():
-            continue
         st = line.strip()
         m = SECTION_RE.match(st)
+        if special == "questions" and not m:
+            qlines.append(line)  # pytania mają własny parser (wcięcia, bloki kodu)
+            continue
+        if not line.strip():
+            continue
         if m:
             label = m.group(1).strip()
             key = SPECIAL.get(_norm(label)) or SPECIAL.get(label.lower())
@@ -134,6 +141,11 @@ def parse_day_body(lines: list[str], day: dict) -> dict:
             last = section["items"]
         else:
             raise LessonError(f"Nieoczekiwana linia: {st!r}")
+    if qlines:
+        try:
+            day["questions"] = parse_questions(qlines)
+        except QuestionError as e:
+            raise LessonError(str(e)) from None
     return day
 
 
@@ -386,6 +398,9 @@ def lesson_to_markdown(lesson: dict) -> str:
         if lesson.get(key):
             out.append(f"\n### {label}")
             out += [f"- {t}" for t in lesson[key]]
+    if lesson.get("questions"):
+        out.append("\n### Pytania")
+        out += questions_to_markdown(lesson["questions"])
     return "\n".join(out).strip() + "\n"
 
 

@@ -177,3 +177,53 @@ def test_lesson_position_and_view(client):
     assert client.put("/api/lesson-pos/t0-d1", json={"pos": "x"}).status_code == 400
     s = client.put("/api/settings", json={"lesson_view": {"lab": "seg", "read": "zly", "inne": "list"}}).json()
     assert s["summary"]["settings"]["lesson_view"] == {"read": "seg", "lab": "seg"}
+
+
+def test_questions_from_zanotuj_and_answer_saved_to_note(client):
+    q = client.get("/api/questions/t0-d1").json()
+    notes = [x for x in q["questions"] if x["kind"] == "note"]
+    assert notes and notes[0]["source"] == "zanotuj" and q["note_path"] is None
+    qid = notes[0]["id"]
+    r = client.post("/api/answers", json={"day_id": "t0-d1", "qid": qid, "grade": "note",
+                                          "text": "Kopia leży na dysku USB w szufladzie, klucz w Bitwardenie."}).json()
+    assert r["note_path"] and r["own_words"] and r["xp"] == 15 and r["events"]["xp_gain"] >= 15
+    body = client.get("/api/lesson-note/t0-d1").json()["body"]
+    assert "## Zanotuj" in body and f"### {notes[0]['text']}" in body and "szufladzie" in body
+    # druga odpowiedź podmienia pierwszą, bez duplikatu nagłówka i bez drugiego XP
+    r2 = client.post("/api/answers", json={"day_id": "t0-d1", "qid": qid, "grade": "note", "text": "Nowa wersja odpowiedzi."}).json()
+    body = client.get("/api/lesson-note/t0-d1").json()["body"]
+    assert body.count(notes[0]["text"]) == 1 and "Nowa wersja" in body and "szufladzie" not in body and r2["xp"] == 0
+    assert client.get("/api/questions/t0-d1").json()["questions"][len(q["questions"]) - len(notes)]["prev"] == "Nowa wersja odpowiedzi."
+
+
+def test_answer_copied_from_lesson_gets_no_xp(client):
+    q = client.get("/api/questions/t0-d1").json()
+    note = next(x for x in q["questions"] if x["kind"] == "note")
+    lesson = client.get("/api/lesson/t0-d1").json()["lesson"]
+    copied = lesson["remember"][0]
+    r = client.post("/api/answers", json={"day_id": "t0-d1", "qid": note["id"], "grade": "note", "text": copied}).json()
+    assert r["own_words"] is False and r["xp"] == 0
+
+
+def test_answer_validation(client):
+    q = client.get("/api/questions/t0-d1").json()["questions"]
+    note = next(x for x in q if x["kind"] == "note")
+    assert client.post("/api/answers", json={"day_id": "t0-d1", "qid": note["id"], "grade": "note", "text": " "}).status_code == 400
+    assert client.post("/api/answers", json={"day_id": "t0-d1", "qid": "nieistnieje", "grade": "ok"}).status_code == 404
+    assert client.post("/api/answers", json={"day_id": "t0-d1", "qid": note["id"], "grade": "super"}).status_code == 400
+    assert client.post("/api/answers", json={"day_id": "brak", "qid": note["id"], "grade": "ok"}).status_code == 404
+
+
+def test_week_questions_interleaved(client):
+    day = client.get("/api/day/t0-d1").json()
+    wid = day["week"]["id"]
+    w = client.get(f"/api/questions/week/{wid}").json()
+    assert w["mode"] == "week" and all(x["kind"] != "note" for x in w["questions"])
+    note = next(x for x in client.get("/api/questions/t0-d1").json()["questions"] if x["kind"] == "note")
+    client.post("/api/answers", json={"day_id": "t0-d1", "qid": note["id"], "grade": "note", "text": "Moja odpowiedź własnymi słowami."})
+    w = client.get(f"/api/questions/week/{wid}").json()
+    rec = [x for x in w["questions"] if x["kind"] == "recall"]
+    assert rec and rec[0]["answer"] == "Moja odpowiedź własnymi słowami."
+    r = client.post("/api/answers", json={"day_id": "t0-d1", "qid": rec[0]["id"], "grade": "partial", "recall": True}).json()
+    assert r["ok"] and r["xp"] == 0  # tego dnia było już XP za to pytanie (notatka)
+    assert client.get("/api/questions/week/brak").status_code == 404

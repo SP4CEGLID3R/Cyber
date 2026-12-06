@@ -2,9 +2,10 @@
 // Przebieg: ekran startowy (cele, pojęcia, czas) → segmenty ←/→ albo lista kroków → ekran końcowy z nagrodami.
 // W trakcie nauki cisza: zero popupów i konfetti, tylko małe „+N XP” przy odhaczonym kroku.
 import { GET, POST, PUT, state } from '../api.js';
-import { celebrateRewards, playEvents, setQuiet, sound, takeRewards, toastError } from '../fx.js';
+import { releaseQuiet, setQuiet, sound, takeRewards, toastError } from '../fx.js';
 import { openJournal } from '../modals.js';
 import { renderInline, renderMarkdown } from '../md.js';
+import { questionCard, rewardsBox } from '../quiz.js';
 import { nextStep, startSession, timerNow, togglePause } from '../timercore.js';
 import { callout, dayTypeBadge, debounce, fmtClock, h, isTyping, progressBar, statusBadge } from '../util.js';
 
@@ -19,6 +20,8 @@ const pref = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* ignore */ } },
 };
 const notesKey = () => (window.innerWidth >= 1200 ? 'cq-fx-notes-wide' : 'cq-fx-notes-narrow');
+
+const plural = (n) => (n === 1 ? 'pytanie' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'pytania' : 'pytań'));
 
 function splitConcept(t) {
   const m = String(t).match(/^(.+?)\s+[—–-]\s+(.+)$/) || String(t).match(/^([^:]{1,40}):\s+(.+)$/);
@@ -38,7 +41,8 @@ export async function render(root, params) {
   let pos = 0;              // 0 = start, 1..N = segmenty, N+1 = koniec
   let view = 'seg';
   let category = 'read';
-  let rewardsShown = null;  // podsumowanie nagród pokazane na ekranie końcowym
+  let rewardsEl = null;     // ramka nagród — budowana raz, przy pierwszym wejściu na ekran końcowy
+  let card = null;          // aktywne pytanie sprawdzające (klawisze 1–4, spacja)
   const opened = new Set();
   const closed = new Set();
 
@@ -140,11 +144,14 @@ export async function render(root, params) {
   // ---------- dane i segmenty ----------
   const steps = () => (data ? data.day.steps : []);
   const allDone = () => steps().length > 0 && steps().every((s) => s.done);
+  const inLessonQs = () => ((data && data.questions) || []).filter((q) => q.step_id && q.kind !== 'note');
   function buildSegments() {
     segs = [];
     steps().forEach((st, si) => {
       const items = (st.lesson || []).length ? st.lesson : [null];
       items.forEach((text, ii) => segs.push({ st, si, ii, n: items.length, text }));
+      // pytanie sprawdzające zaraz po kroku, którego dotyczy (pole „po:” w sekcji Pytania)
+      inLessonQs().filter((q) => q.step_id === st.id).forEach((q) => segs.push({ st, si, ii: items.length - 1, n: items.length, q }));
     });
   }
 
@@ -199,7 +206,8 @@ export async function render(root, params) {
     lessonCol.replaceChildren();
     if (view === 'list') { drawList(); return; }
     const N = segs.length;
-    const page = pos === 0 ? startScreen() : (pos > N ? endScreen() : segmentScreen(segs[pos - 1]));
+    card = null;
+    const page = pos === 0 ? startScreen() : (pos > N ? endScreen() : (segs[pos - 1].q ? questionScreen(segs[pos - 1]) : segmentScreen(segs[pos - 1])));
     if (animate) page.classList.add('seg-enter');
     lessonCol.append(page);
   }
@@ -225,7 +233,7 @@ export async function render(root, params) {
     const done = steps().filter((s) => s.done).length;
     const goals = goalsOf(lesson);
     const concepts = (lesson && lesson.concepts) || [];
-    const q = (lesson && lesson.notes || []).length;
+    const q = (data.questions || []).length;
     const page = h('section', { class: 'fx-start' },
       h('div', { class: 'fx-eyebrow' }, `Tydzień ${week.num} · ${day.weekday_label || ''}`, ' ', dayTypeBadge(day.type, { [day.type]: tm }), ' ',
         allDone() ? statusBadge('done') : (done || saved ? statusBadge('doing', { done, total: steps().length }) : statusBadge('todo'))),
@@ -265,6 +273,32 @@ export async function render(root, params) {
   function keysHint() {
     return h('p', { class: 'fx-keys' }, h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' segmenty · ', h('kbd', {}, 'spacja'), ' timer · ',
       h('kbd', {}, 'n'), ' notatki · ', h('kbd', {}, 'Esc'), ' wyjście');
+  }
+
+  async function reloadNote() {
+    try {
+      const n = await GET(`/api/lesson-note/${encodeURIComponent(dayId)}`);
+      notePath = n.path; ta.value = n.body || ''; lastSaved = ta.value; showPath();
+      status.textContent = 'zapisano ✓';
+    } catch (_) { /* ignore */ }
+  }
+
+  function questionScreen(sg) {
+    const { q, si } = sg;
+    const answered = new Set();
+    const skip = h('button', { class: 'btn text', title: 'Pytanie wróci w utrwaleniu', onClick: () => go(pos + 1) }, 'Pomiń');
+    card = questionCard(q, {
+      ctx: 'lekcja', eyebrow: `pytanie sprawdzające po kroku ${si + 1}`, showLink: false,
+      beforeSend: async () => { saveSoon.flush(); await saving; }, // notatnik nie nadpisze odpowiedzi zapisanej w notatce
+      onDone: (r) => { answered.add(q.id); skip.remove(); if (r.note_path) reloadNote(); },
+      onNext: () => go(pos + 1),
+    });
+    const page = h('section', { class: 'fx-seg fx-qseg' }, card.el);
+    page.append(h('div', { class: 'fx-nav' },
+      h('button', { class: 'btn ghost', onClick: () => go(pos - 1), 'aria-label': 'Poprzedni segment' }, '← Wstecz'),
+      h('span', { class: 'spacer' }),
+      skip));
+    return page;
   }
 
   function segmentScreen(sg) {
@@ -307,42 +341,29 @@ export async function render(root, params) {
       page.append(h('p', { class: 'fx-meta' }, `Nieodhaczone kroki: ${left.length}. Odhacz je, kiedy je zrobisz — wtedy dostaniesz nagrodę za dzień.`),
         h('ul', { class: 'fx-left' }, left.map((st) => h('li', {}, h('a', { class: 'linkish', href: '#', onClick: (e) => { e.preventDefault(); go(segs.findIndex((s) => s.st.id === st.id && s.ii === s.n - 1) + 1); } }, st.text)))));
     }
-    if (finished) page.append(rewardsBlock());
+    if (finished) {
+      if (!rewardsEl) rewardsEl = rewardsBox(takeRewards(), xpAtStart);
+      page.append(rewardsEl);
+    }
     if (lesson && (lesson.remember || []).length) {
       page.append(callout('remember', 'Podsumowanie — zapamiętaj', h('ul', {}, lesson.remember.map((t) => h('li', {}, renderInline(t))))));
     }
-    const q = (lesson && lesson.notes) || [];
+    const q = data.questions || [];
+    const nNote = q.filter((x) => x.kind === 'note').length;
+    const weekly = day.type === 'notatki' && data.week && data.week.id;
     const actions = h('div', { class: 'fx-actions' });
-    if (q.length) {
-      actions.append(h('button', { class: 'btn solid', onClick: insertQuestions }, `Utrwal: odpowiedz na ${q.length} ${q.length === 1 ? 'pytanie' : 'pytania'} z „Zanotuj” →`));
+    const utrwal = `#/utrwal?day=${encodeURIComponent(day.id)}&from=lesson`;
+    if (weekly) {
+      actions.append(h('a', { class: 'btn solid', href: `#/utrwal?week=${encodeURIComponent(data.week.id)}` }, '🔀 Powtórka tygodnia →'));
+      if (q.length) actions.append(h('a', { class: 'btn ghost', href: utrwal }, `Utrwal tę lekcję (${q.length})`));
+    } else if (q.length) {
+      actions.append(h('a', { class: 'btn solid', href: utrwal }, `Przejdź do utrwalenia: ${q.length} ${plural(q.length)} →`));
     }
-    actions.append(h('a', { class: q.length ? 'btn ghost' : 'btn solid', href: back }, 'Wróć później'),
+    actions.append(h('a', { class: q.length || weekly ? 'btn ghost' : 'btn solid', href: back }, 'Wróć później'),
       h('button', { class: 'btn text', onClick: () => openJournal(day.id, day.title) }, '📓 Krótki wpis do dziennika'));
     page.append(actions);
-    if (q.length) page.append(h('p', { class: 'fx-keys' }, 'Odpowiedzi zapisują się w notatce z tej lekcji.'));
+    if (nNote) page.append(h('p', { class: 'fx-keys' }, 'Odpowiedzi na pytania z „Zanotuj” zapisują się w notatce z tej lekcji.'));
     return page;
-  }
-
-  function rewardsBlock() {
-    document.querySelectorAll('.xp-inline').forEach((el) => el.remove()); // XP pokazuje już podsumowanie
-    // nagrody zebrane w ciszy pokazujemy raz — przy pierwszym wejściu na ekran końcowy
-    if (!rewardsShown) rewardsShown = celebrateRewards(takeRewards());
-    const agg = rewardsShown;
-    const s = state.summary;
-    const gained = Math.max(agg.xp, s ? s.xp - xpAtStart : 0);
-    const L = s && s.level;
-    const box = h('div', { class: 'rewards' },
-      h('div', { class: 'rw-xp' }, h('span', { class: 'rw-big' }, `+${gained} XP`), h('span', { class: 'muted' }, ' w tej lekcji')));
-    if (L) {
-      box.append(h('div', { class: 'rw-level' }, h('span', { class: 'lvl-num' }, `Lv ${L.level}`), h('span', {}, L.title),
-        h('div', { class: 'rw-bar' }, progressBar(L.progress, `Postęp poziomu: ${Math.round(L.progress * 100)}%`)),
-        h('span', { class: 'tiny muted' }, `${L.level_xp}/${L.level_span} XP do poziomu ${L.level + 1}`)));
-    }
-    if (agg.level) box.append(h('div', { class: 'rw-item' }, '⬆️ ', h('b', {}, `Nowy poziom: ${agg.level.level}`), ` — ${agg.level.title}`));
-    if (agg.boss) box.append(h('div', { class: 'rw-item' }, '💀 ', h('b', {}, 'Boss etapu pokonany!')));
-    for (const l of agg.loot) box.append(h('div', { class: 'rw-item' }, '🎁 ', h('b', {}, l.name), ' ', h('span', { class: 'chip' }, l.rarity), h('span', { class: 'muted' }, ` +${l.xp} XP`)));
-    for (const b of agg.badges) box.append(h('div', { class: 'rw-item' }, `${b.icon} `, h('b', {}, `Nowa odznaka: ${b.name}`), h('span', { class: 'muted' }, ` — ${b.desc}`)));
-    return box;
   }
 
   function drawList() {
@@ -456,6 +477,8 @@ export async function render(root, params) {
       return;
     }
     if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey || view !== 'seg' || !data) return;
+    if (card && e.key !== 'ArrowLeft' && card.key(e)) { e.preventDefault(); return; }
+    if (card && !card.answered() && e.key === 'ArrowRight') return; // najpierw odpowiedz albo „Pomiń”
     if (e.key === 'ArrowRight') { e.preventDefault(); const b = lessonCol.querySelector('.fx-nav .btn.solid, .fx-actions .btn.solid'); if (pos >= 1 && pos <= segs.length && b) b.click(); else if (pos === 0) go(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (pos > 0) go(pos - 1); }
   };
@@ -489,6 +512,10 @@ export async function render(root, params) {
     const lp = data.day.lesson_pos;
     pos = !allDone() && lp && lp.pos >= 1 && lp.pos <= segs.length ? lp.pos : 0;
     if (params.get('seg')) pos = Math.max(0, Math.min(segs.length + 1, Number(params.get('seg')) || 0));
+    if (params.get('step')) { // „Wróć do fragmentu lekcji” z pytania
+      const k = segs.findIndex((sg) => sg.st.id === params.get('step') && !sg.q);
+      if (k >= 0) { pos = k + 1; view = 'seg'; }
+    }
     setView(view);
     drawTimer();
   } catch (e) {
@@ -500,10 +527,7 @@ export async function render(root, params) {
     saveSoon.cancel();
     savePos.flush();
     if (ta.value !== lastSaved) save();
-    // nagrody, których nie pokazał ekran końcowy, nie przepadają — dostaniesz je po wyjściu z lekcji
-    const pending = takeRewards();
-    setQuiet(false);
-    pending.forEach((ev, i) => setTimeout(() => playEvents({ ...ev, xp_gain: 0 }), 300 + i * 200));
+    releaseQuiet(); // nagrody bez ekranu końcowego nie przepadają
     window.removeEventListener('cq:tick', onTick);
     window.removeEventListener('cq:refresh', onRefresh);
     window.removeEventListener('cq:focus-notes', onFocusNotes);

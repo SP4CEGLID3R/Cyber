@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from . import autostart, gitops, importer, logic, netaccess, timer
 from .migrations import migrate_plan
 from . import lessons as lessons_mod
+from . import questions as questions_mod
 from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
                        template_day, template_week)
 from .storage import Store
@@ -161,6 +162,7 @@ class App:
             "materials": list(stage.get("materials", [])),
             "always_materials": list(self.plan.get("always_materials", [])),
             "position": {"index": index + 1, "total": len(all_days)},
+            "questions": questions_mod.build(lesson, day.get("steps", []), day["id"]),
         }
 
 
@@ -670,6 +672,26 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         _, body = parse_frontmatter(n["content"])
         return {"path": n["path"], "body": body.lstrip("\n")}
 
+    def _lesson_note_open(day_id: str, week: dict, day: dict, create: bool):
+        """(ścieżka, frontmatter, treść, czy_nowa) notatki lekcji; None, gdy nie ma i nie tworzymy."""
+        from .vault import parse_frontmatter
+        n = _lesson_note_target(day_id)
+        if n:
+            fm, body = parse_frontmatter(n["content"])
+            return n["path"], fm, body.lstrip("\n"), False
+        if not create:
+            return None
+        v = A.vault()
+        lesson = lessons_mod.lesson_for_day(day, week) or {}
+        title = (f"T{week.get('num')} {WEEKDAY_LABELS.get(day.get('weekday'), '')} — "
+                 f"{lesson.get('title') or day.get('title', '')}")
+        p = v.unique_path("10-Pojecia", title)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        rel = v.rel(p)
+        fm = {"tags": ["lekcja", f"tydzien-{week.get('num')}"], "plan_day": day_id, "created": A.now().date().isoformat()}
+        A.progress["notes_created"].append({"path": rel, "ts": logic.iso(A.now()), "kind": "lekcja"})
+        return rel, fm, "", True
+
     @api.put("/api/lesson-note/{day_id}")
     def lesson_note_put(day_id: str, payload: dict = Body(...)):
         body = str(payload.get("body") or "")
@@ -689,29 +711,133 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                         n = {"path": cur["path"], "content": cur["content"]}
                 except Exception:
                     n = None
-            n = n or _lesson_note_target(day_id)
             if n:
                 fm, _ = parse_frontmatter(n["content"])
                 rel = n["path"]
             else:
-                if not body.strip():
+                if not body.strip() and not _lesson_note_target(day_id):
                     return {"ok": True, "path": None, "created": False}
-                lesson = lessons_mod.lesson_for_day(day, week) or {}
-                title = (f"T{week.get('num')} {WEEKDAY_LABELS.get(day.get('weekday'), '')} — "
-                         f"{lesson.get('title') or day.get('title', '')}")
-                p = v.unique_path("10-Pojecia", title)
-                p.parent.mkdir(parents=True, exist_ok=True)
-                rel = v.rel(p)
-                fm = {"tags": ["lekcja", f"tydzien-{week.get('num')}"], "plan_day": day_id,
-                      "created": A.now().date().isoformat()}
-                A.progress["notes_created"].append({"path": rel, "ts": logic.iso(A.now()), "kind": "lekcja"})
-                A.save("progress.json")
+                rel, fm, _, made = _lesson_note_open(day_id, week, day, create=True)
+                if made:
+                    A.save("progress.json")
+                n = None if made else {"path": rel}
             created = not n
             content = (dump_frontmatter(fm) + "\n" if fm else "") + body.rstrip() + "\n"
             res = v.write(rel, content)
         if created:
             return {**A.respond(ctx), "path": res["path"], "created": True}
         return {"ok": True, "path": res["path"], "created": False}
+
+    # ------------------------------------------- pytania i utrwalanie ----
+    def _day_questions(day_id: str):
+        found = logic.find_day(A.plan, day_id)
+        if not found:
+            raise HTTPException(404, "Nie ma takiego dnia")
+        stage, week, day = found
+        lesson = lessons_mod.lesson_for_day(day, week)
+        return stage, week, day, lesson, questions_mod.build(lesson, day.get("steps", []), day_id)
+
+    def _lesson_texts(lesson: dict | None) -> list[str]:
+        if not lesson:
+            return []
+        out = [t for sec in lesson.get("sections", []) for t in sec.get("items", [])]
+        return out + list(lesson.get("remember", [])) + list(lesson.get("notes", [])) + list(lesson.get("goals", []))
+
+    def _last_grades(qids: set[str]) -> dict:
+        out = {}
+        for a in A.progress.get("answers", []):
+            if a.get("qid") in qids:
+                out[a["qid"]] = a.get("grade")
+        return out
+
+    @api.get("/api/questions/{day_id}")
+    def get_questions(day_id: str):
+        """Pytania do utrwalenia lekcji. Przy pytaniach z „Zanotuj” — Twoja dotychczasowa odpowiedź z notatki."""
+        with A.lock:
+            stage, week, day, lesson, qs = _day_questions(day_id)
+            note = _lesson_note_open(day_id, week, day, create=False)
+        body = note[2] if note else ""
+        for q in qs:
+            q["prev"] = (questions_mod.read_answer(body, q["text"]) or "") if q["kind"] in ("note", "open") else ""
+        with A.lock:
+            last = _last_grades({q["id"] for q in qs})
+        return {"mode": "day", "title": (lesson or {}).get("title") or day.get("title", ""),
+                "day": {"id": day["id"], "title": day.get("title", ""), "type": day.get("type"),
+                        "weekday_label": WEEKDAY_LABELS.get(day.get("weekday"), "")},
+                "week": {"id": week["id"], "num": week.get("num"), "title": week.get("title", "")},
+                "stage_color": stage.get("color") or "", "questions": qs, "note_path": note[0] if note else None,
+                "remember": (lesson or {}).get("remember", []), "last": last}
+
+    @api.get("/api/questions/week/{week_id}")
+    def get_week_questions(week_id: str):
+        """Powtórka tygodnia: pytania ze wszystkich lekcji tygodnia, przeplatane.
+        Punkty „Zanotuj” wchodzą jako pytania z pamięci, gdy masz już na nie odpowiedź w notatce."""
+        with A.lock:
+            found = next(((s, w) for s in A.plan["stages"] for w in s.get("weeks", []) if w["id"] == week_id), None)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego tygodnia")
+            stage, week = found
+            days = [(d, lessons_mod.lesson_for_day(d, week)) for d in week.get("days", [])]
+            notes = {d["id"]: _lesson_note_open(d["id"], week, d, create=False) for d, _ in days}
+        groups = []
+        for d, lesson in days:
+            qs = questions_mod.build(lesson, d.get("steps", []), d["id"])
+            body = notes[d["id"]][2] if notes[d["id"]] else ""
+            group = []
+            for q in qs:
+                q["lesson_title"] = (lesson or {}).get("title") or d.get("title", "")
+                q["weekday_label"] = WEEKDAY_LABELS.get(d.get("weekday"), "")
+                if q["kind"] == "note":
+                    mine = questions_mod.read_answer(body, q["text"]) or ""
+                    if not mine.strip():
+                        continue
+                    q.update(kind="recall", answer=mine, ref=(lesson or {}).get("remember", []))
+                group.append(q)
+            groups.append(group)
+        qs = questions_mod.interleave(groups)
+        with A.lock:
+            last = _last_grades({q["id"] for q in qs})
+        return {"mode": "week", "title": f"Powtórka tygodnia {week.get('num')}: {week.get('title', '')}",
+                "week": {"id": week["id"], "num": week.get("num"), "title": week.get("title", "")},
+                "stage_color": stage.get("color") or "", "questions": qs, "last": last}
+
+    @api.post("/api/answers")
+    def post_answer(payload: dict = Body(...)):
+        """Zapisuje odpowiedź: ocenę (do powtórek), XP i — przy pytaniach otwartych — tekst w notatce lekcji."""
+        day_id = str(payload.get("day_id") or "")
+        q_id = str(payload.get("qid") or "")
+        grade = str(payload.get("grade") or "")
+        text = str(payload.get("text") or "")[:20000]
+        where = str(payload.get("ctx") or "utrwalenie")[:20]
+        if grade not in ("ok", "partial", "wrong", "note"):
+            raise HTTPException(400, "Ocena musi być: ok, partial, wrong albo note")
+        from .vault import dump_frontmatter
+        with A.mutation() as ctx:
+            _, week, day, lesson, qs = _day_questions(day_id)
+            q = next((x for x in qs if x["id"] == q_id), None)
+            if not q:
+                raise HTTPException(404, "Nie ma takiego pytania (lekcja mogła się zmienić)")
+            kind = q["kind"]
+            if kind == "note" and payload.get("recall"):
+                kind = "recall"  # powtórka tygodnia: przypomnienie własnej notatki, bez zapisu
+            if kind == "note":
+                grade = "note"
+                if not text.strip():
+                    raise HTTPException(400, "Pusta odpowiedź — napisz choć jedno zdanie albo pomiń pytanie")
+            elif grade == "note":
+                raise HTTPException(400, "To pytanie wymaga oceny")
+            own, note_path = True, None
+            if text.strip() and kind in ("note", "open"):
+                own = not questions_mod.copied(text, _lesson_texts(lesson))
+                rel, fm, body, _ = _lesson_note_open(day_id, week, day, create=True)
+                body = questions_mod.upsert_answer(body, "Zanotuj" if kind == "note" else "Utrwalenie", q["text"], text)
+                A.vault().write(rel, (dump_frontmatter(fm) + "\n" if fm else "") + body)
+                note_path = rel
+            xp = logic.answer_xp(A.progress, q["id"], kind, grade, A.now(), own)
+            A.progress.setdefault("answers", []).append({"qid": q["id"], "day": day_id, "kind": kind, "grade": grade,
+                                                         "ts": logic.iso(A.now()), "ctx": where, "xp": xp})
+            A.save("progress.json")
+        return A.respond(ctx, note_path=note_path, own_words=own, xp=xp)
 
     @api.post("/api/notes/folder")
     def note_folder(payload: dict = Body(...)):

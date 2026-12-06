@@ -14,8 +14,9 @@ import * as badges from './views/badges.js';
 import * as settings from './views/settings.js';
 import * as lesson from './views/lesson.js';
 import * as patterns from './views/patterns.js';
+import * as review from './views/review.js';
 
-const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson, wzorce: patterns };
+const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson, utrwal: review, wzorce: patterns };
 let current = { name: null, params: new URLSearchParams(), cleanup: null };
 
 function parseHash() {
@@ -79,6 +80,8 @@ function shortcuts(e) {
   if (isTyping(e)) return;
   const k = e.key;
   const inLesson = current.name === 'lekcja';
+  if (current.name === 'utrwal' && k !== '?') return; // sesja pytań ma własne klawisze (spacja, 1–4)
+  if ((k === ' ' || e.code === 'Space') && document.querySelector('[data-space-owner]')) return; // spacja = „Pokaż odpowiedź”
   if (k === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(inLesson ? (current.params.get('day') || null) : null); }
   else if (k === 'n') { e.preventDefault(); if (inLesson) window.dispatchEvent(new CustomEvent('cq:focus-notes')); else openNewNote(); }
   else if (inLesson && k !== '?') return; // w lekcji bez przypadkowych przeskoków

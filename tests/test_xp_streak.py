@@ -19,9 +19,37 @@ def test_xp_breakdown(plan, progress, timelog):
     progress["commits"] = 2
     timelog["entries"] = [{"seconds": 30 * 60 + 59}, {"seconds": 600}]
     xp = xp_breakdown(plan, progress, timelog)
-    assert xp["parts"] == {"kroki": 20, "dni": 50, "timer": 40, "notatki": 15, "dziennik": 20,
+    assert xp["parts"] == {"kroki": 20, "dni": 50, "timer": 40, "odpowiedzi": 0, "notatki": 15, "dziennik": 20,
                            "sprawdziany": 25 + 250, "loot": 25, "commity": 10}
     assert xp["total"] == sum(xp["parts"].values())
+
+
+def test_timer_xp_daily_cap(plan, progress, timelog):
+    timelog["entries"] = [{"start": "2026-01-01T10:00:00", "seconds": 50 * 60}, {"start": "2026-01-01T12:00:00", "seconds": 50 * 60},
+                          {"start": "2026-01-02T10:00:00", "seconds": 20 * 60}]
+    assert xp_breakdown(plan, progress, timelog)["parts"]["timer"] == logic.XP_TIMER_DAY_CAP + 20
+
+
+def test_answer_xp_once_per_day(progress):
+    now = dt(2026, 1, 1)
+    assert logic.answer_xp(progress, "q1", "closed", "ok", now) == logic.XP_ANSWER["ok"]
+    progress["answers"] = [{"qid": "q1", "ts": logic.iso(now), "xp": 10}]
+    assert logic.answer_xp(progress, "q1", "closed", "ok", now) == 0
+    assert logic.answer_xp(progress, "q1", "closed", "wrong", dt(2026, 1, 2)) == logic.XP_ANSWER["wrong"]
+    assert logic.answer_xp(progress, "n1", "note", "note", now, own_words=False) == 0
+    assert logic.answer_xp(progress, "n1", "note", "note", now) == logic.XP_NOTE_ANSWER
+    progress["answers"].append({"qid": "n1", "ts": logic.iso(now), "xp": 15})
+    assert logic.answer_xp(progress, "n1", "note", "note", dt(2026, 2, 1)) == 0
+
+
+def test_no_loot_for_breaks(plan, progress):
+    class AlwaysLoot(random.Random):
+        def random(self):
+            return 0.0
+    day = plan["stages"][0]["weeks"][0]["days"][0]
+    brk = next((s for s in day["steps"] if s.get("type") == "przerwa"), None)
+    if brk:
+        assert set_step_done(plan, progress, brk["id"], True, dt(2026, 1, 1), AlwaysLoot(1))["loot"] is None
 
 
 def test_levels():
@@ -53,7 +81,7 @@ def test_loot_once_per_step(plan, progress):
 def test_loot_chance():
     rng = random.Random(42)
     hits = sum(1 for _ in range(5000) if roll_loot(rng))
-    assert 800 < hits < 1200
+    assert 480 < hits < 720  # łup jest rzadki (~12%)
 
 
 def days_of_week(ws: date, n: int):
