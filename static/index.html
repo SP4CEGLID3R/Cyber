@@ -23,30 +23,20 @@
   <header class="topbar">
     <a class="logo" href="#/dzis" title="Dziś (d)"><span class="logo-bracket">[</span><span class="glitch" data-text="CYBER_QUEST">CYBER_QUEST</span><span class="logo-bracket">]</span><span class="cursor">_</span></a>
     <div class="hud">
-      <div class="lvl" id="hud-level" title="">
-        <div class="lvl-num">Lv <b id="hud-lvl">1</b></div>
-        <div class="lvl-body">
-          <div class="lvl-title" id="hud-title">Script Kiddie</div>
-          <div class="xpbar"><div class="xpfill" id="hud-xpfill"></div></div>
-        </div>
-      </div>
-      <div class="streak" id="hud-streak" title="Seria tygodniowa"><span class="flame" id="hud-flame">🔥</span><span id="hud-streak-txt">0 tyg.</span></div>
-      <a class="timer-chip hidden" id="hud-timer" href="#/timer" title="Timer (spacja = start/pauza)"><span class="dot"></span><span id="hud-timer-txt">00:00</span></a>
-      <button class="btn ghost small" id="btn-quiz" title="Skopiuj prompt do quizu z notatek tygodnia">🧠 Quiz</button>
-      <button class="btn ghost small" id="btn-commit" title="git add + commit w vaulcie">📦 Commit</button>
+      <a class="timer-chip hidden" id="hud-timer" href="#/dzis" title="Timer (spacja = start/pauza)"><span class="dot"></span><span id="hud-timer-txt">00:00</span></a>
     </div>
   </header>
-  <nav class="sidebar" id="nav">
-    <a href="#/dzis" data-route="dzis"><span class="ni">⚡</span><span class="nl">Dziś</span><kbd>d</kbd></a>
-    <a href="#/powtorki" data-route="powtorki"><span class="ni">🔁</span><span class="nl">Powtórki</span><span class="nav-count" id="nav-reviews" hidden></span><kbd>r</kbd></a>
-    <a href="#/timer" data-route="timer"><span class="ni">⏱️</span><span class="nl">Timer</span><kbd>␣</kbd></a>
-    <a href="#/plan" data-route="plan"><span class="ni">🗺️</span><span class="nl">Plan</span></a>
-    <a href="#/notatki" data-route="notatki"><span class="ni">📝</span><span class="nl">Notatki</span><kbd>n</kbd></a>
-    <a href="#/statystyki" data-route="statystyki"><span class="ni">📊</span><span class="nl">Statystyki</span></a>
-    <a href="#/portfolio" data-route="portfolio"><span class="ni">🗂️</span><span class="nl">Portfolio</span></a>
-    <a href="#/odznaki" data-route="odznaki"><span class="ni">🏆</span><span class="nl">Odznaki</span></a>
-    <a href="#/ustawienia" data-route="ustawienia"><span class="ni">⚙️</span><span class="nl">Ustawienia</span></a>
-    <div class="nav-foot"><button class="linkbtn" id="btn-help">? skróty</button></div>
+  <nav class="sidebar" id="nav" aria-label="Główna nawigacja">
+    <a href="#/dzis" data-route="dzis"><span class="ni" aria-hidden="true">⚡</span><span class="nl">Dziś</span><kbd>d</kbd></a>
+    <a href="#/kurs" data-route="kurs"><span class="ni" aria-hidden="true">🗺️</span><span class="nl">Kurs</span><kbd>k</kbd></a>
+    <a href="#/powtorki" data-route="powtorki"><span class="ni" aria-hidden="true">🔁</span><span class="nl">Powtórki</span><span class="nav-count" id="nav-reviews" hidden></span><kbd>r</kbd></a>
+    <a href="#/notatki" data-route="notatki"><span class="ni" aria-hidden="true">📝</span><span class="nl">Notatki</span><kbd>n</kbd></a>
+    <a href="#/postep" data-route="postep"><span class="ni" aria-hidden="true">📈</span><span class="nl">Postęp</span><kbd>p</kbd></a>
+    <div class="nav-foot nav-icons">
+      <a class="iconnav" href="#/ustawienia" data-route="ustawienia" title="Ustawienia" aria-label="Ustawienia">⚙️</a>
+      <button class="iconnav" id="btn-glossary" title="Słowniczek i ściąga tygodnia (g)" aria-label="Słowniczek (g)">📖</button>
+      <button class="iconnav" id="btn-help" title="Skróty klawiszowe (?)" aria-label="Skróty klawiszowe (?)">?</button>
+    </div>
   </nav>
   <main id="view" tabindex="-1"></main>
   <div id="modal-root"></div>

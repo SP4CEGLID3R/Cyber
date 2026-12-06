@@ -117,19 +117,19 @@ Notatki to pliki `.md` w folderze vaulta (domyślnie `./vault`; w Ustawieniach m
 
 ## Lekcje krok po kroku
 
-**Tryb lekcji (skupienie):** „📖 Otwórz lekcję” na ekranie Dziś (albo klawisz `l`, albo Plan → dzień → 📖 Otwórz)
+**Tryb lekcji (skupienie):** „Zacznij lekcję” na ekranie Dziś (albo klawisz `l`, albo Kurs → tytuł lekcji)
 pokazuje tylko lekcję — bez menu, paska postępu gry i ozdobników. Obok jest notatnik: piszesz w trakcie
 lekcji, a tekst zapisuje się sam (co ~1 s) do pliku `vault/10-Pojecia/T… — tytuł.md`, powiązanego z dniem
 (widać go też w Obsidianie i w zakładce Notatki). „＋ Pytania z lekcji” wstawia punkty z sekcji Zanotuj jako
 nagłówki. Timer jest w górnym pasku (spacja = pauza). `n` przenosi do notatnika, `Esc` wychodzi.
 
 Każdy dzień planu ma lekcję: **cel**, instrukcje **krok po kroku** przypisane do bloków sesji
-(w „Dziś" i w timerze widzisz dokładnie, co robić w danym bloku), **źródła** (filmy na YouTube,
+(w lekcji przy pasku timera widzisz dokładnie, co robić w danym bloku), **źródła** (filmy na YouTube,
 darmowe laby TryHackMe/HTB/PortSwigger, dokumentacja, narzędzia), oraz sekcje **Zapamiętaj**
 i **Zanotuj**. Przycisk „Notatka z lekcji" tworzy w vaulcie gotowy szablon notatki.
 
 Treść lekcji to pliki Markdown w `cyberquest/lessons/` — możesz je edytować bezpośrednio albo
-w aplikacji (Plan → dzień → 📖 Lekcja). Format: `cel:`, sekcje `### Blok 1` / `### Krok 2`
+w aplikacji (Kurs → „Edytuj plan” → dzień → ✏️ Edytuj). Format: `cel:`, sekcje `### Blok 1` / `### Krok 2`
 (nazwa = początek nazwy kroku dnia), `### Źródła` (`- film: Tytuł | https://…`),
 `### Zapamiętaj`, `### Zanotuj`. Piątkowy quiz i niedzielne portfolio generują się automatycznie.
 Opcjonalnie: `### Umiesz` (cele), `### Pojęcia` (`- Termin — definicja`, pokazywane przed lekcją)
@@ -210,12 +210,37 @@ Zadanie z labu: XP 10 przy pierwszej próbie, 6 po kolejnych, 4 po „Pokaż odp
 - Terminy liczy FSRS 4.5 (domyślne wagi, docelowo 90% zapamiętania), napisany w Pythonie bez zależności
   (`cyberquest/srs.py`). Stan kart: `progress.json` → `srs`, historia ocen → `review_log`.
 - Rozgrzewka na początku lekcji to krótka sesja powtórek (do 10 pytań); po niej krok „Rozgrzewka” jest odhaczony.
-- Na „Dziś” pasek „Powtórki na dziś”, w menu licznik. Zaległości: „zacznijmy od 15”, reszta w kolejnej rundzie.
+- Na „Dziś” zaległe powtórki są pierwszą kartą, w menu licznik. Zaległości: „zacznijmy od 15”, reszta w kolejnej rundzie.
 - XP: 5 za powtórkę (2 za „Nie pamiętam”), raz dziennie na pytanie.
+
+## Ekrany
+
+Menu ma pięć pozycji: **Dziś · Kurs · Powtórki · Notatki · Postęp**. Pod nimi ikony: ⚙️ Ustawienia,
+📖 Słowniczek (`g`) i ? Skróty. Stare adresy (`#/timer`, `#/statystyki`, `#/odznaki`, `#/portfolio`) przekierowują
+w nowe miejsca, więc zakładki w przeglądarce działają dalej.
+
+- **Dziś** — jedna karta główna, w tej kolejności: zaległe powtórki → lekcja w toku → utrwalenie ostatnio
+  ukończonej lekcji → następna lekcja. Pod nią plan dnia (2–4 pozycje z czasem), cel dzienny w minutach
+  (timer lekcji, stoper i powtórki ~20 s na pytanie), postęp kursu („Kurs 12% · tydzień 13 z 91”, a z datą
+  egzaminu „do egzaminu N dni”), poziom, XP i seria. Stąd uruchamiasz **stoper (tryb wolny)** do nauki poza lekcją.
+  W dniu „Notatki + quiz” w planie jest **powtórka tygodnia** w aplikacji; „Kopiuj prompt do AI” zostaje jako dodatek.
+- **Kurs** — akordeon etapów i tygodni. Każda lekcja: status (ikona + tekst), typ dnia, czas, pasek kroków,
+  a pod nią wcięte „Utrwalenie” ze statusem. Przełącznik **Mapa umiejętności** (sieci, Linux, Windows, web,
+  kryptografia, AD, obrona, AI/LLM — przypisanie po tytule tygodnia i treści lekcji, `cyberquest/course.py`).
+  Kamienie milowe certyfikatów (Security+ ok. tyg. 30, PNPT ok. tyg. 64) są wpięte między tygodnie.
+  „Edytuj plan” otwiera dotychczasowy edytor.
+- **Postęp** — zakładki Przegląd (poziom, seria, tempo z ostatnich 4 tygodni i prognoza dat, statystyki),
+  Czas nauki (wpisy z ręczną korektą), Odznaki, Portfolio.
+- **Notatki** — vault; przycisk „📦 Commit notatek” (git add + commit) jest tutaj.
+- **Ustawienia** — m.in. cel dzienny i opcjonalne daty egzaminów.
+
+Timer nie ma już osobnego ekranu: sesja lekcji ma kompaktowy pasek w lekcji (dźwięk przy zmianie kroku,
+powiadomienie systemowe tylko, gdy karta jest w tle), a stoper — panel na „Dziś”. Kliknięcie timera w nagłówku
+prowadzi tam, gdzie trwa.
 
 ## Skróty klawiszowe
 
-`spacja` start/pauza timera · `d` Dziś · `l` lekcja (tryb skupienia) · `n` nowa notatka / notatnik w lekcji · `g` słowniczek · `r` powtórki · `Esc` wyjście z lekcji · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
+`spacja` start/pauza timera · `d` Dziś · `k` Kurs · `r` Powtórki · `n` nowa notatka / notatnik w lekcji · `p` Postęp · `l` lekcja (tryb skupienia) · `g` słowniczek · `j` dziennik · `q` prompt quizu do AI · `Esc` wyjście z lekcji · `?` pomoc
 
 ## Import planu z Markdown
 

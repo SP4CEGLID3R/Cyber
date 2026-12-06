@@ -65,6 +65,7 @@ def default_settings() -> dict:
         "min_days_per_week": 4, "port": 8765, "paused": False,
         "lesson_view": {"read": "seg", "lab": "list"},
         "new_cards_per_day": 10,
+        "daily_goal_minutes": 60, "exam_dates": {},
     }
 
 

@@ -2,11 +2,11 @@
 import { GET } from '../api.js';
 import { fmtDate, h } from '../util.js';
 
-export async function render(root) {
+export async function render(root, params, opts = {}) {
   const b = await GET('/api/badges');
   const L = b.level;
   const got = b.badges.filter((x) => x.unlocked).length;
-  root.append(h('h1', { class: 'view-title' }, '🏆 Odznaki i poziomy', h('span', { class: 'sub' }, `${got}/${b.badges.length} odblokowanych`)),
+  root.append(h(opts.embedded ? 'h2' : 'h1', { class: opts.embedded ? 'view-title sec-title' : 'view-title' }, 'Odznaki i poziomy', h('span', { class: 'sub' }, `${got}/${b.badges.length} odblokowanych`)),
     h('div', { class: 'card' },
       h('div', { class: 'row' }, h('div', { style: { fontFamily: 'var(--mono)', fontSize: '2rem', color: 'var(--green)' } }, `Lv ${L.level}`),
         h('div', { style: { flex: 1 } }, h('div', { style: { fontWeight: 800, fontSize: '1.15rem' } }, L.title),

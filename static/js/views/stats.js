@@ -39,10 +39,10 @@ function heatmap(days) {
     days.map((d) => h('div', { class: lvl(d.minutes), title: `${d.date}: ${d.minutes} min` })));
 }
 
-export async function render(root) {
+export async function render(root, params, opts = {}) {
   const s = await GET('/api/stats');
   const st = s.streak;
-  root.append(h('h1', { class: 'view-title' }, '📊 Statystyki'),
+  root.append(h(opts.embedded ? 'h2' : 'h1', { class: opts.embedded ? 'view-title sec-title' : 'view-title' }, 'Statystyki'),
     h('div', { class: 'grid cols-4' },
       h('div', { class: 'stat' }, h('div', { class: 'v' }, fmtHours(s.total_hours)), h('div', { class: 'l' }, 'łącznie nauki')),
       h('div', { class: 'stat', style: { '--c': 'var(--green)' } }, h('div', { class: 'v' }, fmtHours(s.this_week_hours)), h('div', { class: 'l' }, 'w tym tygodniu')),

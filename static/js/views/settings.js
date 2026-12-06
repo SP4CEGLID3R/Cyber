@@ -32,9 +32,21 @@ export async function render(root) {
   const onInstallable = () => { installBtn.disabled = false; };
   window.addEventListener('cq:installable', onInstallable);
   const isLinux = (state.meta && state.meta.platform) === 'Linux';
+  const goalIn = h('input', { type: 'number', min: 10, max: 600, step: 5, value: s.daily_goal_minutes ?? 60, 'aria-label': 'Cel dzienny w minutach',
+    onChange: () => put({ daily_goal_minutes: Number(goalIn.value) }).then(() => toast('Zapisano cel dzienny', { icon: '🎯', timeout: 1500 })) });
+  const exams = ((state.meta && state.meta.certs) || []).map((c) => {
+    const inp = h('input', { type: 'date', value: (s.exam_dates || {})[c.id] || '', 'aria-label': `Data egzaminu ${c.name}`,
+      onChange: () => put({ exam_dates: { [c.id]: inp.value } }).then(() => toast(inp.value ? 'Zapisano datę egzaminu' : 'Usunięto datę egzaminu', { icon: '🎓', timeout: 1500 })) });
+    return h('div', { class: 'row', style: { padding: '.4rem 0' } }, h('span', { style: { flex: 1 } }, h('b', {}, c.name), h('span', { class: 'tiny muted' }, ` · w planie: tydzień ${c.week}`)), inp);
+  });
 
-  root.append(h('h1', { class: 'view-title' }, '⚙️ Ustawienia', h('span', { class: 'sub' }, 'zapis automatyczny')),
+  root.append(h('h1', { class: 'view-title' }, 'Ustawienia', h('span', { class: 'sub' }, 'zapis automatyczny')),
     linkCard(s, put),
+    h('div', { class: 'card', style: { marginBottom: '1rem' } }, h('h3', {}, 'Cel i egzaminy'),
+      h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Cel dzienny (minuty nauki)'), goalIn),
+      h('p', { class: 'tiny muted' }, 'Liczy się czas z timera lekcji i stopera oraz powtórki (~20 s na pytanie). Pasek celu jest na ekranie „Dziś”.'),
+      h('div', { style: { marginTop: '.6rem', fontWeight: 600 } }, 'Daty egzaminów (opcjonalnie)'), ...exams,
+      h('p', { class: 'tiny muted' }, 'Z datą „Dziś” pokazuje „do egzaminu N dni”. Bez daty — prognozę, kiedy w obecnym tempie dojdziesz do tego tygodnia planu.')),
     h('div', { class: 'grid cols-2' },
       h('div', { class: 'card' }, h('h3', {}, 'Wygląd i efekty'),
         toggle('sounds', 'Dźwięki', 'Sygnały timera, nagrody, nowy poziom'),

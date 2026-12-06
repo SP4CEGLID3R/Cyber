@@ -1,17 +1,15 @@
 // Cyber Quest — główny moduł: routing, HUD, skróty klawiszowe.
 import { GET, onSummary, setEventHandler, setSummary, state } from './api.js';
 import { handleEvents, toast, toastError } from './fx.js';
-import { openCommit, openHelp, openJournal, openNewNote, runQuiz } from './modals.js';
+import { openHelp, openJournal, openNewNote, runQuiz } from './modals.js';
 import { openGlossary } from './ref.js';
 import { initTimer, togglePause } from './timercore.js';
 import { h, isTyping } from './util.js';
 import * as today from './views/today.js';
-import * as timerView from './views/timer.js';
+import * as course from './views/course.js';
 import * as plan from './views/plan.js';
 import * as notes from './views/notes.js';
-import * as stats from './views/stats.js';
-import * as portfolio from './views/portfolio.js';
-import * as badges from './views/badges.js';
+import * as progressView from './views/progress.js';
 import * as settings from './views/settings.js';
 import * as lesson from './views/lesson.js';
 import * as patterns from './views/patterns.js';
@@ -19,11 +17,16 @@ import * as review from './views/review.js';
 import * as reviews from './views/reviews.js';
 import * as reviewSession from './views/reviewsession.js';
 
-const ROUTES = { dzis: today, timer: timerView, plan, notatki: notes, statystyki: stats, portfolio, odznaki: badges, ustawienia: settings, lekcja: lesson, utrwal: review, powtorki: reviews, powtorka: reviewSession, wzorce: patterns };
+const ROUTES = { dzis: today, kurs: course, plan, notatki: notes, postep: progressView, ustawienia: settings, lekcja: lesson, utrwal: review, powtorki: reviews, powtorka: reviewSession, wzorce: patterns };
+// stare adresy (zakładki) → nowe miejsca; ekran timera zniknął: timer jest w lekcji, stoper na „Dziś”
+const ALIASES = { timer: 'dzis', statystyki: 'postep', odznaki: 'postep?tab=odznaki', portfolio: 'postep?tab=portfolio' };
+const NAV_OF = { plan: 'kurs' };
 let current = { name: null, params: new URLSearchParams(), cleanup: null };
 
 function parseHash() {
-  const raw = location.hash.replace(/^#\/?/, '') || 'dzis';
+  let raw = location.hash.replace(/^#\/?/, '') || 'dzis';
+  const alias = ALIASES[raw.split('?')[0]];
+  if (alias) { raw = alias; history.replaceState(null, '', `#/${alias}`); }
   const [name, qs] = raw.split('?');
   return { name: ROUTES[name] ? name : 'dzis', params: new URLSearchParams(qs || '') };
 }
@@ -36,7 +39,8 @@ async function route() {
   // każdy widok dostaje własny kontener — spóźnione odświeżenia starego widoku trafiają do odłączonego elementu
   const container = document.createElement('div');
   view.append(container);
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === name));
+  const navName = NAV_OF[name] || name;
+  document.querySelectorAll('#nav a').forEach((a) => { const on = a.dataset.route === navName; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const me = { name, params, cleanup: null };
   current = me;
   try {
@@ -51,21 +55,7 @@ async function route() {
 }
 
 function renderHud(s) {
-  const L = s.level;
-  document.getElementById('hud-lvl').textContent = L.level;
-  document.getElementById('hud-title').textContent = L.title;
-  document.getElementById('hud-xpfill').style.width = `${Math.round(L.progress * 100)}%`;
-  document.getElementById('hud-level').title = `${s.xp} XP łącznie · ${L.level_xp}/${L.level_span} XP do poziomu ${L.level + 1}` +
-    (L.next_title ? ` · „${L.next_title}” od poziomu ${L.next_title_level}` : '');
-  const st = s.streak;
-  const flame = document.getElementById('hud-flame');
-  flame.textContent = s.paused ? '❄️' : '🔥';
-  flame.classList.toggle('cold', !s.paused && st.weeks === 0);
-  flame.classList.toggle('lit', !s.paused && st.weeks > 0);
-  flame.style.fontSize = `${1 + Math.min(st.weeks, 26) * 0.045}rem`;
-  document.getElementById('hud-streak-txt').textContent = s.paused ? 'pauza' : `${st.weeks} tyg. · ${st.this_week_days}/${st.min_days} dni`;
-  document.getElementById('hud-streak').title = s.paused ? 'Pauza (urlop): seria jest zamrożona'
-    : `Seria: ${st.weeks} tyg. z rzędu (min. ${st.min_days} dni nauki w tygodniu). Najlepsza: ${st.best}. W tym tygodniu: ${st.this_week_days} dni.`;
+  // poziom, XP i seria są na „Dziś” i w „Postępie” — w nagłówku zostaje tylko timer
   applySettings(s.settings);
   const rv = s.reviews || { due: 0, new: 0 };
   const badge = document.getElementById('nav-reviews');
@@ -93,8 +83,8 @@ function shortcuts(e) {
   else if (k === 'n') { e.preventDefault(); if (inLesson) window.dispatchEvent(new CustomEvent('cq:focus-notes')); else openNewNote(); }
   else if (inLesson && k !== '?') return; // w lekcji bez przypadkowych przeskoków
   else if (k === 'd') location.hash = '#/dzis';
-  else if (k === 't') location.hash = '#/timer';
-  else if (k === 'p') location.hash = '#/plan';
+  else if (k === 'k') location.hash = '#/kurs';
+  else if (k === 'p') location.hash = '#/postep';
   else if (k === 'r') location.hash = '#/powtorki';
   else if (k === 'l' && !inLesson) location.hash = '#/lekcja';
   else if (k === 'j') openJournal(state.summary?.today_id || '');
@@ -124,10 +114,8 @@ async function init() {
   initTimer();
   window.addEventListener('hashchange', route);
   document.addEventListener('keydown', shortcuts);
-  document.getElementById('btn-quiz').addEventListener('click', runQuiz);
-  document.getElementById('btn-commit').addEventListener('click', openCommit);
   document.getElementById('btn-help').addEventListener('click', openHelp);
-  document.getElementById('hud-level').addEventListener('click', () => { location.hash = '#/odznaki'; });
+  document.getElementById('btn-glossary').addEventListener('click', () => openGlossary());
   route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

@@ -2,7 +2,7 @@
 import { GET, POST, PUT } from '../api.js';
 import { toast, toastError } from '../fx.js';
 import { renderMarkdown } from '../md.js';
-import { ask, askText, openNewNote } from '../modals.js';
+import { ask, askText, openCommit, openNewNote } from '../modals.js';
 import { debounce, fmtDate, h } from '../util.js';
 
 let viewMode = (() => { try { return localStorage.getItem('cq-notes-mode') || 'split'; } catch (_) { return 'split'; } })();
@@ -20,7 +20,8 @@ export async function render(root, params) {
   const editorBox = h('div', { class: 'editor' });
   const ind = h('span', { class: 'save-ind' });
 
-  root.append(h('h1', { class: 'view-title' }, '📝 Notatki', h('span', { class: 'sub mono', id: 'vault-root' }, '')),
+  root.append(h('h1', { class: 'view-title' }, 'Notatki', h('span', { class: 'sub mono', id: 'vault-root' }, ''), h('span', { class: 'spacer' }),
+    h('button', { class: 'btn ghost small', id: 'btn-commit', title: 'git add -A + commit w folderze notatek (vaulcie)', onClick: openCommit }, '📦 Commit notatek')),
     h('div', { class: 'notes' },
       h('div', { class: 'notes-side' },
         h('div', { class: 'row' },

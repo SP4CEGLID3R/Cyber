@@ -6,7 +6,7 @@ import { ask } from '../modals.js';
 
 const STATUSES = [['todo', 'Do zrobienia'], ['doing', 'W toku'], ['done', 'Gotowe']];
 
-export async function render(root) {
+export async function render(root, params, opts = {}) {
   let items = (await GET('/api/portfolio')).items;
   const ind = h('span', { class: 'save-ind' });
   const list = h('div', { class: 'sortable' });
@@ -48,7 +48,7 @@ export async function render(root) {
     sortable(list, items, () => { touch(); draw(); });
   }
 
-  root.append(h('h1', { class: 'view-title' }, '🗂️ Portfolio', summary, h('span', { class: 'spacer' }), ind,
+  root.append(h(opts.embedded ? 'h2' : 'h1', { class: opts.embedded ? 'view-title sec-title' : 'view-title' }, 'Portfolio', summary, h('span', { class: 'spacer' }), ind,
     h('button', { class: 'btn small', onClick: () => { items.push({ id: uid('p'), title: 'Nowy element', status: 'todo', link: '', date: '', note: '' }); touch(); draw(); } }, '＋ Dodaj')),
   h('p', { class: 'muted small', style: { marginTop: '-.5rem' } }, 'To, co pokażesz rekruterowi. Zmiany zapisują się same.'), list);
   draw();

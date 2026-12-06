@@ -4,6 +4,7 @@
 import { GET, state } from '../api.js';
 import { releaseQuiet, setQuiet, stopCelebration, takeRewards } from '../fx.js';
 import { questionCard, rewardsBox } from '../quiz.js';
+import { runQuiz } from '../modals.js';
 import { renderInline } from '../md.js';
 import { h } from '../util.js';
 
@@ -98,6 +99,10 @@ export async function render(root, params) {
       if (fromLesson) actions.append(h('a', { class: 'btn ghost', href: back }, 'Wróć do lekcji'));
     }
     page.append(actions);
+    if (data.mode === 'week') { // zamiast kopiowania promptu — sesja w aplikacji; prompt do AI jako dodatek
+      page.append(h('p', { class: 'fx-meta' }, 'Chcesz jeszcze pogadać o tym tygodniu z AI? ',
+        h('button', { class: 'btn text small', title: 'Kopiuje prompt z Twoimi notatkami z tygodnia', onClick: () => runQuiz() }, 'Kopiuj prompt do AI')));
+    }
     if (missed.length) {
       page.append(h('h2', { class: 'fx-h2' }, `Do poprawy (${missed.length})`),
         h('ol', { class: 'q-missed' }, missed.map((r) => h('li', {},

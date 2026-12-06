@@ -33,7 +33,7 @@ function splitConcept(t) {
 export async function render(root, params) {
   document.body.classList.add('focus-mode');
   const dayId = params.get('day') || (state.summary && state.summary.today_id);
-  const back = params.get('from') === 'plan' ? '#/plan' : '#/dzis';
+  const back = params.get('from') === 'plan' ? '#/plan' : params.get('from') === 'kurs' ? '#/kurs' : '#/dzis';
   if (!dayId) { location.hash = back; return () => document.body.classList.remove('focus-mode'); }
 
   setQuiet(true);

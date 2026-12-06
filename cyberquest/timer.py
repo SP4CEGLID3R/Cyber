@@ -58,7 +58,7 @@ def start(timelog: dict, plan: dict, mode: str, now: datetime, day_id: str | Non
     timelog["active"] = {
         "id": uuid.uuid4().hex[:12], "mode": mode, "started_at": iso(now), "running_since": iso(now),
         "accumulated": 0.0, "step_index": step_index, "step_accumulated": 0.0,
-        "topic": topic or ref.get("topic", ""), **ref,
+        **ref, "topic": topic or ref.get("topic", ""),  # temat podany przez użytkownika wygrywa z tematem tygodnia
     }
     return timelog["active"]
 

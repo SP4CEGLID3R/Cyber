@@ -235,7 +235,7 @@ export async function render(root) {
         h('div', { class: 'row', style: { marginTop: '.4rem' } },
           h('button', { class: 'btn small ghost', onClick: () => { d.steps.push({ id: uid('k'), text: 'Nowy krok', minutes: 25, type: 'blok', link: '', note: '', what: '' }); structural(); } }, '＋ Krok'),
           h('span', { class: 'spacer' }),
-          h('button', { class: 'btn small', onClick: async () => { await flush(); await startSession(d.id); location.hash = '#/timer'; } }, '▶ Sesja tego dnia'))));
+          h('button', { class: 'btn small', onClick: async () => { await flush(); await startSession(d.id); location.hash = `#/lekcja?day=${encodeURIComponent(d.id)}`; } }, '▶ Sesja tego dnia'))));
     }
     return el;
   }
@@ -288,7 +288,7 @@ export async function render(root) {
 
   // ---------------------------------------------------------- start
   await load();
-  root.append(h('h1', { class: 'view-title' }, '🗺️ Plan', h('span', { class: 'sub' }, 'wszystko edytowalne · zapis automatyczny · ⠿ przeciągnij, by zmienić kolejność')),
+  root.append(h('a', { class: 'back-link', href: '#/kurs' }, '← Kurs'), h('h1', { class: 'view-title' }, 'Edycja planu', h('span', { class: 'sub' }, 'wszystko edytowalne · zapis automatyczny · ⠿ przeciągnij, by zmienić kolejność')),
   h('div', { class: 'toolbar' },
     h('button', { class: 'btn small ghost', onClick: () => openImport(async () => { await load(); draw(); }) }, '📥 Import'),
     h('button', { class: 'btn small ghost', onClick: async () => { await flush(); download('cyber-quest-plan.md', await (await fetch('/api/export/markdown')).text(), 'text/markdown'); } }, '⬇ Markdown'),

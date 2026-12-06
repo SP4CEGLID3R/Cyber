@@ -42,6 +42,6 @@ export function lessonFull(lesson, { dayId, currentLabel = '' } = {}) {
       h('ul', {}, lesson.notes.map((t) => h('li', {}, renderInline(t)))),
       dayId ? h('button', { class: 'btn small', onClick: () => noteFromLesson(dayId) }, '🗒️ Utwórz notatkę z lekcji') : null));
   }
-  if (lesson.custom) wrap.append(h('div', { class: 'tiny muted' }, '✏️ Lekcja zmieniona przez Ciebie (Plan → dzień → 📖 Lekcja).'));
+  if (lesson.custom) wrap.append(h('div', { class: 'tiny muted' }, '✏️ Lekcja zmieniona przez Ciebie (Kurs → Edytuj plan → dzień → ✏️ Edytuj).'));
   return wrap;
 }

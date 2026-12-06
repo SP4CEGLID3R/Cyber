@@ -211,8 +211,10 @@ export async function openNewNote({ onCreated, folder = null, planDay = null } =
 
 // ------------------------------------------------------------ pomoc
 export function openHelp() {
-  const rows = [['spacja', 'start / pauza timera (bez aktywnego timera: start sesji dnia „Dziś”)'], ['d', 'ekran Dziś'], ['l', 'lekcja dnia (tryb skupienia, Esc = wyjście)'], ['n', 'nowa notatka (w lekcji: przejdź do notatnika)'], ['g', 'słowniczek i ściąga tygodnia (wyszukiwarka)'],
-    ['t', 'timer'], ['p', 'plan'], ['r', 'powtórki (w sesji: 1–4 ocena, spacja odsłania)'], ['j', 'dziennik po sesji'], ['q', 'quiz z notatek tygodnia'], ['?', 'ta pomoc'], ['Esc', 'zamknij okno'], ['Ctrl+S', 'w edytorze: zapisz od razu (i tak zapisuje się sam)']];
+  const rows = [['spacja', 'start / pauza timera (bez aktywnego timera: start sesji lekcji z „Dziś”)'], ['d', 'Dziś'], ['k', 'Kurs (etapy, tygodnie, lekcje)'],
+    ['r', 'Powtórki (w sesji: 1–4 ocena, spacja odsłania)'], ['n', 'Notatki: nowa notatka (w lekcji: przejdź do notatnika)'], ['p', 'Postęp (statystyki, odznaki, portfolio, czas)'],
+    ['l', 'lekcja dnia (tryb skupienia, Esc = wyjście)'], ['g', 'słowniczek i ściąga tygodnia (wyszukiwarka)'], ['j', 'dziennik po sesji'],
+    ['q', 'skopiuj prompt quizu do AI (z notatek tygodnia)'], ['?', 'ta pomoc'], ['Esc', 'zamknij okno'], ['Ctrl+S', 'w edytorze: zapisz od razu (i tak zapisuje się sam)']];
   const close = modal('Skróty klawiszowe', h('table', { class: 'entries' }, h('tbody', {}, rows.map(([k, d]) => h('tr', {}, h('td', { style: { width: '110px' } }, h('kbd', {}, k)), h('td', {}, d))))),
     { actions: [h('button', { class: 'btn solid', onClick: () => close() }, 'OK')] });
 }

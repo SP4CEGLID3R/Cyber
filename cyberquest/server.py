@@ -8,7 +8,7 @@ import platform
 import random
 import sys
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import autostart, gitops, importer, logic, netaccess, timer
 from .migrations import migrate_plan
+from . import course as course_mod
 from . import lessons as lessons_mod
 from . import questions as questions_mod
 from . import reference as reference_mod
@@ -251,13 +252,27 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         return {"day_types": DAY_TYPES, "step_types": STEP_TYPES, "stage_colors": STAGE_COLORS,
                 "topic_ideas": TOPIC_IDEAS, "weekday_labels": WEEKDAY_LABELS,
                 "templates": {k: v["label"] for k, v in TEMPLATES.items()},
-                "level_titles": logic.LEVEL_TITLES, "platform": platform.system()}
+                "level_titles": logic.LEVEL_TITLES, "platform": platform.system(),
+                "certs": [{k: c[k] for k in ("id", "name", "week")} for c in course_mod.CERTS]}
 
     @api.get("/api/today")
     def get_today():
         with A.lock:
             td = logic.today_day(A.plan, A.progress)
-            return {"today": A.day_payload(*td) if td else None, "summary": A.summary()}
+            summ = A.summary()
+            home = course_mod.home(A.plan, A.progress, A.timelog, A.settings, A.now(), summ["reviews"])
+            return {"today": A.day_payload(*td) if td else None, "summary": summ, "home": home}
+
+    @api.get("/api/course")
+    def get_course():
+        """Kurs: etapy → tygodnie → lekcje ze statusem, utrwaleniem i mapą umiejętności."""
+        with A.lock:
+            td = logic.today_day(A.plan, A.progress)
+            out = course_mod.course(A.plan, A.progress, td[2]["id"] if td else None)
+            p = course_mod.pace(A.plan, A.progress, A.now().date())
+            out["pace"] = p
+            out["certs"] = course_mod.certs(A.plan, A.progress, A.settings, A.now().date(), p)
+            return out
 
     @api.get("/api/day/{day_id}")
     def get_day(day_id: str):
@@ -446,7 +461,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
     @api.put("/api/settings")
     def put_settings(payload: dict = Body(...)):
         allowed = {"sounds": bool, "calm": bool, "font_size": int, "vault_path": str, "notifications": bool,
-                   "min_days_per_week": int, "port": int, "new_cards_per_day": int}
+                   "min_days_per_week": int, "port": int, "new_cards_per_day": int, "daily_goal_minutes": int}
         with A.lock:
             s = A.settings
             for k, typ in allowed.items():
@@ -463,6 +478,20 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             s["font_size"] = max(16, min(22, s["font_size"]))
             s["min_days_per_week"] = max(1, min(7, s["min_days_per_week"]))
             s["new_cards_per_day"] = max(0, min(50, int(s.get("new_cards_per_day", srs.DEFAULT_NEW_PER_DAY))))
+            s["daily_goal_minutes"] = max(10, min(600, int(s.get("daily_goal_minutes") or course_mod.DEFAULT_DAILY_GOAL)))
+            if isinstance(payload.get("exam_dates"), dict):  # daty egzaminów (opcjonalne) — „do egzaminu N dni”
+                ex = s.setdefault("exam_dates", {})
+                for cid, v in payload["exam_dates"].items():
+                    if cid not in course_mod.CERT_IDS:
+                        continue
+                    v = str(v or "").strip()
+                    if not v:
+                        ex.pop(cid, None)
+                        continue
+                    try:
+                        ex[cid] = date.fromisoformat(v).isoformat()
+                    except ValueError:
+                        raise HTTPException(400, f"Nieprawidłowa data egzaminu: {v}") from None
             if not s["vault_path"].strip():
                 s["vault_path"] = "./vault"
             A.save("settings.json")

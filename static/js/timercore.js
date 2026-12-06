@@ -94,6 +94,8 @@ function tick() {
     const show = isSession ? t.stepRemainingNow : t.elapsedNow;
     const label = isSession ? `${fmtClock(show)} · ${t.step.text}` : `${fmtClock(show)} · ${t.topic || 'nauka'}`;
     chip.classList.remove('hidden');
+    // sesja prowadzi do lekcji (pasek timera jest w lekcji), stoper — do „Dziś”
+    chip.setAttribute('href', isSession && t.day_id ? `#/lekcja?day=${encodeURIComponent(t.day_id)}` : '#/dzis');
     chip.classList.toggle('paused', !t.running);
     document.getElementById('hud-timer-txt').textContent = label;
     document.title = `${t.running ? '▶' : '⏸'} ${fmtClock(show)} ${isSession ? t.step.text : ''} — Cyber Quest`;

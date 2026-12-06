@@ -1,12 +1,12 @@
 // Service worker Cyber Quest: powłoka aplikacji offline (dane zawsze z lokalnego serwera).
-const CACHE = 'cyber-quest-v8';
+const CACHE = 'cyber-quest-v9';
 const SHELL = [
   '/', '/manifest.webmanifest', '/static/css/base.css', '/static/css/app.css', '/static/js/app.js', '/static/js/api.js', '/static/js/util.js',
   '/static/js/fx.js', '/static/js/modals.js', '/static/js/timercore.js', '/static/js/md.js', '/static/js/lessonview.js', '/static/js/views/lesson.js',
-  '/static/js/views/today.js', '/static/js/views/timer.js', '/static/js/views/plan.js', '/static/js/views/notes.js',
+  '/static/js/views/today.js', '/static/js/views/plan.js', '/static/js/views/notes.js',
   '/static/js/views/stats.js', '/static/js/views/portfolio.js', '/static/js/views/badges.js', '/static/js/views/settings.js', '/static/js/views/access.js',
   '/static/vendor/marked.min.js', '/static/vendor/purify.min.js', '/static/vendor/highlight.min.js',
-  '/static/vendor/hljs-powershell.min.js', '/static/vendor/hljs-github-dark.min.css', '/static/vendor/qrcode.js', '/static/js/views/patterns.js', '/static/js/views/review.js', '/static/js/quiz.js', '/static/js/ref.js', '/static/js/lab.js', '/static/js/srs.js', '/static/js/views/reviews.js', '/static/js/views/reviewsession.js',
+  '/static/vendor/hljs-powershell.min.js', '/static/vendor/hljs-github-dark.min.css', '/static/vendor/qrcode.js', '/static/js/views/patterns.js', '/static/js/views/review.js', '/static/js/quiz.js', '/static/js/ref.js', '/static/js/lab.js', '/static/js/srs.js', '/static/js/views/reviews.js', '/static/js/views/reviewsession.js', '/static/js/views/course.js', '/static/js/views/progress.js', '/static/js/timeentries.js',
   '/static/fonts/inter-latin-wght-normal.woff2', '/static/fonts/inter-latin-ext-wght-normal.woff2',
   '/static/fonts/jetbrains-mono-latin-wght-normal.woff2', '/static/fonts/jetbrains-mono-latin-ext-wght-normal.woff2',
   '/static/icons/icon.svg', '/static/icons/icon-192.png', '/static/icons/icon-512.png',
