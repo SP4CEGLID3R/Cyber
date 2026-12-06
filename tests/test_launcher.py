@@ -8,13 +8,25 @@ import app  # noqa: E402
 from cyberquest.desktop import desktop_entry_text, install_desktop_entry  # noqa: E402
 
 
-def test_choose_port_skips_busy_port():
+def test_choose_port_busy_by_other_program_fails_loudly(monkeypatch):
+    """Stały adres: gdy port zajmuje inny program, nie wybieramy losowego portu, tylko mówimy dlaczego."""
+    import pytest
+    monkeypatch.setattr(app.time, "sleep", lambda *_: None)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         s.listen(1)
         busy = s.getsockname()[1]
-        port, running = app.choose_port(busy)
-        assert port != busy and not running
+        with pytest.raises(app.PortBusy, match=str(busy)):
+            app.choose_port(busy)
+
+
+def test_choose_port_reuses_running_cyber_quest(monkeypatch):
+    monkeypatch.setattr(app, "is_cyber_quest", lambda port: True)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        s.listen(1)
+        busy = s.getsockname()[1]
+        assert app.choose_port(busy) == (busy, True)
 
 
 def test_choose_port_free():

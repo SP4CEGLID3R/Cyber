@@ -16,7 +16,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import gitops, importer, logic, timer
+from . import autostart, gitops, importer, logic, netaccess, timer
 from .migrations import migrate_plan
 from . import lessons as lessons_mod
 from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
@@ -167,6 +167,16 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
     A = App(base_dir, data_dir, rng, clock)
     api = FastAPI(title="Cyber Quest", docs_url=None, redoc_url=None)
     api.state.cq = A
+    api.state.port = int(A.settings.get("port") or 8765)
+
+    @api.middleware("http")
+    async def _guard(request: Request, call_next):
+        """Tylko adresy lokalne i Tailscale; zmiany danych tylko z tej aplikacji (patrz netaccess)."""
+        why = netaccess.check_request(request.method, {k.lower(): v for k, v in request.headers.items()},
+                                      A.settings.get("allowed_hosts") or [], netaccess.own_ts_name)
+        if why:
+            return JSONResponse({"detail": why}, status_code=403)
+        return await call_next(request)
 
     @api.exception_handler(VaultError)
     async def _vault_err(_: Request, exc: VaultError):
@@ -824,6 +834,40 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         from .desktop import install_desktop_entry
         path = install_desktop_entry(APP_DIR)
         return {"ok": True, "path": str(path)}
+
+    # ------------------------------------------- link, autostart, telefon ----
+    def _access() -> dict:
+        port = int(api.state.port)
+        try:
+            auto = autostart.status(A.base_dir)
+        except Exception as e:  # noqa: BLE001
+            auto = {"supported": False, "installed": False, "method": "", "path": "", "error": str(e)}
+        return {"local_url": f"http://127.0.0.1:{port}/", "port": port, "autostart": auto,
+                "remote": netaccess.remote_status(port)}
+
+    @api.get("/api/system/access")
+    def get_access():
+        return _access()
+
+    @api.post("/api/system/autostart")
+    def set_autostart(payload: dict = Body(...)):
+        try:
+            if payload.get("on"):
+                autostart.install(A.base_dir, start_now=False)  # serwer już działa: wystartuje sam od następnego logowania
+            else:
+                autostart.remove(A.base_dir)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(400, str(e)) from None
+        return _access()
+
+    @api.post("/api/system/remote")
+    def set_remote(payload: dict = Body(...)):
+        port = int(api.state.port)
+        try:
+            netaccess.enable_remote(port) if payload.get("on") else netaccess.disable_remote(port)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(400, str(e)) from None
+        return _access()
 
     @api.post("/api/system/shutdown")
     def shutdown():

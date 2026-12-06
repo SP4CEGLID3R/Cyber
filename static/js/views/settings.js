@@ -1,7 +1,8 @@
-// Ustawienia: dźwięki, tryb spokojny, czcionka, vault, seria, powiadomienia, instalacja.
+// Ustawienia: link i telefon, dźwięki, tryb spokojny, czcionka, vault, seria, powiadomienia, instalacja.
 import { GET, POST, PUT, state } from '../api.js';
 import { askNotifications, confetti, glitch, notify, sound, toast, toastError } from '../fx.js';
 import { debounce, h } from '../util.js';
+import { linkCard } from './access.js';
 import { ask } from '../modals.js';
 
 export async function render(root) {
@@ -22,7 +23,6 @@ export async function render(root) {
   const vaultInfo = h('span', { class: 'mono' }, s.vault_resolved);
   vaultIn.addEventListener('change', () => put({ vault_path: vaultIn.value.trim() }).then(() => toast('Zmieniono folder vaulta', { icon: '📁' })));
   const minDays = h('input', { type: 'number', min: 1, max: 7, value: s.min_days_per_week, onChange: () => put({ min_days_per_week: Number(minDays.value) }) });
-  const port = h('input', { type: 'number', min: 1024, max: 65535, value: s.port, style: { width: '7em' }, onChange: () => put({ port: Number(port.value) }) });
   const installBtn = h('button', { class: 'btn small', disabled: !window.cqInstallPrompt, onClick: async () => {
     if (!window.cqInstallPrompt) return;
     window.cqInstallPrompt.prompt();
@@ -34,6 +34,7 @@ export async function render(root) {
   const isLinux = (state.meta && state.meta.platform) === 'Linux';
 
   root.append(h('h1', { class: 'view-title' }, '⚙️ Ustawienia', h('span', { class: 'sub' }, 'zapis automatyczny')),
+    linkCard(s, put),
     h('div', { class: 'grid cols-2' },
       h('div', { class: 'card' }, h('h3', {}, 'Wygląd i efekty'),
         toggle('sounds', 'Dźwięki', 'Sygnały timera, nagrody, nowy poziom'),
@@ -53,8 +54,7 @@ export async function render(root) {
     h('div', { class: 'grid cols-2', style: { marginTop: '1rem' } },
       h('div', { class: 'card' }, h('h3', {}, 'Instalacja'),
         h('div', { class: 'row' }, installBtn),
-        h('p', { class: 'tiny muted' }, 'W Chrome/Chromium/Edge: ikona instalacji w pasku adresu. Aplikacja PWA otwiera się pod tym samym adresem, więc najlepiej trzymać stały port.'),
-        h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Preferowany port (od następnego uruchomienia)'), port),
+        h('p', { class: 'tiny muted' }, 'W Brave/Chrome/Edge: ikona instalacji w pasku adresu. Aplikacja PWA otwiera się pod stałym adresem z karty „Link i telefon”.'),
         h('div', { class: 'row', style: { marginTop: '.8rem' } },
           isLinux ? h('button', { class: 'btn small', onClick: async () => {
             try { const r = await POST('/api/system/install-desktop'); toast(h('div', {}, h('b', {}, 'Dodano do menu KDE'), h('div', { class: 'tiny mono' }, r.path)), { icon: '🐧' }); } catch (e) { toastError(e.message); }

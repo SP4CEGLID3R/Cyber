@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Cyber Quest — uruchom: python app.py
 
-Domyślnie otwiera się jako aplikacja z własnym oknem (nie karta w przeglądarce).
-Przy pierwszym starcie z kodu źródłowego sam tworzy .venv i instaluje zależności,
-wybiera wolny port i startuje serwer lokalny (tylko 127.0.0.1).
+Cyber Quest działa pod stałym adresem http://127.0.0.1:8765/ (zakładka w przeglądarce / PWA).
+Serwer słucha tylko na 127.0.0.1. Jeśli już działa (np. z autostartu), uruchomienie tylko otwiera
+przeglądarkę. Przy pierwszym starcie z kodu źródłowego sam tworzy .venv i instaluje zależności.
 
 Opcje:
-  --native        wymuś okno natywne (pywebview; Windows: WebView2, Linux: Qt/GTK)
-  --app           wymuś okno aplikacji w Chromium (--app, bez paska adresu)
-  --browser       otwórz w zwykłej karcie przeglądarki
-  --no-browser    sam serwer, bez otwierania czegokolwiek (tryb nagłówkowy)
-  --port N         preferowany port (domyślnie z ustawień, zwykle 8765)
-  --install-desktop  dodaj skrót do menu KDE / GNOME (Linux) i zakończ
+  --no-browser        sam serwer w tle, bez otwierania czegokolwiek (tak startuje autostart)
+  --window            otwórz we własnym oknie aplikacji zamiast w karcie przeglądarki
+  --native / --app    okno natywne (pywebview) / okno aplikacji Chromium
+  --port N            inny stały port (domyślnie z ustawień, zwykle 8765)
+  --install-autostart serwer startuje sam po zalogowaniu (Windows: Autostart, Linux: systemd --user)
+  --remove-autostart  wyłącz autostart
+  --install-desktop   dodaj skrót do menu KDE / GNOME (Linux) i zakończ
 """
 from __future__ import annotations
 
@@ -138,16 +139,23 @@ def preferred_port() -> int:
         return DEFAULT_PORT
 
 
-def choose_port(start: int) -> tuple[int, bool]:
-    """Zwraca (port, już_działa). Stały port jest ważny dla PWA, więc najpierw próbujemy preferowany."""
-    for port in range(start, start + 50):
-        if port_free(port):
-            return port, False
+class PortBusy(RuntimeError):
+    pass
+
+
+def choose_port(port: int) -> tuple[int, bool]:
+    """Zwraca (port, już_działa). Port jest STAŁY (zakładka i PWA muszą działać po restarcie) —
+    nigdy nie losujemy innego. Zajęty przez inny program → czytelny błąd."""
+    if port_free(port):
+        return port, False
+    for _ in range(3):  # świeżo startujący serwer może jeszcze nie odpowiadać
         if is_cyber_quest(port):
             return port, True
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1], False
+        time.sleep(0.5)
+    raise PortBusy(
+        f"Port {port} jest zajęty przez inny program, więc Cyber Quest nie może wystartować pod stałym adresem "
+        f"http://127.0.0.1:{port}/.\n\nZamknij ten program albo ustaw inny port w pliku data/settings.json "
+        f"(pole \"port\") lub uruchom z opcją --port N. Pamiętaj, że zmiana portu zmienia adres zakładki.")
 
 
 def open_browser_when_ready(url: str) -> None:
@@ -163,10 +171,11 @@ def open_browser_when_ready(url: str) -> None:
 
 
 def window_mode() -> str:
-    for flag, mode in (("--native", "native"), ("--app", "app"), ("--browser", "browser")):
+    """Domyślnie zwykła karta przeglądarki pod stałym adresem; okno aplikacji na życzenie."""
+    for flag, mode in (("--native", "native"), ("--app", "app"), ("--window", "auto"), ("--browser", "browser")):
         if flag in sys.argv:
             return mode
-    return "auto"
+    return "browser"
 
 
 LOG_FILE = APP_DIR / "CyberQuest.log"
@@ -233,7 +242,23 @@ def _run() -> None:
     if not FROZEN:
         sys.path.insert(0, str(APP_DIR))
 
-    port, running = choose_port(preferred_port())
+    if "--install-autostart" in sys.argv or "--remove-autostart" in sys.argv:
+        from cyberquest import autostart
+        if "--remove-autostart" in sys.argv:
+            print(f"Autostart wyłączony: {autostart.remove(APP_DIR)}")
+        else:
+            busy = not port_free(preferred_port())
+            st = autostart.install(APP_DIR, start_now=not busy)
+            print(f"Autostart włączony ({st['method']}): {st['path']}")
+            print(f"Adres do zakładki: http://127.0.0.1:{preferred_port()}/")
+        return
+
+    try:
+        port, running = choose_port(preferred_port())
+    except PortBusy as e:
+        print(f"[Cyber Quest] {e}")
+        _show_error(str(e))
+        sys.exit(2)
     url = f"http://127.0.0.1:{port}/"
     mode = window_mode()
 
@@ -266,6 +291,7 @@ def _run() -> None:
 
     from cyberquest.server import create_app
     app = create_app(APP_DIR)
+    app.state.port = port
 
     if "--no-browser" in sys.argv:
         import uvicorn

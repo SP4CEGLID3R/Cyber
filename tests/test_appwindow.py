@@ -12,9 +12,9 @@ def test_window_mode(monkeypatch):
         monkeypatch.setattr(sys, "argv", ["app.py", flag])
         assert app_module.window_mode() == mode
     monkeypatch.setattr(sys, "argv", ["app.py"])
-    assert app_module.window_mode() == "auto"
+    assert app_module.window_mode() == "browser"  # stały adres w zwykłej przeglądarce
     monkeypatch.setattr(sys, "argv", ["app.py", "--port", "9000"])
-    assert app_module.window_mode() == "auto"
+    assert app_module.window_mode() == "browser"  # stały adres w zwykłej przeglądarce
 
 
 def test_pywebview_gui_no_crash():

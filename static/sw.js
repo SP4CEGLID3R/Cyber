@@ -1,12 +1,12 @@
 // Service worker Cyber Quest: powłoka aplikacji offline (dane zawsze z lokalnego serwera).
-const CACHE = 'cyber-quest-v3';
+const CACHE = 'cyber-quest-v4';
 const SHELL = [
   '/', '/manifest.webmanifest', '/static/css/app.css', '/static/js/app.js', '/static/js/api.js', '/static/js/util.js',
   '/static/js/fx.js', '/static/js/modals.js', '/static/js/timercore.js', '/static/js/md.js', '/static/js/lessonview.js', '/static/js/views/lesson.js',
   '/static/js/views/today.js', '/static/js/views/timer.js', '/static/js/views/plan.js', '/static/js/views/notes.js',
-  '/static/js/views/stats.js', '/static/js/views/portfolio.js', '/static/js/views/badges.js', '/static/js/views/settings.js',
+  '/static/js/views/stats.js', '/static/js/views/portfolio.js', '/static/js/views/badges.js', '/static/js/views/settings.js', '/static/js/views/access.js',
   '/static/vendor/marked.min.js', '/static/vendor/purify.min.js', '/static/vendor/highlight.min.js',
-  '/static/vendor/hljs-powershell.min.js', '/static/vendor/hljs-github-dark.min.css',
+  '/static/vendor/hljs-powershell.min.js', '/static/vendor/hljs-github-dark.min.css', '/static/vendor/qrcode.js',
   '/static/icons/icon.svg', '/static/icons/icon-192.png', '/static/icons/icon-512.png',
 ];
 

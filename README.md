@@ -6,8 +6,9 @@ Działa offline, dane trzyma w plikach JSON, które łatwo wersjonować w Git.
 
 ## Uruchomienie
 
-Cyber Quest otwiera się jako **aplikacja z własnym oknem** (nie karta w przeglądarce). W środku działa
-lokalny serwer (tylko `127.0.0.1`), a treść wyświetla natywne okno.
+Cyber Quest to lokalny serwer (tylko `127.0.0.1`) pod **stałym adresem `http://127.0.0.1:8765/`**.
+Otwierasz go w zwykłej przeglądarce (np. Brave) — zakładka i zainstalowana PWA działają też po restarcie
+komputera, jeśli włączysz autostart serwera (patrz „Link i telefon” niżej).
 
 ### A. Zbudowana aplikacja do pobrania (bez Pythona) — zalecane
 
@@ -40,19 +41,55 @@ pywebview do okna natywnego — best-effort), a potem otwiera okno aplikacji.
 
 ### Jak wyświetlane jest okno
 
+Domyślnie: **karta w przeglądarce** pod stałym adresem. Gdy serwer już działa (np. z autostartu), kolejne
+uruchomienie tylko otwiera ten adres. Gdy port 8765 zajmuje inny program, aplikacja nie wybiera losowego
+portu (zepsułoby to zakładkę), tylko pokazuje komunikat — zmień wtedy port w Ustawieniach albo `--port N`.
+
+Osobne okno (opcjonalnie, `--window` wybiera najlepsze dostępne):
+
 1. **Okno natywne (pywebview):** Windows → wbudowany WebView2 (działa bez dodatków); Linux → Qt lub GTK,
    jeśli są w systemie (`sudo pacman -S python-pyqt6 qt6-webengine` **lub** `webkit2gtk python-gobject`;
    bez pacmana: `pip install -r requirements-desktop.txt` — duże).
 2. **Okno aplikacji w Chromium** (`--app`, bez paska adresu i kart) — gdy brak backendu natywnego,
    a jest zainstalowana przeglądarka Chromium/Chrome/Edge/Brave. Wygląda jak osobna aplikacja.
-3. **Zwykła karta przeglądarki** — ostateczność.
+3. **Zwykła karta przeglądarki** — gdy nie ma żadnego z powyższych.
 
-Opcje: `--native` (wymuś okno natywne), `--app` (wymuś okno Chromium), `--browser` (zwykła karta),
-`--no-browser` (sam serwer), `--port 9000`, `--install-desktop`.
+Opcje: `--browser` (domyślnie), `--window` (najlepsze okno), `--native`, `--app`, `--no-browser` (sam serwer),
+`--port 9000`, `--install-autostart`, `--remove-autostart`, `--install-desktop`.
 
 - **Menu KDE/GNOME:** `python app.py --install-desktop` (albo Ustawienia → „Dodaj do menu KDE”).
 - **Windows:** dwuklik na `Cyber Quest.bat` (z kodu) albo na `CyberQuest.exe` (zbudowana aplikacja).
 - **PWA:** aplikację webową można też zainstalować z paska adresu w Chrome/Chromium/Edge.
+
+## Link i telefon
+
+Wszystko ustawisz w **Ustawienia → Link i telefon**.
+
+**Na tym komputerze.** Adres `http://127.0.0.1:8765/` dodaj do zakładek w Brave (albo zainstaluj PWA
+ikoną w pasku adresu). Włącz „Uruchamiaj serwer po zalogowaniu” (albo `python app.py --install-autostart`):
+
+- Windows: skrót w folderze Autostart (`shell:startup`), serwer startuje bez okna konsoli;
+- Linux: usługa użytkownika `systemctl --user` (`~/.config/systemd/user/cyber-quest.service`), a bez
+  systemd — wpis w `~/.config/autostart/`. Podgląd logów: `journalctl --user -u cyber-quest`.
+
+**Z telefonu, także poza domem — przez Tailscale.** Serwer nadal słucha tylko na `127.0.0.1`;
+`tailscale serve` przyjmuje HTTPS pod adresem `https://<nazwa-pc>.<twoja-sieć>.ts.net/` i przekazuje ruch
+do serwera. Adres działa wyłącznie na urządzeniach zalogowanych do Twojej sieci Tailscale — **nie jest
+publiczny**. Nigdy nie używaj `tailscale funnel` (to wystawia usługę do internetu). Komputer musi być
+włączony.
+
+1. Zainstaluj Tailscale na komputerze (tailscale.com/download) i zaloguj się.
+2. W panelu Tailscale (login.tailscale.com/admin/dns) włącz MagicDNS i „HTTPS Certificates”.
+3. Tylko Linux, raz: `sudo tailscale set --operator=$USER`.
+4. W Ustawieniach kliknij „Udostępnij telefonowi” (to samo co `tailscale serve --bg http://127.0.0.1:8765`).
+5. Na telefonie zainstaluj Tailscale, zaloguj się tym samym kontem, zeskanuj kod QR z Ustawień.
+6. Dodaj stronę do ekranu głównego (Android: menu ⋮ → „Dodaj do ekranu głównego”; iPhone/Safari:
+   Udostępnij → „Do ekranu początkowego”).
+
+**Ochrona przed innymi stronami.** Serwer przyjmuje tylko zapytania z nagłówkiem `Host` równym adresowi
+lokalnemu albo `*.ts.net` (ochrona przed DNS rebinding), a zapytania zmieniające dane (zapis notatek,
+commit) odrzuca, jeśli przyszły z obcej strony otwartej w przeglądarce. Dodatkowe nazwy hostów można
+dopisać w `data/settings.json` (`"allowed_hosts": ["moj-pc.lan"]`).
 
 ## Plan i koszty
 
