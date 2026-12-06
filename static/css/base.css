@@ -248,6 +248,8 @@ input[type=range] { accent-color: var(--accent); }
 .callout.example { --c: #9aa5b1; border-left-style: dashed; } .callout.example > .callout-h::before { content: "🧪"; }
 .callout.mistake { --c: var(--err); } .callout.mistake > .callout-h::before { content: "⚠️"; }
 .callout.legal { --c: var(--warn); } .callout.legal > .callout-h::before { content: "⚖️"; }
+.callout.debrief { --c: #7aa2f7; } .callout.debrief > .callout-h::before { content: "🔍"; }
+.callout.defense { --c: var(--ok); } .callout.defense > .callout-h::before { content: "🛡️"; }
 
 /* ---------- bloki kodu ---------- */
 .code { position: relative; margin: var(--s3) 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--code-bg); }
@@ -273,3 +275,4 @@ input[type=range] { accent-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; scroll-behavior: auto !important; }
 }
+[hidden] { display: none !important; }

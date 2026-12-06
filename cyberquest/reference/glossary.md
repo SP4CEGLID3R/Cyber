@@ -1,0 +1,60 @@
+# Słowniczek
+
+> Format: `- TERMIN / odmiana / inna nazwa (rozwinięcie) — definicja`. Odmiany po „/” są szukane w lekcjach
+> (dymek przy pierwszym użyciu). Skróty pisane WIELKIMI LITERAMI dopasowują się z rozróżnianiem wielkości liter.
+
+- 2FA / MFA (uwierzytelnianie dwuskładnikowe) — Logowanie dwoma składnikami: hasło + kod z aplikacji albo klucz sprzętowy. Samo wykradzione hasło nie wystarcza.
+- 3-2-1 / zasada 3-2-1 — 3 kopie danych, na 2 różnych nośnikach, 1 poza domem.
+- ASCII (American Standard Code for Information Interchange) — Tabela, która przypisuje literom, cyfrom i znakom liczby 0–127. Czytelny tekst w pliku to zwykle bajty ASCII.
+- base64 — Kodowanie, które zapisuje dowolne bajty samymi literami, cyframi, „+” i „/” (na końcu często „=”). Odwróci je każdy, bo nie ma klucza.
+- Bash / bash — Najpopularniejsza powłoka w Linuksie; czyta komendy i uruchamia skrypty `.sh`.
+- BIOS (Basic Input/Output System) — Stare oprogramowanie startowe komputera; dziś zastąpione przez UEFI.
+- BitLocker — Wbudowane w Windows szyfrowanie całego dysku.
+- Bootloader — Program, który przy starcie komputera pozwala wybrać system.
+- CTF (Capture The Flag) — Zawody lub ćwiczenia, w których szukasz ukrytej „flagi” (tekstu) przez rozwiązanie zadania bezpieczeństwa.
+- Commit / commita / commity — Zapisany punkt w historii repozytorium Git.
+- GPT (GUID Partition Table) — Tablica partycji używana razem z UEFI.
+- grep — Narzędzie, które wypisuje linie pasujące do wzorca.
+- Hash / hasz / hashowanie — Jednokierunkowy „odcisk” danych o stałej długości; nie da się go odwrócić, a ta sama treść daje zawsze ten sam hash.
+- Hexdump / zrzut szesnastkowy — Zapis bajtów pliku w systemie szesnastkowym (np. `xxd`).
+- Hiperwizor / hypervisor — Program, który uruchamia maszyny wirtualne (np. VirtualBox, KVM).
+- HTB / Hack The Box — Platforma z legalnymi maszynami i zadaniami do ćwiczenia ataków.
+- ISO / obraz ISO / pliku ISO — Plik z dokładną kopią płyty lub nośnika instalacyjnego; z niego instalujesz system.
+- Kali / Kali Linux — Dystrybucja Linuksa z gotowymi narzędziami do testów bezpieczeństwa.
+- Klucz odzyskiwania — 48-cyfrowy kod, który odblokowuje dysk z BitLockerem, gdy Windows nie zrobi tego sam.
+- Klucz SSH / klucze SSH / klucza SSH — Para kluczy: prywatny zostaje u Ciebie, publiczny dajesz serwerowi. Logujesz się bez hasła.
+- Kod wyjścia / exit code — Liczba zwracana przez komendę (0 = sukces); odczytasz ją z `$?`.
+- KVM (Kernel-based Virtual Machine) — Hiperwizor wbudowany w jądro Linuksa.
+- Maszyna wirtualna / maszyny wirtualnej / maszynę wirtualną / VM — Komputer uruchomiony jako program wewnątrz Twojego systemu.
+- Menedżer haseł / menedżera haseł — Sejf, który generuje i pamięta unikalne hasła do każdego konta.
+- NTFS (New Technology File System) — System plików Windowsa.
+- OSINT (Open Source Intelligence) — Zbieranie informacji z publicznie dostępnych źródeł.
+- pacman — Menedżer pakietów Arch Linuxa i CachyOS.
+- Partycja / partycji / partycje — Wydzielony fragment dysku z własnym systemem plików.
+- PNPT (Practical Network Penetration Tester) — Praktyczny egzamin z testów penetracyjnych sieci (TCM Security): 5 dni na atak i 2 dni na raport.
+- Potok / pipe — Znak `|`: wyjście jednej komendy staje się wejściem następnej.
+- Powłoka / shell — Program, który czyta i uruchamia Twoje komendy (np. bash, zsh).
+- Proton — Warstwa zgodności Steama oparta na Wine; tłumaczy wywołania Windows na Linuksa.
+- RAM (Random Access Memory) — Pamięć operacyjna; to, co uruchomione, ale znika po wyłączeniu prądu.
+- Repozytorium / repozytorium Git / repo — Folder z pełną historią zmian, zarządzany przez Git.
+- ROT13 — Przesunięcie każdej litery o 13 miejsc w alfabecie. Nie ma klucza, więc to bardziej kodowanie niż szyfr; dwa razy ROT13 = tekst oryginalny.
+- Security+ / SY0-701 / SY0-801 — Certyfikat CompTIA z podstaw bezpieczeństwa (teoria, pytania testowe); często wymagany na stanowiska SOC.
+- SHA256 / SHA-256 (Secure Hash Algorithm, 256 bitów) — Popularna funkcja skrótu; „odcisk palca” pliku. Inny lub uszkodzony plik ma inną sumę.
+- Shebang — Pierwsza linia skryptu, np. `#!/bin/bash`; mówi, czym go uruchomić.
+- Snapshot / migawka / migawkę — Zapis stanu maszyny wirtualnej, do którego wracasz jednym kliknięciem.
+- SOC (Security Operations Center) — Zespół, który na bieżąco monitoruje alerty i reaguje na incydenty bezpieczeństwa.
+- SSD (Solid State Drive) — Szybki dysk bez ruchomych części, na pamięci flash.
+- SSH (Secure Shell) — Szyfrowane logowanie do zdalnego komputera (zwykle port 22).
+- stderr / strumień 2 — Wyjście z komunikatami o błędach. Przekierujesz je osobno: `2>`.
+- stdout / strumień 1 — Zwykłe wyjście komendy, to co widzisz na ekranie. Przekierujesz je przez `>` albo `|`.
+- sudo — Uruchomienie komendy z uprawnieniami administratora (root).
+- Suma kontrolna / sumę kontrolną — Skrót pliku (np. SHA256) do sprawdzenia, czy plik jest cały i oryginalny.
+- Ścieżka bezwzględna / ścieżkę bezwzględną — Zaczyna się od `/`, np. `/etc`; działa z każdego miejsca.
+- Ścieżka względna / ścieżkę względną — Liczona od bieżącego katalogu, np. `Dokumenty`.
+- TPM (Trusted Platform Module) — Układ w komputerze, który bezpiecznie przechowuje klucze (np. do BitLockera).
+- Tryb live — System uruchomiony z pendrive'a, bez instalacji na dysku.
+- UEFI (Unified Extensible Firmware Interface) — Oprogramowanie startowe nowych komputerów (następca BIOS-u).
+- VDP (Vulnerability Disclosure Program) — Program zgłaszania podatności, zwykle bez nagród pieniężnych.
+- Ventoy — Program, który robi z pendrive'a nośnik startowy dla wielu plików ISO naraz.
+- VPN (Virtual Private Network) — Szyfrowany tunel do innej sieci; w labach łączy Cię z siecią maszyn do ataku.
+- VT-x / AMD-V / SVM — Sprzętowa obsługa wirtualizacji w procesorze, włączana w UEFI.

@@ -20,6 +20,7 @@ from . import autostart, gitops, importer, logic, netaccess, timer
 from .migrations import migrate_plan
 from . import lessons as lessons_mod
 from . import questions as questions_mod
+from . import reference as reference_mod
 from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
                        template_day, template_week)
 from .storage import Store
@@ -138,13 +139,18 @@ class App:
         sd = prog.get("steps_done", {})
         lesson = lessons_mod.lesson_for_day(day, week)
         step_items = lessons_mod.match_sections(lesson, day.get("steps", [])) if lesson else {}
+        step_hints: dict[str, list] = {}  # podpowiedzi labu: kierunek → narzędzie → komenda → rozwiązanie
+        for hnt in (lesson or {}).get("hints", []):
+            sid = questions_mod.step_for_label(hnt["label"], day.get("steps", []))
+            if sid:
+                step_hints.setdefault(sid, []).extend(hnt["levels"])
         steps = []
         for s in day.get("steps", []):
             items = step_items.get(s["id"], [])
             hint = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", items[0]).replace("`", "") if items else \
                 step_hint(day.get("type", ""), week.get("title", ""), s)
             steps.append({**s, "done": s["id"] in sd, "hint": hint[:220], "lesson": items,
-                          "loot": prog.get("loot", {}).get(s["id"])})
+                          "hints": step_hints.get(s["id"], []), "loot": prog.get("loot", {}).get(s["id"])})
         all_days = [d for _, _, d in logic.iter_days(self.plan)]
         index = next((i for i, d in enumerate(all_days) if d["id"] == day["id"]), 0)
         return {
@@ -728,6 +734,37 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             return {**A.respond(ctx), "path": res["path"], "created": True}
         return {"ok": True, "path": res["path"], "created": False}
 
+    # ------------------------------------------- słowniczek i ściąga ----
+    @api.get("/api/reference")
+    def get_reference():
+        """Słowniczek (skróty i pojęcia) oraz opis flag narzędzi — do dymków i objaśnień komend."""
+        return reference_mod.load()
+
+    @api.get("/api/cheatsheet/{week_id}")
+    def get_cheatsheet(week_id: str):
+        """Ściąga tygodnia: komendy z lekcji (z objaśnieniem flag po stronie klienta) i pojęcia tygodnia."""
+        with A.lock:
+            found = next(((s, w) for s in A.plan["stages"] for w in s.get("weeks", []) if w["id"] == week_id), None)
+            if not found:
+                raise HTTPException(404, "Nie ma takiego tygodnia")
+            _, week = found
+            days = [(d, lessons_mod.lesson_for_day(d, week)) for d in week.get("days", [])]
+        ref = reference_mod.load()
+        cmds, seen = [], set()
+        concepts = []
+        for d, lesson in days:
+            if not lesson:
+                continue
+            texts = [t for sec in lesson.get("sections", []) for t in sec.get("items", [])] + list(lesson.get("remember", []))
+            texts += [q.get("answer", "") and f"`{q['answer']}`" for q in lesson.get("questions", []) if q.get("kind") == "cmd"]
+            for c in reference_mod.commands_in(texts, ref["flags"]):
+                if c not in seen:
+                    seen.add(c)
+                    cmds.append({"cmd": c, "day": WEEKDAY_LABELS.get(d.get("weekday"), "")})
+            concepts += [c for c in lesson.get("concepts", []) if c not in concepts]
+        return {"week": {"id": week["id"], "num": week.get("num"), "title": week.get("title", "")},
+                "commands": cmds, "concepts": concepts}
+
     # ------------------------------------------- pytania i utrwalanie ----
     def _day_questions(day_id: str):
         found = logic.find_day(A.plan, day_id)
@@ -826,6 +863,8 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                     raise HTTPException(400, "Pusta odpowiedź — napisz choć jedno zdanie albo pomiń pytanie")
             elif grade == "note":
                 raise HTTPException(400, "To pytanie wymaga oceny")
+            if kind == "task" and grade in ("ok", "partial") and not questions_mod.check_task(q, text):
+                grade = "wrong"  # zadanie z labu sprawdzamy też tutaj — XP tylko za zgodną odpowiedź
             own, note_path = True, None
             if text.strip() and kind in ("note", "open"):
                 own = not questions_mod.copied(text, _lesson_texts(lesson))

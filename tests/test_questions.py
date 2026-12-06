@@ -97,3 +97,33 @@ def test_upsert_and_read_answer():
 
 def test_interleave():
     assert [q for q in Q.interleave([[1, 2, 3], [4], [5, 6]])] == [1, 4, 5, 2, 6, 3]
+
+
+def test_task_kind_and_check():
+    from cyberquest import questions as Q
+    qs = Q.parse_questions([
+        "- zadanie: Plik z hasłem?",
+        "  - odpowiedź: maybehere07/.file2",
+        "  - akceptuj: inhere/maybehere07/.file2",
+        "  - format: ścieżka względna",
+    ])
+    q = qs[0]
+    assert q["kind"] == "task" and q["format"] == "ścieżka względna"
+    assert Q.check_task(q, "./maybehere07/.file2") and Q.check_task(q, "`inhere/maybehere07/.file2`")
+    assert not Q.check_task(q, "maybehere07/.file1") and not Q.check_task(q, "  ")
+    md = Q.questions_to_markdown(qs)
+    assert Q.parse_questions(md) == qs
+
+
+def test_reference_files_parse():
+    from cyberquest import reference as R
+    R.load.cache_clear()
+    d = R.load()
+    terms = {g["term"] for g in d["glossary"]}
+    assert {"SSH", "UEFI", "base64", "Hash"} <= terms
+    assert R.tool_of("sudo pacman -S steam", d["flags"]) == "pacman"
+    assert R.tool_of("git push -u origin main", d["flags"]) == "git push"
+    f = {x["flag"]: x for x in d["flags"]["ssh"]["flags"]}
+    assert f["-p"]["arg"] == "PORT"
+    assert any(x.get("literal") == "f" for x in d["flags"]["find"]["flags"])
+    assert R.commands_in(["Wpisz `ls -la` i `pwd`"], d["flags"]) == ["ls -la"]

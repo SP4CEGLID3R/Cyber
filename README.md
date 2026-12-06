@@ -169,9 +169,40 @@ XP: odpowiedź 10 (dobrze) / 6 (częściowo) / 4 (błędnie — to też nauka), 
 odpowiedź w „Zanotuj” 15 (raz). Minuty timera dają najwyżej 60 XP dziennie. Łup wypada rzadziej (~12%)
 i tylko za kroki z pracą (nie za przerwę, rozgrzewkę ani dziennik).
 
+### Laby, komendy i słowniczek
+
+- **Komendy w lekcji:** pod punktem z komendą jest ramka „Komendy w tym punkcie”: każda komenda z „Kopiuj”
+  i tabelka „flaga → znaczenie”. Opisy flag są w `cyberquest/reference/flags.md`.
+- **Słowniczek (`g`):** okno z wyszukiwarką (pojęcia, skróty i narzędzia) oraz zakładka „Ściąga tygodnia”
+  (komendy z lekcji tygodnia z objaśnieniem). Hasła są w `cyberquest/reference/glossary.md`.
+  Przy pierwszym użyciu w lekcji skrót jest podkreślony — najedź albo Tab, żeby zobaczyć definicję.
+- **Widok labu:** zadania z polem odpowiedzi sprawdzanym od razu (z informacją o formacie), podpowiedzi
+  odsłaniane po jednej (kierunek → narzędzie → komenda → rozwiązanie), „⧉ Otwórz obok” (okno na pół ekranu),
+  stała informacja o legalności w labach i na maszynach. Omówienie i Obrona pokazują się dopiero po ukończeniu.
+
+```markdown
+### Pytania
+- zadanie: Bandit 6→7: pełna ścieżka pliku z hasłem?
+  - odpowiedź: /var/lib/dpkg/info/bandit7.password
+  - format: ścieżka bezwzględna, zaczyna się od /
+  - po: Blok 2
+### Podpowiedzi
+- Blok 2
+  - kierunek: Przełóż cechy pliku z opisu poziomu na warunki wyszukiwania.
+  - narzędzie: `find`
+  - komenda: `find / -user bandit7 -group bandit6 -size 33c 2>/dev/null`
+  - rozwiązanie: …
+### Omówienie
+- Co tu się wydarzyło i dlaczego to działa.
+### Obrona
+- Jak się przed tym chronić.
+```
+
+Zadanie z labu: XP 10 przy pierwszej próbie, 6 po kolejnych, 4 po „Pokaż odpowiedź” (serwer sam sprawdza odpowiedź).
+
 ## Skróty klawiszowe
 
-`spacja` start/pauza timera · `d` Dziś · `l` lekcja (tryb skupienia) · `n` nowa notatka / notatnik w lekcji · `Esc` wyjście z lekcji · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
+`spacja` start/pauza timera · `d` Dziś · `l` lekcja (tryb skupienia) · `n` nowa notatka / notatnik w lekcji · `g` słowniczek · `Esc` wyjście z lekcji · `t` timer · `p` plan · `j` dziennik · `q` quiz · `?` pomoc
 
 ## Import planu z Markdown
 

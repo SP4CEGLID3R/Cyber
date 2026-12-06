@@ -227,3 +227,24 @@ def test_week_questions_interleaved(client):
     r = client.post("/api/answers", json={"day_id": "t0-d1", "qid": rec[0]["id"], "grade": "partial", "recall": True}).json()
     assert r["ok"] and r["xp"] == 0  # tego dnia było już XP za to pytanie (notatka)
     assert client.get("/api/questions/week/brak").status_code == 404
+
+
+def test_lab_hints_tasks_and_reference(client):
+    day = client.get("/api/day/t1-wt").json()
+    blok1 = next(s for s in day["day"]["steps"] if s["text"] == "Blok 1")
+    assert [h["level"] for h in blok1["hints"]] == ["kierunek", "narzędzie", "komenda", "rozwiązanie"]
+    lesson = client.get("/api/lesson/t1-wt").json()["lesson"]
+    assert lesson["debrief"] and lesson["defense"]
+    tasks = [q for q in day["questions"] if q["kind"] == "task"]
+    assert len(tasks) == 3 and all(q["format"] and q["step_id"] for q in tasks)
+    t = next(q for q in tasks if q["answer"] == "-file07")
+    # serwer sam sprawdza zadanie z labu: „ok” ze złą odpowiedzią → wrong, bez XP za ok
+    r = client.post("/api/answers", json={"day_id": "t1-wt", "qid": t["id"], "grade": "ok", "text": "-file03"}).json()
+    assert r["xp"] == 4
+    assert client.get("/api/questions/t1-wt").json()["last"].get(t["id"]) == "wrong"
+    ref = client.get("/api/reference").json()
+    assert any(g["term"] == "SSH" for g in ref["glossary"]) and "find" in ref["flags"]
+    sheet = client.get(f"/api/cheatsheet/{day['week']['id']}").json()
+    cmds = [c["cmd"] for c in sheet["commands"]]
+    assert "ls -la" in cmds and any(c.startswith("find /") for c in cmds) and sheet["concepts"]
+    assert client.get("/api/cheatsheet/brak").status_code == 404

@@ -57,6 +57,29 @@ cel: Łączysz się przez SSH, poruszasz się po katalogach (`pwd`, `ls`, `cd`) 
   - wyjaśnienie: Ścieżka bezwzględna zaczyna się od `/`, czyli od korzenia systemu plików.
 - otwarte: Jak szybko znajdziesz w `man ls` informację o plikach ukrytych?
   - odpowiedź: W `man` wpisuję `/hidden` i Enter. `n` przechodzi do następnego wyniku, `q` zamyka instrukcję.
+- zadanie: Na którym porcie serwer Bandit przyjmuje połączenia SSH?
+  - odpowiedź: 2220
+  - format: sama liczba, np. 22
+  - wyjaśnienie: Bandit używa portu 2220, nie domyślnego 22 — dlatego w `ssh` potrzebujesz `-p 2220`.
+  - po: Blok 1
+### Podpowiedzi
+- Blok 1
+  - kierunek: Login to nazwa poziomu (`bandit0`). Adres serwera i port są na stronie Level 0.
+  - narzędzie: `ssh` z flagą portu `-p`.
+  - komenda: `ssh bandit0@bandit.labs.overthewire.org -p 2220`
+  - rozwiązanie: Hasło to `bandit0`. Przy pierwszym połączeniu wpisz `yes` (akceptujesz odcisk serwera). Podczas wpisywania hasła nic nie widać — to normalne.
+- Blok 2
+  - kierunek: Dla `cat` sam znak `-` znaczy „czytaj z klawiatury”, a nie „plik o nazwie -”. Nazwę trzeba zapisać jak ścieżkę.
+  - narzędzie: Ścieżka względna `./` oraz Tab albo cudzysłów dla nazw ze spacjami.
+  - komenda: `cat ./-`
+  - rozwiązanie: 1→2: `cat ./-`. 2→3: wpisz `cat ./` i pierwsze litery nazwy, naciśnij Tab — powłoka sama doda ukośniki przed spacjami. Działa też cała nazwa w cudzysłowie.
+### Omówienie
+- Każdy poziom Bandit to inne ograniczenie powłoki: nazwa `-`, spacje, ukrycie. Rozwiązanie to zawsze „jak podać tę nazwę tak, żeby komenda zrozumiała”.
+- `./` przed nazwą to uniwersalny trik: zamienia dziwną nazwę na zwykłą ścieżkę.
+- Tab robi za Ciebie escapowanie spacji i znaków specjalnych — używaj go zawsze.
+### Obrona
+- Nazwy zaczynające się od `-` potrafią udawać opcje komend (tzw. wstrzykiwanie argumentów). W skryptach pisz `--` przed listą plików (`rm -- *`) albo `./*` zamiast `*`.
+- SSH na niestandardowym porcie (jak 2220) zmniejsza szum w logach, ale nie jest zabezpieczeniem — chronią klucze, a nie numer portu.
 
 ## Wt: Pliki ukryte, typy plików i wyszukiwanie
 cel: Znajdujesz ukryte pliki, rozpoznajesz typ pliku i wyszukujesz pliki po rozmiarze i właścicielu.
@@ -110,6 +133,41 @@ cel: Znajdujesz ukryte pliki, rozpoznajesz typ pliku i wyszukujesz pliki po rozm
   - po: Blok 2
 - otwarte: Co oznaczają strumienie 0, 1 i 2?
   - odpowiedź: 0 to stdin (wejście), 1 to stdout (zwykły wynik), 2 to stderr (błędy).
+- zadanie: Bandit 4→5: w którym pliku w katalogu `inhere` jest czytelny tekst?
+  - odpowiedź: -file07
+  - akceptuj: inhere/-file07
+  - format: nazwa pliku, np. -file03
+  - wyjaśnienie: `file ./*` pokazuje „ASCII text” tylko przy jednym pliku. Czytasz go przez `cat ./-file07`.
+  - po: Blok 1
+- zadanie: Bandit 5→6: jaka jest ścieżka pliku z hasłem (względem katalogu `inhere`)?
+  - odpowiedź: maybehere07/.file2
+  - akceptuj: inhere/maybehere07/.file2
+  - format: ścieżka względna, np. katalog/plik
+  - wyjaśnienie: `find . -type f -size 1033c ! -executable` zwraca dokładnie jeden plik — ukryty (kropka na początku).
+  - po: Blok 2
+- zadanie: Bandit 6→7: pełna ścieżka pliku z hasłem do `bandit7`?
+  - odpowiedź: /var/lib/dpkg/info/bandit7.password
+  - format: ścieżka bezwzględna, zaczyna się od /
+  - wyjaśnienie: `find / -user bandit7 -group bandit6 -size 33c 2>/dev/null` — bez `2>/dev/null` wynik ginie wśród „Permission denied”.
+  - po: Blok 2
+### Podpowiedzi
+- Blok 1
+  - kierunek: `ls` nie pokazuje plików, których nazwa zaczyna się od kropki. A przy wielu plikach nie otwieraj każdego — zapytaj system, czym są.
+  - narzędzie: `ls -la` (ukryte pliki) i `file` (typ po zawartości).
+  - komenda: `ls -la inhere` oraz `file ./inhere/*`
+  - rozwiązanie: 3→4: wyświetl ukryty plik z `inhere` (Tab uzupełni nazwę). 4→5: `cd inhere`, `file ./*`, potem `cat` pliku z „ASCII text”, czyli `cat ./-file07`.
+- Blok 2
+  - kierunek: Opis poziomu podaje cechy pliku (rozmiar, właściciel, grupa). Przełóż każdą cechę na warunek wyszukiwania.
+  - narzędzie: `find` z warunkami `-type`, `-size`, `-user`, `-group` i negacją `!`.
+  - komenda: `find . -type f -size 1033c ! -executable` oraz `find / -user bandit7 -group bandit6 -size 33c 2>/dev/null`
+  - rozwiązanie: 5→6: `cat ./maybehere07/.file2`. 6→7: `cat /var/lib/dpkg/info/bandit7.password`.
+### Omówienie
+- Ukrycie pliku (kropka) to tylko wygoda, nie ochrona — `ls -la` widzi wszystko.
+- `file` czyta pierwsze bajty pliku („magic bytes”), dlatego nie da się go oszukać rozszerzeniem.
+- `find` z warunkami to zamiana opisu („33 bajty, właściciel bandit7”) na zapytanie. Tę samą technikę użyjesz przy eskalacji uprawnień (np. szukając plików SUID).
+### Obrona
+- Sekrety chroni się uprawnieniami (`chmod 600`, właściwy właściciel), nie ukrywaniem nazwy ani schowaniem w nietypowym katalogu.
+- Obrońca robi to samo co atakujący: okresowo przeszukuje serwer `find` (np. pliki czytelne dla wszystkich z hasłami w nazwie) i poprawia uprawnienia, zanim ktoś je znajdzie.
 
 ## Śr: Pierwsze skrypty w Bashu
 cel: Piszesz i uruchamiasz prosty skrypt Bash ze zmienną, pętlą i warunkiem.
@@ -204,6 +262,24 @@ cel: Łączysz komendy potokiem i wyciągasz z dużych plików dokładnie to, cz
   - po: Blok 2
 - otwarte: Co robi potok `sort | uniq -c | sort -rn`?
   - odpowiedź: Robi ranking najczęstszych wartości: zlicza powtórzenia każdej linii i sortuje od największej liczby.
+### Podpowiedzi
+- Blok 1
+  - kierunek: Plik jest za duży, żeby go czytać. Każ komputerowi znaleźć linię z danym słowem albo linię bez powtórek.
+  - narzędzie: `grep` (szukanie słowa), `sort` + `uniq -u` (linie występujące raz).
+  - komenda: `grep millionth data.txt` oraz `sort data.txt | uniq -u`
+  - rozwiązanie: 7→8: hasło stoi w tej samej linii co „millionth”. 8→9: `uniq` porównuje tylko sąsiednie linie, więc najpierw `sort` ustawia identyczne linie obok siebie — `uniq -u` zostawia jedyną unikalną.
+- Blok 2
+  - kierunek: Plik jest binarny. Wyciągnij z niego tylko czytelne fragmenty, a potem odfiltruj te z kilkoma `=`.
+  - narzędzie: `strings` i `grep` połączone potokiem.
+  - komenda: `strings data.txt | grep '=='`
+  - rozwiązanie: Hasło to ostatni, najdłuższy ciąg w liniach zaczynających się od kilku znaków `=`.
+### Omówienie
+- Potok `|` pozwala złożyć małe narzędzia w jedno zapytanie — to podstawa pracy z logami i wynikami skanów.
+- `sort | uniq -c | sort -rn` to ranking: tak liczysz najczęstsze IP w logach albo najczęstsze błędy.
+- `strings` to pierwszy krok przy każdym nieznanym pliku binarnym (malware, firmware, zadania CTF).
+### Obrona
+- Analityk SOC używa tych samych potoków na logach: `grep "Failed password" auth.log | awk ... | sort | uniq -c | sort -rn` pokazuje adresy próbujące zgadywać hasła.
+- `grep -r password /etc` atakujący zrobi po przejęciu maszyny. Zrób to pierwszy na swoim serwerze i usuń hasła z plików konfiguracyjnych.
 
 ## Sob: Kodowanie, kompresja i klucze SSH
 cel: Rozpoznajesz base64, ROT13, hexdump i archiwa, a także logujesz się kluczem SSH.
@@ -264,6 +340,29 @@ cel: Rozpoznajesz base64, ROT13, hexdump i archiwa, a także logujesz się klucz
   - po: Blok 3
 - otwarte: Gdzie zostaje klucz prywatny SSH, a gdzie trafia publiczny?
   - odpowiedź: Prywatny zostaje u Ciebie. Publiczny trafia na serwer do `~/.ssh/authorized_keys`.
+### Podpowiedzi
+- Blok 1
+  - kierunek: Rozpoznaj zapis po znakach: litery, cyfry i `=` na końcu to base64; zwykłe słowa z „przestawionymi” literami to ROT13.
+  - narzędzie: `base64 -d` i `tr` (zamiana liter).
+  - komenda: `base64 -d data.txt` oraz `cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'`
+  - rozwiązanie: Oba poziomy to odwrócenie zapisu bez klucza — wynik zawiera zdanie z hasłem.
+- Blok 2
+  - kierunek: To matrioszka: zrzut szesnastkowy, a w środku kolejne warstwy kompresji. Pracuj w osobnym katalogu i po każdym kroku pytaj `file`, co dostałeś.
+  - narzędzie: `xxd -r`, `file`, `gzip -d`, `bzip2 -d`, `tar xf`.
+  - komenda: `xxd -r data.txt > dane`, potem w kółko `file dane` → `mv` na właściwe rozszerzenie → rozpakowanie.
+  - rozwiązanie: gzip wymaga końcówki `.gz` (`mv dane dane.gz && gzip -d dane.gz`), bzip2 — `.bz2`, „POSIX tar archive” rozpakuj `tar xf`. Kończysz, gdy `file` pokaże „ASCII text”.
+- Blok 3
+  - kierunek: Zamiast hasła dostajesz klucz prywatny. Przenieś go na Kali i zaloguj się nim na następny poziom.
+  - narzędzie: `scp` (kopiowanie przez SSH), `chmod`, `ssh -i`.
+  - komenda: `scp -P 2220 bandit13@bandit.labs.overthewire.org:sshkey.private .`
+  - rozwiązanie: `chmod 600 sshkey.private`, potem `ssh -i sshkey.private bandit14@bandit.labs.overthewire.org -p 2220`. Zwróć uwagę: `scp` ma duże `-P`, a `ssh` małe `-p`.
+### Omówienie
+- Kodowanie (base64, ROT13, hex) nie chroni danych — odwróci je każdy bez klucza. Gdy coś „wygląda na zaszyfrowane”, najpierw sprawdź, czy nie jest tylko zakodowane.
+- `file` w pętli to sposób na każdą matrioszkę: nie zgadujesz formatu, tylko pytasz.
+- Klucz prywatny daje dostęp tak samo jak hasło. Kto go ma, ten się loguje.
+### Obrona
+- Nie trzymaj sekretów w base64 i nie nazywaj tego szyfrowaniem — w logach i repozytoriach to wciąż jawny tekst.
+- Klucze prywatne: uprawnienia `600`, hasło do klucza (passphrase), a na serwerze w `authorized_keys` tylko klucze, których używasz. Wyciekły klucz usuwasz z `authorized_keys` od razu.
 
 # Tydzień 2: Linux uprawnienia i procesy
 pojęcia: użytkownik i grupa, rwx, chmod (ósemkowo), chown, SUID, SGID, sticky bit, sudo, proces i PID, systemd, cron, netcat

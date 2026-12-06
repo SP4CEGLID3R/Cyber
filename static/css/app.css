@@ -497,3 +497,58 @@ body.focus-mode main { padding: 0; overflow: visible; }
 .q-score { list-style: none; padding: 0; margin: 0 0 var(--s4); display: grid; gap: var(--s2); font-size: var(--fs-md); }
 .q-missed { margin: 0; padding-left: 1.4rem; display: grid; gap: var(--s2); }
 .q-missed .status { font-size: var(--fs-xs); }
+
+/* ---------- etap 3b: komendy, słowniczek, lab ---------- */
+.cmdbox { margin: var(--s4) 0; padding: var(--s2) var(--s3) var(--s3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.cmdbox-h { font: 600 var(--fs-xs) var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: var(--s1); }
+.cmdbox .code { margin: var(--s2) 0; }
+.flagtab { width: 100%; border-collapse: collapse; margin-top: var(--s2); font-size: var(--fs-sm); }
+.flagtab th, .flagtab td { text-align: left; vertical-align: top; padding: var(--s1) var(--s2); border-top: 1px solid var(--border); }
+.flagtab th { width: 1%; white-space: nowrap; font-weight: 400; }
+.flagtab th code { font: 500 .85rem var(--mono); color: var(--code-fg); background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+.flagtab tr.ft-tool th code { color: var(--accent-text); }
+.flagtab tr.ft-tool td { color: var(--muted); }
+
+.gl { position: relative; border-bottom: 1px dotted var(--accent-text); cursor: help; }
+.gl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: max-content; max-width: min(34ch, 80vw);
+  padding: var(--s2) var(--s3); border: 1px solid var(--border2); border-radius: var(--radius); background: var(--panel2); color: var(--text);
+  font: 400 var(--fs-sm)/1.45 var(--sans); box-shadow: 0 8px 24px rgb(0 0 0 / .4); white-space: normal; }
+.gl:hover .gl-tip, .gl:focus .gl-tip { display: block; }
+.gl-full { color: var(--muted); font-size: var(--fs-sm); }
+
+.gl-modal .gl-tabs { margin-bottom: var(--s3); }
+.gl-search { width: 100%; margin-bottom: var(--s2); }
+.gl-list { margin: 0; max-height: 60vh; overflow-y: auto; }
+.gl-list dt { margin-top: var(--s3); }
+.gl-list dd { margin: var(--s1) 0 0; color: var(--text); }
+.gl-flags { margin: var(--s1) 0 0; padding-left: 1.1rem; font-size: var(--fs-sm); }
+.gl-week { margin: 0 0 var(--s2); font-size: var(--fs-md); }
+
+.hints { margin: var(--s4) 0; padding: var(--s3); border: 1px dashed var(--border2); border-radius: var(--radius); }
+.hints-h { font-weight: 700; font-size: var(--fs-sm); margin-bottom: var(--s2); }
+.hints-list { margin: 0 0 var(--s2); padding-left: 1.3rem; }
+.hints-list li { margin: var(--s1) 0; }
+.hl-label { display: inline-block; font: 600 var(--fs-xs) var(--sans); text-transform: uppercase; letter-spacing: .04em; color: var(--accent-text); margin-right: var(--s1); }
+.hints-list li.hl-sol .hl-label { color: var(--warn); }
+.btn.hl-warn { border-color: color-mix(in srgb, var(--warn) 50%, var(--border2)); }
+
+.fx-legal { font-size: var(--fs-sm); color: var(--muted); border-left: 3px solid var(--warn); padding: var(--s1) var(--s3); margin: var(--s3) 0; }
+.btn.beside { padding: 0 var(--s1); min-height: 0; font-size: var(--fs-xs); vertical-align: baseline; }
+
+.qcard.inline { margin: var(--s4) 0; padding: var(--s3); border: 1px solid var(--border2); border-radius: var(--radius); background: var(--panel2); }
+.qcard.inline .q-text { font-size: var(--fs-md); }
+.qcard.inline .q-next { display: none; }
+.q-task { text-transform: none; }
+.task-done { margin: var(--s3) 0; font-size: var(--fs-sm); }
+code.nobr { white-space: nowrap; }
+.qcard.inline .q-actions:not(:has(> :not(.spacer):not(.q-next))) { display: none; }
+.cl-day { margin: var(--s4) 0 var(--s1); font: 600 var(--fs-xs) var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.cmdlist { list-style: none; margin: 0; padding: 0; }
+.cmdlist li { padding: var(--s1) 0 var(--s2); border-bottom: 1px solid var(--border); }
+.cmdlist .code { margin: var(--s1) 0; }
+.cmdlist .code pre { padding-top: var(--s2); padding-bottom: var(--s2); }
+.cl-ex { font-size: var(--fs-sm); color: var(--muted); }
+.cl-ex b { color: var(--text); font-family: var(--mono); font-weight: 500; }
+.cl-ex code { font-size: .85em; }
+.gl-list.flat { max-height: none; }

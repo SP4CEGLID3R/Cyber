@@ -22,8 +22,13 @@ Format:
     - …
     ### Pojęcia                        (opcjonalnie: „Termin — krótka definicja”, pokazywane przed lekcją)
     - …
-    ### Pytania                        (opcjonalnie: pytania otwarte/zamknięte/komendy — format w questions.py)
+    ### Pytania                        (opcjonalnie: pytania otwarte/zamknięte/komendy/zadania — format w questions.py)
     - zamknięte: …
+    ### Podpowiedzi                    (opcjonalnie, w labach: krok → kierunek / narzędzie / komenda / rozwiązanie)
+    - Blok 2
+      - kierunek: …
+    ### Omówienie                      (opcjonalnie: „co tu się stało i dlaczego to działa”, po ukończeniu)
+    ### Obrona                         (opcjonalnie: jak się przed tym bronić — perspektywa obrońcy)
 
 Piątek (NOTATKI + QUIZ) i niedziela (PORTFOLIO + PLAN) są generowane z danych tygodnia,
 chyba że plik zawiera dla nich własną sekcję. Brakujące „Rozgrzewka” i „Dziennik” dostają treść domyślną.
@@ -48,7 +53,10 @@ RES_RE = re.compile(r"^(?:(\w[\wąćęłńóśźż]*)\s*:\s*)?(.+?)\s*\|\s*(\S+)
 
 SPECIAL = {"źródła": "resources", "zrodla": "resources", "zapamiętaj": "remember", "zapamietaj": "remember",
            "zanotuj": "notes", "umiesz": "goals", "po tej lekcji umiesz": "goals", "pojęcia": "concepts",
-           "pojecia": "concepts", "kluczowe pojecia": "concepts", "pytania": "questions"}
+           "pojecia": "concepts", "kluczowe pojecia": "concepts", "pytania": "questions",
+           "podpowiedzi": "hints", "omowienie": "debrief", "obrona": "defense", "jak sie bronic": "defense"}
+HINT_LEVELS = {"kierunek": "kierunek", "narzedzie": "narzędzie", "technika": "narzędzie", "komenda": "komenda",
+               "rozwiazanie": "rozwiązanie"}
 RESOURCE_KINDS = {"film", "lab", "ćwiczenie", "artykuł", "kurs", "narzędzie", "książka", "docs", "ctf", "blog",
                   "strona", "podcast", "wideo"}
 
@@ -75,7 +83,7 @@ class LessonError(ValueError):
 
 def _new_day(title: str = "") -> dict:
     return {"title": title, "goal": "", "sections": [], "resources": [], "remember": [], "notes": [],
-            "goals": [], "concepts": [], "questions": []}
+            "goals": [], "concepts": [], "questions": [], "hints": [], "debrief": [], "defense": []}
 
 
 def parse_resource(text: str) -> dict:
@@ -96,12 +104,16 @@ def parse_day_body(lines: list[str], day: dict) -> dict:
     special: str | None = None
     last: list | None = None
     qlines: list[str] = []
+    hlines: list[str] = []
     for raw in lines:
         line = raw.rstrip()
         st = line.strip()
         m = SECTION_RE.match(st)
         if special == "questions" and not m:
             qlines.append(line)  # pytania mają własny parser (wcięcia, bloki kodu)
+            continue
+        if special == "hints" and not m:
+            hlines.append(line)
             continue
         if not line.strip():
             continue
@@ -141,12 +153,46 @@ def parse_day_body(lines: list[str], day: dict) -> dict:
             last = section["items"]
         else:
             raise LessonError(f"Nieoczekiwana linia: {st!r}")
+    if hlines:
+        day["hints"] = parse_hints(hlines)
     if qlines:
         try:
             day["questions"] = parse_questions(qlines)
         except QuestionError as e:
             raise LessonError(str(e)) from None
     return day
+
+
+def parse_hints(lines: list[str]) -> list[dict]:
+    """`### Podpowiedzi`: krok (nazwa jak w sekcji kroku), pod nim poziomy odsłaniane po kolei:
+    kierunek → narzędzie → komenda → rozwiązanie."""
+    out: list[dict] = []
+    cur: dict | None = None
+    for raw in lines:
+        if not raw.strip():
+            continue
+        m = re.match(r"^(\s*)[-*+]\s+(.*)$", raw.replace("\t", "    "))
+        if not m:
+            if cur and cur["levels"] and raw.startswith(" "):
+                cur["levels"][-1]["text"] += " " + raw.strip()
+                continue
+            raise LessonError(f"Podpowiedzi: nieoczekiwana linia {raw.strip()!r}")
+        indent, text = len(m.group(1)), m.group(2).strip()
+        if indent == 0:
+            cur = {"label": text.rstrip(":"), "levels": []}
+            out.append(cur)
+            continue
+        if cur is None:
+            raise LessonError(f"Podpowiedzi: poziom bez kroku {text!r}")
+        k, _, v = text.partition(":")
+        level = HINT_LEVELS.get(_norm(k))
+        if not level or not v.strip():
+            raise LessonError(f"Podpowiedź musi zaczynać się od „kierunek:”, „narzędzie:”, „komenda:” albo „rozwiązanie:”: {text!r}")
+        cur["levels"].append({"level": level, "text": v.strip()})
+    for h in out:
+        if not h["levels"]:
+            raise LessonError(f"Podpowiedzi dla „{h['label']}” są puste")
+    return out
 
 
 def parse_lessons_text(text: str, source: str = "") -> dict:
@@ -398,6 +444,15 @@ def lesson_to_markdown(lesson: dict) -> str:
         if lesson.get(key):
             out.append(f"\n### {label}")
             out += [f"- {t}" for t in lesson[key]]
+    for key, label in (("debrief", "Omówienie"), ("defense", "Obrona")):
+        if lesson.get(key):
+            out.append(f"\n### {label}")
+            out += [f"- {t}" for t in lesson[key]]
+    if lesson.get("hints"):
+        out.append("\n### Podpowiedzi")
+        for hnt in lesson["hints"]:
+            out.append(f"- {hnt['label']}")
+            out += [f"  - {lv['level']}: {lv['text']}" for lv in hnt["levels"]]
     if lesson.get("questions"):
         out.append("\n### Pytania")
         out += questions_to_markdown(lesson["questions"])

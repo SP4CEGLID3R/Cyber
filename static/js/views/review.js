@@ -7,7 +7,7 @@ import { questionCard, rewardsBox } from '../quiz.js';
 import { renderInline } from '../md.js';
 import { h } from '../util.js';
 
-const GRADED = new Set(['closed', 'open', 'cmd', 'recall']);
+const GRADED = new Set(['closed', 'open', 'cmd', 'recall', 'task']);
 const WEEK_ROUND = 15; // spokojna porcja — reszta w następnej rundzie
 
 export async function render(root, params) {

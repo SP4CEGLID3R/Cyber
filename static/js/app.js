@@ -2,6 +2,7 @@
 import { GET, onSummary, setEventHandler, setSummary, state } from './api.js';
 import { handleEvents, toast, toastError } from './fx.js';
 import { openCommit, openHelp, openJournal, openNewNote, runQuiz } from './modals.js';
+import { openGlossary } from './ref.js';
 import { initTimer, togglePause } from './timercore.js';
 import { h, isTyping } from './util.js';
 import * as today from './views/today.js';
@@ -80,6 +81,7 @@ function shortcuts(e) {
   if (isTyping(e)) return;
   const k = e.key;
   const inLesson = current.name === 'lekcja';
+  if (k === 'g') { e.preventDefault(); openGlossary(); return; } // słowniczek działa wszędzie, także w lekcji
   if (current.name === 'utrwal' && k !== '?') return; // sesja pytań ma własne klawisze (spacja, 1–4)
   if ((k === ' ' || e.code === 'Space') && document.querySelector('[data-space-owner]')) return; // spacja = „Pokaż odpowiedź”
   if (k === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(inLesson ? (current.params.get('day') || null) : null); }

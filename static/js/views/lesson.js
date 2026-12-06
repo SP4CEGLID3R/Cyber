@@ -6,6 +6,8 @@ import { releaseQuiet, setQuiet, sound, takeRewards, toastError } from '../fx.js
 import { openJournal } from '../modals.js';
 import { renderInline, renderMarkdown } from '../md.js';
 import { questionCard, rewardsBox } from '../quiz.js';
+import { addBesideButtons, besideButton, hintPanel, legalNote } from '../lab.js';
+import { cmdBox, commandsIn, decorateGlossary, glossaryUses, loadRef, setGlossaryWeek } from '../ref.js';
 import { nextStep, startSession, timerNow, togglePause } from '../timercore.js';
 import { callout, dayTypeBadge, debounce, fmtClock, h, isTyping, progressBar, statusBadge } from '../util.js';
 
@@ -43,6 +45,8 @@ export async function render(root, params) {
   let category = 'read';
   let rewardsEl = null;     // ramka nagród — budowana raz, przy pierwszym wejściu na ekran końcowy
   let card = null;          // aktywne pytanie sprawdzające (klawisze 1–4, spacja)
+  let glossSeg = new Map(); // indeks segmentu → hasła słowniczka użyte w nim pierwszy raz
+  const taskDone = new Map(); // zadania z labu rozwiązane w tej wizycie: qid → wpisana odpowiedź
   const opened = new Set();
   const closed = new Set();
 
@@ -153,6 +157,27 @@ export async function render(root, params) {
       // pytanie sprawdzające zaraz po kroku, którego dotyczy (pole „po:” w sekcji Pytania)
       inLessonQs().filter((q) => q.step_id === st.id).forEach((q) => segs.push({ st, si, ii: items.length - 1, n: items.length, q }));
     });
+    glossSeg = glossaryUses(segs.map((sg) => sg.text || ''));
+  }
+  const isLab = () => data && LAB_TYPES.has(data.day.type);
+
+  /** Tekst punktu lekcji: inline markdown + dymki słowniczka + „⧉ obok” przy linkach w labach. */
+  function richText(text, gloss) {
+    const el = decorateGlossary(renderInline(text), gloss);
+    el.querySelectorAll('code').forEach((c) => { if (c.textContent.length <= 24) c.classList.add('nobr'); }); // „ls -la” nie łamie się w pół
+    return isLab() ? addBesideButtons(el) : el;
+  }
+
+  /** Zadanie z labu: karta z polem odpowiedzi albo — gdy już rozwiązane — krótka linijka. */
+  function taskBlock(q) {
+    if (taskDone.has(q.id)) {
+      return h('div', { class: 'task-done' }, h('span', { class: 'status done' }, 'zadanie'), ' ', renderInline(q.text), ' → ', h('code', {}, taskDone.get(q.id)));
+    }
+    const c = questionCard(q, { ctx: 'lekcja', showLink: false, eyebrow: 'wpisz, co znalazłeś',
+      onDone: (r) => { if (r.grade === 'ok' || r.grade === 'partial' || r.grade === 'wrong') taskDone.set(q.id, c.el.querySelector('input').value || q.answer); },
+      onNext: () => {} });
+    c.el.classList.add('inline');
+    return c.el;
   }
 
   const savePos = debounce(() => {
@@ -239,6 +264,8 @@ export async function render(root, params) {
         allDone() ? statusBadge('done') : (done || saved ? statusBadge('doing', { done, total: steps().length }) : statusBadge('todo'))),
       h('h1', { class: 'fx-h1' }, (lesson && lesson.title) || day.title),
       h('p', { class: 'fx-meta' }, `~${day.minutes} min · ${steps().length} ${steps().length === 1 ? 'krok' : 'kroki'} · ${N} segmentów${q ? ` · ${q} pyt. do utrwalenia` : ''}`));
+    const legal = legalNote(day, week);
+    if (legal) page.append(legal);
     if (goals.length) {
       page.append(h('h2', { class: 'fx-h2' }, 'Po tej lekcji będziesz umieć'),
         h('ul', { class: 'fx-goals' }, goals.map((g) => h('li', {}, renderInline(g)))));
@@ -272,7 +299,7 @@ export async function render(root, params) {
 
   function keysHint() {
     return h('p', { class: 'fx-keys' }, h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' segmenty · ', h('kbd', {}, 'spacja'), ' timer · ',
-      h('kbd', {}, 'n'), ' notatki · ', h('kbd', {}, 'Esc'), ' wyjście');
+      h('kbd', {}, 'n'), ' notatki · ', h('kbd', {}, 'g'), ' słowniczek · ', h('kbd', {}, 'Esc'), ' wyjście');
   }
 
   async function reloadNote() {
@@ -294,6 +321,7 @@ export async function render(root, params) {
       onNext: () => go(pos + 1),
     });
     const page = h('section', { class: 'fx-seg fx-qseg' }, card.el);
+    if (q.kind === 'task') { const hp = hintPanel(sg.st.id, sg.st.hints); if (hp) page.append(hp); }
     page.append(h('div', { class: 'fx-nav' },
       h('button', { class: 'btn ghost', onClick: () => go(pos - 1), 'aria-label': 'Poprzedni segment' }, '← Wstecz'),
       h('span', { class: 'spacer' }),
@@ -310,11 +338,15 @@ export async function render(root, params) {
         st.done ? h('span', { class: 'status done' }, 'zrobione') : null),
       h('h2', { class: 'fx-seg-title' }, st.text));
     const content = h('div', { class: 'fx-seg-body' });
-    if (text) content.append(h('p', { class: 'fx-seg-text' }, renderInline(text)));
+    if (text) content.append(h('p', { class: 'fx-seg-text' }, richText(text, glossSeg.get(pos - 1))));
     else content.append(h('p', { class: 'fx-seg-text' }, st.hint || REST_HINT[st.type] || 'Zrób ten krok i przejdź dalej.'));
     if (ii === 0 && st.link && !(text || '').includes(st.link)) {
-      content.append(h('p', { class: 'fx-seg-link' }, h('a', { href: st.link, target: '_blank', rel: 'noopener' }, '↗ Otwórz: ', st.link.replace(/^https?:\/\//, ''))));
+      content.append(h('p', { class: 'fx-seg-link' }, h('a', { href: st.link, target: '_blank', rel: 'noopener' }, '↗ Otwórz: ', st.link.replace(/^https?:\/\//, '')),
+        ' ', besideButton(st.link)));
     }
+    const cmds = text ? cmdBox(commandsIn([text])) : null;
+    if (cmds) content.append(cmds);
+    if (last) { const hp = hintPanel(st.id, st.hints); if (hp) content.append(hp); }
     page.append(content);
     const backBtn = h('button', { class: 'btn ghost', onClick: () => go(pos - 1), 'aria-label': 'Poprzedni segment' }, '← Wstecz');
     let nextBtn;
@@ -348,6 +380,13 @@ export async function render(root, params) {
     if (lesson && (lesson.remember || []).length) {
       page.append(callout('remember', 'Podsumowanie — zapamiętaj', h('ul', {}, lesson.remember.map((t) => h('li', {}, renderInline(t))))));
     }
+    // omówienie i obrona dopiero po zrobieniu labu — nie zdradzają rozwiązania wcześniej
+    if (finished && lesson && (lesson.debrief || []).length) {
+      page.append(callout('debrief', 'Omówienie — co tu się wydarzyło', h('ul', {}, lesson.debrief.map((t) => h('li', {}, renderInline(t))))));
+    }
+    if (finished && lesson && (lesson.defense || []).length) {
+      page.append(callout('defense', 'Obrona — jak się przed tym chronić', h('ul', {}, lesson.defense.map((t) => h('li', {}, renderInline(t))))));
+    }
     const q = data.questions || [];
     const nNote = q.filter((x) => x.kind === 'note').length;
     const weekly = day.type === 'notatki' && data.week && data.week.id;
@@ -377,6 +416,11 @@ export async function render(root, params) {
     }
     lessonCol.append(h('div', { class: 'fx-eyebrow' }, `Tydzień ${week.num} · ${day.weekday_label || ''} · ~${day.minutes} min`, ' ', dayTypeBadge(day.type, { [day.type]: tm })),
       h('h1', { class: 'fx-h1' }, (lesson && lesson.title) || day.title));
+    const legal = legalNote(day, week);
+    if (legal) lessonCol.append(legal);
+    const flat = steps().flatMap((st) => st.lesson || []);
+    const glossList = glossaryUses(flat);
+    const offsets = []; steps().reduce((a, st, i) => { offsets[i] = a; return a + (st.lesson || []).length; }, 0);
     const goals = goalsOf(lesson);
     if (goals.length) lessonCol.append(h('ul', { class: 'fx-goals compact' }, goals.map((g) => h('li', {}, renderInline(g)))));
     steps().forEach((st, i) => {
@@ -396,9 +440,15 @@ export async function render(root, params) {
       const li = h('li', { class: `fx-step ${st.done ? 'done' : ''} ${isCur ? 'current' : ''} ${open ? 'open' : ''}` }, head);
       if (open) {
         const inner = h('div', { class: 'fx-step-body' });
-        if ((st.lesson || []).length) inner.append(h('ol', { class: 'fx-items' }, st.lesson.map((t) => h('li', {}, renderInline(t)))));
+        if ((st.lesson || []).length) inner.append(h('ol', { class: 'fx-items' }, st.lesson.map((t, k) => h('li', {}, richText(t, glossList.get(offsets[i] + k))))));
         else inner.append(h('p', { class: 'fx-hint' }, st.hint || REST_HINT[st.type] || 'Zrób ten krok i odhacz go.'));
-        if (st.link) inner.append(h('p', {}, h('a', { href: st.link, target: '_blank', rel: 'noopener' }, '↗ ', st.link)));
+        if (st.link) inner.append(h('p', {}, h('a', { href: st.link, target: '_blank', rel: 'noopener' }, '↗ ', st.link), ' ', besideButton(st.link)));
+        const cmds = cmdBox(commandsIn(st.lesson || []), { title: 'Komendy w tym kroku' });
+        if (cmds) inner.append(cmds);
+        const tasks = inLessonQs().filter((x) => x.step_id === st.id && x.kind === 'task');
+        tasks.forEach((x) => inner.append(taskBlock(x)));
+        const hp = hintPanel(st.id, st.hints);
+        if (hp) inner.append(hp);
         if (isCur && !st.done) {
           const b = h('button', { class: 'btn small fx-done', onClick: async () => { await setStepDone(st, true, b); draw(); } }, '✓ Zrobione, dalej');
           inner.append(b);
@@ -503,7 +553,8 @@ export async function render(root, params) {
   } catch (_) { /* notatnik utworzy plik przy pierwszym zapisie */ }
 
   try {
-    data = await GET(`/api/day/${encodeURIComponent(dayId)}`);
+    [data] = await Promise.all([GET(`/api/day/${encodeURIComponent(dayId)}`), loadRef()]);
+    setGlossaryWeek(data.week && data.week.id);
     buildSegments();
     category = LAB_TYPES.has(data.day.type) ? 'lab' : 'read';
     const lv = (state.summary && state.summary.settings && state.summary.settings.lesson_view) || {};
@@ -528,6 +579,7 @@ export async function render(root, params) {
     savePos.flush();
     if (ta.value !== lastSaved) save();
     releaseQuiet(); // nagrody bez ekranu końcowego nie przepadają
+    setGlossaryWeek(null);
     window.removeEventListener('cq:tick', onTick);
     window.removeEventListener('cq:refresh', onRefresh);
     window.removeEventListener('cq:focus-notes', onFocusNotes);

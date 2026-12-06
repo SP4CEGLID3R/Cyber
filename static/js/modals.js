@@ -211,7 +211,7 @@ export async function openNewNote({ onCreated, folder = null, planDay = null } =
 
 // ------------------------------------------------------------ pomoc
 export function openHelp() {
-  const rows = [['spacja', 'start / pauza timera (bez aktywnego timera: start sesji dnia „Dziś”)'], ['d', 'ekran Dziś'], ['l', 'lekcja dnia (tryb skupienia, Esc = wyjście)'], ['n', 'nowa notatka (w lekcji: przejdź do notatnika)'],
+  const rows = [['spacja', 'start / pauza timera (bez aktywnego timera: start sesji dnia „Dziś”)'], ['d', 'ekran Dziś'], ['l', 'lekcja dnia (tryb skupienia, Esc = wyjście)'], ['n', 'nowa notatka (w lekcji: przejdź do notatnika)'], ['g', 'słowniczek i ściąga tygodnia (wyszukiwarka)'],
     ['t', 'timer'], ['p', 'plan'], ['j', 'dziennik po sesji'], ['q', 'quiz z notatek tygodnia'], ['?', 'ta pomoc'], ['Esc', 'zamknij okno'], ['Ctrl+S', 'w edytorze: zapisz od razu (i tak zapisuje się sam)']];
   const close = modal('Skróty klawiszowe', h('table', { class: 'entries' }, h('tbody', {}, rows.map(([k, d]) => h('tr', {}, h('td', { style: { width: '110px' } }, h('kbd', {}, k)), h('td', {}, d))))),
     { actions: [h('button', { class: 'btn solid', onClick: () => close() }, 'OK')] });

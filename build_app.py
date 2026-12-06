@@ -42,6 +42,7 @@ def main() -> None:
     data = [
         (APP_DIR / "static", "static"),
         (APP_DIR / "cyberquest" / "lessons", "cyberquest/lessons"),
+        (APP_DIR / "cyberquest" / "reference", "cyberquest/reference"),  # słowniczek i opisy flag
     ]
     icon = APP_DIR / "static" / "icons" / ("icon-512.png")
     debug = "--debug" in sys.argv  # wersja z konsolą: widać logi i błędy

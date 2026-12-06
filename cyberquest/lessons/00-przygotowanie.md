@@ -270,6 +270,26 @@ cel: Masz Kali Linux w maszynie wirtualnej i snapshot, do którego wrócisz po k
   - wyjaśnienie: KVM to hiperwizor wbudowany w jądro Linuxa. Rozwiązanie opisuje ArchWiki (VirtualBox → „KVM”).
 - otwarte: Skąd i co wolno Ci atakować?
   - odpowiedź: Tylko z maszyny wirtualnej i tylko cele, na które masz zgodę: laby, CTF-y i własne maszyny.
+- zadanie: Otwórz ustawienia maszyny Kali → Sieć → Karta 1. Jaki tryb sieci jest ustawiony?
+  - odpowiedź: NAT
+  - format: nazwa trybu tak, jak pokazuje VirtualBox (np. „Mostkowana karta sieciowa”)
+  - wyjaśnienie: NAT oznacza, że Kali wychodzi do internetu przez Twój komputer, ale urządzenia w Twojej sieci domowej go nie widzą. Na start to bezpieczny wybór.
+  - po: Krok 2
+### Podpowiedzi
+- Krok 1
+  - kierunek: Jeśli maszyna nie startuje, winny jest zwykle moduł jądra albo inny hiperwizor, a nie sama Kali.
+  - narzędzie: `uname -r` (wersja jądra) i ArchWiki, sekcja VirtualBox → KVM.
+  - komenda: `sudo pacman -S virtualbox virtualbox-host-dkms linux-cachyos-headers`, potem restart komputera.
+  - rozwiązanie: Nagłówki jądra muszą pasować do `uname -r`. Gdy VT-x/AMD-V jest „zajęte”, KVM trzyma wirtualizację — zrób to, co opisuje ArchWiki (wyłączenie modułu KVM na czas pracy z VirtualBoxem). Brak opcji 64-bit = wirtualizacja wyłączona w UEFI.
+- Krok 2
+  - kierunek: Obraz z kali.org jest gotową maszyną — nie instalujesz systemu, tylko go importujesz.
+  - narzędzie: `7z` do rozpakowania, potem plik `.vbox`.
+  - komenda: `7z x kali-linux-*.7z`
+  - rozwiązanie: Po rozpakowaniu kliknij dwa razy plik `.vbox` (albo Maszyna → Dodaj). Zaloguj się `kali` / `kali` i od razu zmień hasło (`passwd`).
+### Omówienie
+- Masz osobne laboratorium: wszystko, co zepsujesz albo uruchomisz w Kali, zostaje w maszynie wirtualnej.
+- Snapshot „czysty” to Twój przycisk „cofnij” — wracasz do niego po każdej poważnej awarii.
+- Domyślne hasło `kali` zna cały świat. Zmieniasz je od razu — to ta sama zasada, którą później będziesz wykorzystywać na celach (domyślne hasła).
 
 ## Sob: Konta i społeczności
 cel: Masz konta na platformach do nauki, zabezpieczone 2FA, i wiesz, gdzie pytać o pomoc.

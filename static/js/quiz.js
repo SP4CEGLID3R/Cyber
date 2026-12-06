@@ -1,12 +1,14 @@
 // Karta pytania: jedno pytanie na ekran, wspólna dla sesji utrwalania i pytań sprawdzających w lekcji.
 // Rodzaje: closed (wybór, od razu wyjaśnienie), open (pokaż odpowiedź + samoocena), cmd (wpisz komendę),
-// note (punkt „Zanotuj” — odpowiedź trafia do notatki lekcji), recall (powtórka tygodnia: Twoja notatka).
+// note (punkt „Zanotuj” — odpowiedź trafia do notatki lekcji), recall (powtórka tygodnia: Twoja notatka),
+// task (zadanie z labu: wpisz to, co znalazłeś — port, plik, ścieżkę; od razu sprawdzane, z podpowiedzią o formacie).
 import { POST, state } from './api.js';
 import { celebrateRewards } from './fx.js';
 import { codeBlock, renderInline, renderMarkdown } from './md.js';
+import { cmdBox } from './ref.js';
 import { h, isTyping, progressBar } from './util.js';
 
-export const KIND_LABEL = { closed: 'Pytanie zamknięte', open: 'Pytanie otwarte', cmd: 'Komenda', note: 'Zanotuj', recall: 'Z pamięci' };
+export const KIND_LABEL = { closed: 'Pytanie zamknięte', open: 'Pytanie otwarte', cmd: 'Komenda', note: 'Zanotuj', recall: 'Z pamięci', task: 'Zadanie z labu' };
 const GRADES = [
   ['wrong', '✗', 'Nie wiedziałem'],
   ['partial', '~', 'Częściowo'],
@@ -28,6 +30,14 @@ export function normCmd(s) {
 }
 const caseFree = (cmd) => { const f = cmd.split(' ')[0].toLowerCase(); return /^[a-z]+-[a-z]+$/.test(f) || WIN_CMDS.has(f); };
 /** To samo sprawdzenie co na serwerze (questions.check_cmd): prompt pomijany, Windows bez rozróżniania liter. */
+/** Zadanie z labu (jak questions.check_task): bez cudzysłowów, „./” i wielkości liter. */
+export function normTask(s) {
+  return String(s || '').trim().replace(/^[`'"„”“ ]+|[`'"„”“ ]+$/g, '').trim().replace(/^\.\//, '').replace(/\s+/g, ' ').toLowerCase();
+}
+export function checkTask(q, given) {
+  const g = normTask(given);
+  return !!g && [q.answer, ...(q.accept || [])].some((t) => g === normTask(t));
+}
 export function checkCmd(q, given) {
   const g = normCmd(given);
   if (!g) return false;
@@ -159,7 +169,7 @@ export function questionCard(q, { ctx = 'utrwalenie', onDone = () => {}, onNext 
       let r = null;
       try { r = await send(ok ? 'ok' : 'wrong', input.value, input); } catch (err) { fb.append(h('p', { class: 'q-err' }, `⚠ ${err.message}`)); }
       if (ok) {
-        feedback('ok', '✓ Dobrze.', q.explain ? h('p', {}, renderInline(q.explain)) : null, link());
+        feedback('ok', '✓ Dobrze.', q.explain ? h('p', {}, renderInline(q.explain)) : null, cmdBox([q.answer], { title: 'Co znaczą części komendy' }), link());
         finish('ok', r);
         nextButton();
       } else {
@@ -168,7 +178,8 @@ export function questionCard(q, { ctx = 'utrwalenie', onDone = () => {}, onNext 
           try { await send('ok', input.value, e.currentTarget); } catch (_) { /* ignore */ }
           feedback('ok', '✓ Zaliczone jako poprawne.', q.explain ? h('p', {}, renderInline(q.explain)) : null, link());
         } }, 'Moja też jest poprawna');
-        feedback('bad', '✗ Wzorcowa komenda:', codeBlock(q.answer, { kind: 'cmd' }),
+        const ex = cmdBox([q.answer], { title: 'Wzorcowa komenda' });
+        feedback('bad', '✗ Nie tym razem.', ex || codeBlock(q.answer, { kind: 'cmd' }),
           (q.accept || []).length ? h('p', { class: 'small muted' }, `Też dobre: ${q.accept.join(' · ')}`) : null,
           q.explain ? h('p', {}, renderInline(q.explain)) : null, link(), mine);
         finish('wrong', r);
@@ -179,6 +190,58 @@ export function questionCard(q, { ctx = 'utrwalenie', onDone = () => {}, onNext 
     body.append(h('div', { class: 'q-cmdrow' }, h('span', { class: 'q-prompt mono', 'aria-hidden': 'true' }, '$'), input));
     actions.append(h('span', { class: 'spacer' }), h('button', { class: 'btn solid', onClick: check }, 'Sprawdź ', h('kbd', {}, 'Enter')));
     setTimeout(() => input.focus({ preventScroll: true }), 0);
+    return {
+      el,
+      answered: () => done,
+      key(e) {
+        if (done && !isTyping(e) && (e.key === 'Enter' || e.key === 'ArrowRight')) { onNext(); return true; }
+        return false;
+      },
+    };
+  }
+
+  // ---------- zadanie z labu: wpisz to, co znalazłeś ----------
+  if (q.kind === 'task') {
+    let tries = 0;
+    const input = h('input', { class: 'q-cmd q-task mono', type: 'text', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off',
+      placeholder: ((q.format || '').match(/np\.\s*([^)]+)/) || [])[1] ? `np. ${q.format.match(/np\.\s*([^)]+)/)[1].trim()}`.slice(0, 60) : 'Twoja odpowiedź', 'aria-label': 'Twoja odpowiedź',
+      'aria-describedby': `fmt-${q.id}` });
+    const fmt = h('p', { class: 'q-hint', id: `fmt-${q.id}` }, 'Format: ', q.format ? renderInline(q.format) : 'krótka odpowiedź (bez zdań)');
+    const giveUp = h('button', { class: 'btn text small', hidden: true, onClick: async () => {
+      if (done || busy) return;
+      let r = null;
+      try { r = await send('wrong', input.value, giveUp); } catch (err) { fb.append(h('p', { class: 'q-err' }, `⚠ ${err.message}`)); }
+      input.readOnly = true;
+      feedback('bad', 'Odpowiedź:', h('p', {}, h('code', {}, q.answer)), q.explain ? h('p', {}, renderInline(q.explain)) : null, link());
+      finish('wrong', r);
+      nextButton();
+    } }, 'Pokaż odpowiedź');
+    const check = async () => {
+      if (done || busy) return;
+      if (!input.value.trim()) { input.focus(); return; }
+      if (!checkTask(q, input.value)) {
+        tries += 1;
+        input.classList.remove('bad'); void input.offsetWidth; input.classList.add('bad');
+        feedback('bad', `✗ Nie zgadza się${tries > 1 ? ` (próba ${tries})` : ''}.`,
+          h('p', {}, 'Sprawdź jeszcze raz w labie. ', q.format ? ['Oczekiwany format: ', renderInline(q.format), '.'] : 'Wpisz samą wartość, bez zdania.'));
+        giveUp.hidden = false;
+        input.select();
+        return;
+      }
+      const grade = tries ? 'partial' : 'ok';
+      input.readOnly = true;
+      input.classList.remove('bad'); input.classList.add('ok');
+      let r = null;
+      try { r = await send(grade, input.value, input); } catch (err) { fb.append(h('p', { class: 'q-err' }, `⚠ ${err.message}`)); }
+      feedback('ok', '✓ Zgadza się.', q.explain ? h('p', {}, renderInline(q.explain)) : null, link());
+      giveUp.remove();
+      finish(grade, r);
+      nextButton();
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (done) onNext(); else check(); } });
+    body.append(h('div', { class: 'q-cmdrow' }, h('span', { class: 'q-prompt mono', 'aria-hidden': 'true' }, '›'), input), fmt);
+    actions.append(giveUp, h('span', { class: 'spacer' }), h('button', { class: 'btn solid', onClick: check }, 'Sprawdź ', h('kbd', {}, 'Enter')));
+    el.removeAttribute('data-space-owner');
     return {
       el,
       answered: () => done,

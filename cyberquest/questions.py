@@ -19,6 +19,7 @@
 
    Rodzaje: `otwarte` (pokaż odpowiedź + samoocena), `zamknięte` (poprawne opcje z `*` na końcu,
    wyjaśnienie po odpowiedzi), `komenda` (wpisujesz komendę, sprawdzenie od razu).
+   `zadanie` (pole odpowiedzi w labie: port, nazwa pliku…; `format:` podpowiada, jak ją zapisać).
    `po: <nazwa kroku>` wstawia pytanie do lekcji zaraz po tym kroku (pytanie sprawdzające).
 2. Punkty „Zanotuj” — pytania otwarte, których odpowiedź zapisuje się w notatce lekcji.
 """
@@ -29,10 +30,11 @@ import hashlib
 import re
 import unicodedata
 
-KINDS = {"otwarte": "open", "zamkniete": "closed", "komenda": "cmd"}
-SUBKEYS = {"wyjasnienie": "explain", "odpowiedz": "answer", "po": "after", "kod": "code", "akceptuj": "accept"}
-KIND_LABEL = {"open": "otwarte", "closed": "zamknięte", "cmd": "komenda"}
-SUB_LABEL = {"answer": "odpowiedź", "accept": "akceptuj", "explain": "wyjaśnienie", "after": "po"}
+KINDS = {"otwarte": "open", "zamkniete": "closed", "komenda": "cmd", "zadanie": "task"}
+SUBKEYS = {"wyjasnienie": "explain", "odpowiedz": "answer", "po": "after", "kod": "code", "akceptuj": "accept",
+           "format": "format"}
+KIND_LABEL = {"open": "otwarte", "closed": "zamknięte", "cmd": "komenda", "task": "zadanie"}
+SUB_LABEL = {"answer": "odpowiedź", "accept": "akceptuj", "format": "format", "explain": "wyjaśnienie", "after": "po"}
 
 ITEM_RE = re.compile(r"^(\s*)[-*+]\s+(.*)$")
 KEY_RE = re.compile(r"^([^\W\d_][\w ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]*?)\s*:\s*(.*)$")
@@ -88,9 +90,9 @@ def parse_questions(lines: list[str]) -> list[dict]:
         if indent == 0:
             kind = KINDS.get(_norm(km.group(1))) if km else None
             if not kind:
-                raise QuestionError(f"Pytanie musi zaczynać się od „otwarte:”, „zamknięte:” albo „komenda:”: {text!r}")
+                raise QuestionError(f"Pytanie musi zaczynać się od „otwarte:”, „zamknięte:”, „komenda:” albo „zadanie:”: {text!r}")
             q = {"kind": kind, "text": km.group(2).strip(), "options": [], "correct": [], "answer": "", "accept": [],
-                 "explain": "", "after": "", "code": "", "_last": "text"}
+                 "explain": "", "after": "", "code": "", "format": "", "_last": "text"}
             out.append(q)
             continue
         if q is None:
@@ -128,7 +130,7 @@ def _append(q: dict, text: str) -> None:
     last = q.get("_last")
     if last == "option" and q["options"]:
         q["options"][-1] += " " + text
-    elif last in ("text", "answer", "explain", "after"):
+    elif last in ("text", "answer", "explain", "after", "format"):
         q[last] = f"{q[last]} {text}".strip()
 
 
@@ -151,7 +153,7 @@ def questions_to_markdown(questions: list[dict]) -> list[str]:
         out.append(f"- {KIND_LABEL[q['kind']]}: {q['text']}")
         for i, o in enumerate(q.get("options", [])):
             out.append(f"  - {o.replace('*', chr(92) + '*') if o.endswith('*') else o}{' *' if i in q.get('correct', []) else ''}")
-        for key in ("answer", "explain", "after"):
+        for key in ("answer", "format", "explain", "after"):
             if q.get(key):
                 out.append(f"  - {SUB_LABEL[key]}: {q[key]}")
         if q.get("accept"):
@@ -194,7 +196,7 @@ def build(lesson: dict | None, steps: list[dict], day_id: str) -> list[dict]:
     for t in lesson.get("notes", []):
         out.append({"id": qid(day_id, t), "day_id": day_id, "source": "zanotuj", "kind": "note", "text": t,
                     "options": [], "correct": [], "answer": "", "accept": [], "explain": "", "after": "", "code": "",
-                    "step_id": None})
+                    "format": "", "step_id": None})
     return out
 
 
@@ -225,6 +227,18 @@ def check_cmd(q: dict, given: str) -> bool:
         if g == t or g.lower() == t.lower() and _case_insensitive(t):
             return True
     return False
+
+
+def norm_task(s: str) -> str:
+    """Odpowiedź do zadania w labie (port, nazwa pliku, usługa): bez cudzysłowów, „./” i wielkości liter."""
+    s = s.strip().strip("`'\"„”“ ").strip()
+    s = re.sub(r"^\./", "", s)
+    return re.sub(r"\s+", " ", s).lower()
+
+
+def check_task(q: dict, given: str) -> bool:
+    g = norm_task(given)
+    return bool(g) and any(g == norm_task(t) for t in [q.get("answer", "")] + list(q.get("accept", [])))
 
 
 def _case_insensitive(cmd: str) -> bool:
