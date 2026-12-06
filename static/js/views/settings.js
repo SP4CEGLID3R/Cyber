@@ -32,10 +32,10 @@ export async function render(root) {
   const onInstallable = () => { installBtn.disabled = false; };
   window.addEventListener('cq:installable', onInstallable);
   const isLinux = (state.meta && state.meta.platform) === 'Linux';
-  const goalIn = h('input', { type: 'number', min: 10, max: 600, step: 5, value: s.daily_goal_minutes ?? 60, 'aria-label': 'Cel dzienny w minutach',
+  const goalIn = h('input', { type: 'number', min: 10, max: 600, step: 5, style: { width: '6rem', flex: '0 0 auto' }, value: s.daily_goal_minutes ?? 60, 'aria-label': 'Cel dzienny w minutach',
     onChange: () => put({ daily_goal_minutes: Number(goalIn.value) }).then(() => toast('Zapisano cel dzienny', { icon: '🎯', timeout: 1500 })) });
   const exams = ((state.meta && state.meta.certs) || []).map((c) => {
-    const inp = h('input', { type: 'date', value: (s.exam_dates || {})[c.id] || '', 'aria-label': `Data egzaminu ${c.name}`,
+    const inp = h('input', { type: 'date', style: { width: '12rem', flex: '0 0 auto' }, value: (s.exam_dates || {})[c.id] || '', 'aria-label': `Data egzaminu ${c.name}`,
       onChange: () => put({ exam_dates: { [c.id]: inp.value } }).then(() => toast(inp.value ? 'Zapisano datę egzaminu' : 'Usunięto datę egzaminu', { icon: '🎓', timeout: 1500 })) });
     return h('div', { class: 'row', style: { padding: '.4rem 0' } }, h('span', { style: { flex: 1 } }, h('b', {}, c.name), h('span', { class: 'tiny muted' }, ` · w planie: tydzień ${c.week}`)), inp);
   });
