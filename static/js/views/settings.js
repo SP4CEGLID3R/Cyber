@@ -2,6 +2,7 @@
 import { GET, POST, PUT, state } from '../api.js';
 import { askNotifications, confetti, glitch, notify, sound, toast, toastError } from '../fx.js';
 import { debounce, h } from '../util.js';
+import { ask } from '../modals.js';
 
 export async function render(root) {
   const s = await GET('/api/settings');
@@ -59,7 +60,7 @@ export async function render(root) {
             try { const r = await POST('/api/system/install-desktop'); toast(h('div', {}, h('b', {}, 'Dodano do menu KDE'), h('div', { class: 'tiny mono' }, r.path)), { icon: '🐧' }); } catch (e) { toastError(e.message); }
           } }, '🐧 Dodaj do menu KDE (.desktop)') : null,
           h('button', { class: 'btn small danger', title: 'Zatrzymuje lokalny serwer (np. uruchomiony z menu KDE)', onClick: async () => {
-            if (!confirm('Zamknąć serwer Cyber Quest? Aplikację uruchomisz ponownie z menu lub komendą python app.py.')) return;
+            if (!await ask('Zamknąć serwer Cyber Quest? Aplikację uruchomisz ponownie z menu lub komendą python app.py.')) return;
             try { await POST('/api/system/shutdown'); } catch (_) { /* serwer już się zamyka */ }
             document.getElementById('view').innerHTML = '<div class="empty">Serwer zatrzymany. Możesz zamknąć tę kartę.</div>';
           } }, '⏻ Zamknij serwer'))),

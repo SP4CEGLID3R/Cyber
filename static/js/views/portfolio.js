@@ -2,6 +2,7 @@
 import { GET, PUT } from '../api.js';
 import { confetti, sound, toastError } from '../fx.js';
 import { debounce, h, sortable, todayIso, uid } from '../util.js';
+import { ask } from '../modals.js';
 
 const STATUSES = [['todo', 'Do zrobienia'], ['doing', 'W toku'], ['done', 'Gotowe']];
 
@@ -41,7 +42,7 @@ export async function render(root) {
           h('div', { class: 'pf-row' }, field('title', { class: 'inline title-input', placeholder: 'Nazwa elementu' }), seg),
           h('div', { class: 'pf-row2' }, field('link', { type: 'url', placeholder: '🔗 https://…' }), field('date', { type: 'date' }),
             it.link ? h('a', { class: 'btn small ghost', href: it.link, target: '_blank', rel: 'noopener' }, '↗') : h('span'),
-            h('button', { class: 'iconbtn del', title: 'Usuń', onClick: () => { if (confirm(`Usunąć „${it.title}”?`)) { items.splice(items.indexOf(it), 1); touch(); draw(); } } }, '🗑')),
+            h('button', { class: 'iconbtn del', title: 'Usuń', onClick: async () => { if (await ask(`Usunąć „${it.title}”?`, { ok: 'Usuń', danger: true })) { items.splice(items.indexOf(it), 1); touch(); draw(); } } }, '🗑')),
           note)));
     });
     sortable(list, items, () => { touch(); draw(); });

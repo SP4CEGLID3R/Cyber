@@ -1,7 +1,7 @@
 // Ekran „Dziś”: jedna rzecz do zrobienia teraz.
 import { GET, POST, state } from '../api.js';
 import { sound, toast, toastError } from '../fx.js';
-import { openJournal } from '../modals.js';
+import { ask, openJournal } from '../modals.js';
 import { startSession, timerNow } from '../timercore.js';
 import { debounce, h } from '../util.js';
 import { renderInline } from '../md.js';
@@ -114,7 +114,7 @@ export async function render(root) {
       h('button', { class: 'btn ghost small', onClick: () => openJournal(day.id, day.title) }, '📓 Dziennik'),
       h('a', { class: 'btn ghost small', href: '#/timer?mode=free' }, '⏱ Tryb wolny'),
       h('button', { class: 'btn ghost small', title: 'Oznacza dzień jako ukończony bez odhaczania kroków', onClick: async () => {
-        if (!confirm('Oznaczyć cały dzień jako ukończony?')) return;
+        if (!await ask('Oznaczyć cały dzień jako ukończony?')) return;
         try { await POST(`/api/days/${day.id}`, { done: true }); load(); } catch (e) { toastError(e.message); }
       } }, '✓ Dzień zrobiony'),
       !s.paused ? h('button', { class: 'btn ghost small', title: 'Urlop/choroba: zamraża serię', onClick: async () => {

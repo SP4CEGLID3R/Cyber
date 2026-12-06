@@ -19,6 +19,34 @@ export function modal(title, body, { actions = [], wide = false, onClose } = {})
   return close;
 }
 
+/** Potwierdzenie w oknie aplikacji (zamiast window.confirm, które w niektórych miejscach jest zablokowane). */
+export function ask(message, { ok = 'Tak', cancel = 'Anuluj', danger = false } = {}) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (done) return; done = true; resolve(v); close(); };
+    const close = modal('Potwierdź', h('p', { style: { margin: 0 } }, message), {
+      actions: [h('button', { class: 'btn ghost', onClick: () => finish(false) }, cancel),
+        h('button', { class: `btn solid ${danger ? 'danger' : ''}`, onClick: () => finish(true) }, ok)],
+      onClose: () => { if (!done) { done = true; resolve(false); } },
+    });
+  });
+}
+
+/** Pytanie o tekst (zamiast window.prompt). Zwraca tekst albo null. */
+export function askText(message, value = '') {
+  return new Promise((resolve) => {
+    let done = false;
+    const inp = h('input', { type: 'text', value });
+    const finish = (v) => { if (done) return; done = true; resolve(v); close(); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(inp.value); } });
+    const close = modal(message, h('label', { class: 'field' }, inp), {
+      actions: [h('button', { class: 'btn ghost', onClick: () => finish(null) }, 'Anuluj'),
+        h('button', { class: 'btn solid', onClick: () => finish(inp.value) }, 'OK')],
+      onClose: () => { if (!done) { done = true; resolve(null); } },
+    });
+  });
+}
+
 // ------------------------------------------------------------ dziennik
 export function openJournal(dayId = '', dayTitle = '') {
   const key = `cq-journal-draft-${todayIso()}`;
@@ -129,7 +157,7 @@ export function openImport(onDone) {
     ? POST('/api/import/markdown', { text: ta.value, apply })
     : POST('/api/import/json', { data: ta.value, apply });
   const applyBtn = h('button', { class: 'btn solid', disabled: true, onClick: async () => {
-    if (lastKind === 'plan' && !confirm('To zastąpi CAŁY plan. Kontynuować? (kopia zapasowa powstaje przy każdym starcie)')) return;
+    if (lastKind === 'plan' && !await ask('To zastąpi CAŁY plan. Kontynuować? (kopia zapasowa powstaje przy każdym starcie)')) return;
     try { const r = await send(true); close(); toast(`Zaimportowano: ${describe(r)}`, { icon: '📥', color: 'var(--green)' }); onDone && onDone(); } catch (e) { toastError(e.message); }
   } }, '📥 Importuj');
   let lastKind = null;

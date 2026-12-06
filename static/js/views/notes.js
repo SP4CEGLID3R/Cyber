@@ -2,7 +2,7 @@
 import { GET, POST, PUT } from '../api.js';
 import { toast, toastError } from '../fx.js';
 import { renderMarkdown } from '../md.js';
-import { openNewNote } from '../modals.js';
+import { ask, askText, openNewNote } from '../modals.js';
 import { debounce, fmtDate, h } from '../util.js';
 
 let viewMode = (() => { try { return localStorage.getItem('cq-notes-mode') || 'split'; } catch (_) { return 'split'; } })();
@@ -26,7 +26,7 @@ export async function render(root, params) {
         h('div', { class: 'row' },
           h('button', { class: 'btn small solid', onClick: () => openNewNote({ onCreated: (p) => { loadTree(); openNote(p); } }) }, '＋ Notatka'),
           h('button', { class: 'btn small ghost', onClick: async () => {
-            const name = prompt('Nazwa nowego folderu (np. 50-Narzedzia):');
+            const name = await askText('Nazwa nowego folderu (np. 50-Narzedzia):');
             if (!name) return;
             try { await POST('/api/notes/folder', { path: name }); loadTree(); } catch (e) { toastError(e.message); }
           } }, '＋ Folder')),
@@ -144,7 +144,7 @@ export async function render(root, params) {
     });
     editorBox.append(h('div', { class: 'editor-bar' }, pathIn, dayIn, dl, seg, ind,
       h('button', { class: 'iconbtn del', title: 'Przenieś do kosza (.trash w vaulcie)', onClick: async () => {
-        if (!confirm(`Przenieść „${current.path}” do kosza vaulta?`)) return;
+        if (!await ask(`Przenieść „${current.path}” do kosza vaulta?`, { ok: 'Przenieś', danger: true })) return;
         try { await POST('/api/notes/delete', { path: current.path }); current = null; dirty = false; drawEditor(); loadTree(); loadTags(); toast('Przeniesiono do .trash', { icon: '🗑' }); } catch (e) { toastError(e.message); }
       } }, '🗑')), panes);
     refresh();

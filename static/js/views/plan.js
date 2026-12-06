@@ -1,7 +1,7 @@
 // Edytor planu: etapy → tygodnie → dni → kroki, przeciąganie, sprawdzian jako walka z bossem.
 import { GET, POST, PUT, state } from '../api.js';
 import { sound, toastError } from '../fx.js';
-import { modal, openImport } from '../modals.js';
+import { ask, askText, modal, openImport } from '../modals.js';
 import { startSession } from '../timercore.js';
 import { debounce, download, h, sortable, uid } from '../util.js';
 
@@ -90,8 +90,8 @@ export async function render(root) {
         h('span', { class: 'mono', style: { color: s.color, fontWeight: 800 } }, 'ETAP'), h('div', { style: { width: '4.5em' } }, inp(s, 'num', { type: 'number' })),
         h('div', { style: { flex: 1, minWidth: '200px', fontWeight: 700, fontSize: '1.1rem' } }, inp(s, 'title')),
         h('span', { class: 'chip', style: { '--c': s.color } }, `${Math.round(stagePct(s) * 100)}% dni`),
-        del('Usuń etap', () => {
-          if (!confirm(`Usunąć etap „${s.title}” razem z ${s.weeks.length} tygodniami?`)) return;
+        del('Usuń etap', async () => {
+          if (!await ask(`Usunąć etap „${s.title}” razem z ${s.weeks.length} tygodniami?`, { ok: 'Usuń', danger: true })) return;
           plan.stages.splice(selStage, 1); selStage = Math.max(0, selStage - 1); touch(); draw();
         }))));
     stageBox.append(h('div', { class: 'grid cols-2', style: { margin: '1rem 0' } }, bossCard(s), materialsCard(s)));
@@ -104,7 +104,7 @@ export async function render(root) {
       h('button', { class: 'btn small ghost', onClick: () => { openWeeks.clear(); drawStage(); } }, 'Zwiń')), list,
       h('button', { class: 'btn small', onClick: async () => {
         const num = Math.max(-1, ...plan.stages.flatMap((x) => x.weeks.map((w) => w.num ?? 0))) + 1;
-        const topic = prompt('Temat nowego tygodnia:', s.weeks.length ? s.weeks[s.weeks.length - 1].title : 'Nowy temat');
+        const topic = await askText('Temat nowego tygodnia:', s.weeks.length ? s.weeks[s.weeks.length - 1].title : 'Nowy temat');
         if (topic === null) return;
         try {
           const w = await GET(`/api/plan/template-week?num=${num}&topic=${encodeURIComponent(topic)}`);
@@ -185,7 +185,7 @@ export async function render(root) {
         isCurrent ? h('span', { class: 'chip', style: { '--c': 'var(--green)' } }, 'TERAZ') : null,
         h('span', { class: 'tiny muted mono' }, `${dd}/${w.days.length}`),
         h('div', { class: 'pill-progress', style: { '--c': s.color } }, h('div', { style: { width: `${w.days.length ? (dd / w.days.length) * 100 : 0}%` } })),
-        del('Usuń tydzień', () => { if (confirm(`Usunąć tydzień ${w.num} „${w.title}”?`)) { s.weeks.splice(s.weeks.indexOf(w), 1); structural(); } })));
+        del('Usuń tydzień', async () => { if (await ask(`Usunąć tydzień ${w.num} „${w.title}”?`, { ok: 'Usuń', danger: true })) { s.weeks.splice(s.weeks.indexOf(w), 1); structural(); } })));
     if (isOpen) {
       const canDo = h('textarea', { rows: 2, placeholder: 'Co umiem po tym tygodniu? (własnymi słowami)', value: w.can_do || '' });
       canDo.addEventListener('input', () => { w.can_do = canDo.value; touch(); });
@@ -227,7 +227,7 @@ export async function render(root) {
         h('span', { class: 'tiny muted mono' }, `${d.steps.length} kr. · ${mins} min`),
         h('a', { class: 'btn small ghost', title: 'Otwórz lekcję w trybie skupienia (z notatnikiem)', href: `#/lekcja?day=${encodeURIComponent(d.id)}&from=plan` }, '📖 Otwórz'),
         h('button', { class: `btn small ghost ${d.lesson_md ? 'green' : ''}`, title: 'Edytuj treść lekcji', onClick: () => editLesson(d) }, d.lesson_md ? '✏️ Edytuj ✓' : '✏️ Edytuj'), dchk,
-        del('Usuń dzień', () => { if (confirm(`Usunąć dzień „${d.title}”?`)) { w.days.splice(w.days.indexOf(d), 1); structural(); } })));
+        del('Usuń dzień', async () => { if (await ask(`Usunąć dzień „${d.title}”?`, { ok: 'Usuń', danger: true })) { w.days.splice(w.days.indexOf(d), 1); structural(); } })));
     if (isOpen) {
       const steps = h('div', { class: 'sortable' }, d.steps.map((st) => stepEl(w, d, st)));
       sortable(steps, d.steps, structural);
@@ -258,7 +258,7 @@ export async function render(root) {
       } catch (e) { toastError(e.message); }
     };
     const close = modal(`📖 Lekcja: ${d.title}`, body, { wide: true, actions: [
-      r.custom && r.has_default ? h('button', { class: 'btn ghost danger', onClick: () => { if (confirm('Przywrócić lekcję domyślną?')) save(''); } }, '↺ Przywróć domyślną') : null,
+      r.custom && r.has_default ? h('button', { class: 'btn ghost danger', onClick: async () => { if (await ask('Przywrócić lekcję domyślną?')) save(''); } }, '↺ Przywróć domyślną') : null,
       h('button', { class: 'btn ghost', onClick: () => close() }, 'Anuluj'),
       h('button', { class: 'btn solid', onClick: () => save(ta.value) }, '💾 Zapisz lekcję')].filter(Boolean) });
   }

@@ -4,6 +4,7 @@ import { toast, toastError } from '../fx.js';
 import { nextStep, startFree, startSession, stopTimer, timerNow, togglePause } from '../timercore.js';
 import { fmtClock, fmtDate, h, localInputToIso, ring, toLocalInput } from '../util.js';
 import { lessonSteps, resourceLinks } from '../lessonview.js';
+import { ask } from '../modals.js';
 
 const dayCache = new Map();
 async function dayPayload(id) {
@@ -66,7 +67,7 @@ export async function render(root, params) {
           h('button', { class: 'btn solid', style: { '--c': t.running ? 'var(--yellow)' : 'var(--green)' }, onClick: togglePause }, t.running ? '⏸ Pauza' : '▶ Wznów'),
           isSession ? h('button', { class: 'btn ghost', title: 'Odhacz bieżący krok i przejdź dalej', onClick: nextStep }, '⏭ Następny krok') : null,
           isSession && t.day_id ? h('a', { class: 'btn ghost', href: `#/lekcja?day=${encodeURIComponent(t.day_id)}`, title: 'Tylko lekcja i notatnik' }, '📖 Lekcja') : null,
-          h('button', { class: 'btn danger', onClick: () => { if (confirm('Zakończyć i zapisać czas?')) stopTimer(); } }, '⏹ Stop')));
+          h('button', { class: 'btn danger', onClick: async () => { if (await ask('Zakończyć i zapisać czas?', { ok: 'Zakończ' })) stopTimer(); } }, '⏹ Stop')));
       if (isSession) {
         stepList = h('ul', { class: 'steps' }, t.steps.map((s, i) => h('li', {
           class: `step st-${s.type} ${i < t.step_index ? 'done' : ''} ${i === t.step_index ? 'current' : ''}`,
@@ -151,7 +152,7 @@ export async function render(root, params) {
         h('td', {}, start), h('td', {}, min), h('td', {}, topic), h('td', { style: { minWidth: '220px' } }, day),
         h('td', { class: 'tiny muted' }, e.mode === 'session' ? 'sesja' : e.mode === 'free' ? 'wolny' : 'ręczny'),
         h('td', {}, h('button', { class: 'iconbtn del', title: 'Usuń wpis', onClick: async () => {
-          if (!confirm('Usunąć ten wpis czasu?')) return;
+          if (!await ask('Usunąć ten wpis czasu?', { ok: 'Usuń', danger: true })) return;
           try { await DEL(`/api/time/${e.id}`); drawEntries(); } catch (err) { toastError(err.message); }
         } }, '🗑')));
     }));
