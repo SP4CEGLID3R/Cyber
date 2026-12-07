@@ -12,7 +12,7 @@ cel: Rozumiesz, po co pivotować, i stawiasz tunele SSH.
 1. Dynamic (SOCKS) `ssh -D 1080 user@pivot` + proxychains: `proxychains nmap -sT 10.10.20.5`. Skonfiguruj `/etc/proxychains.conf`.
 2. Zapisz, kiedy używasz local, remote, a kiedy dynamic forward.
 ### Źródła
-- docs: HackTricks — Tunneling and Port Forwarding | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
+- docs: HackTricks — Tunneling and Port Forwarding | https://hacktricks.wiki/en/generic-hacking/tunneling-and-port-forwarding.html
 - lab: TryHackMe — Wreath (darmowa sieć) | https://tryhackme.com/room/wreath
 - narzędzie: proxychains-ng | https://github.com/rofl0r/proxychains-ng
 ### Zapamiętaj
@@ -52,7 +52,7 @@ cel: Przechodzisz sieć z pivotingiem od początku do końca.
 1. Zapisz diagram całej sieci i ścieżki ataku. Writeup z naciskiem na pivoting.
 ### Źródła
 - lab: TryHackMe — Wreath | https://tryhackme.com/room/wreath
-- docs: HackTricks — Pivoting | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
+- docs: HackTricks — Pivoting | https://hacktricks.wiki/en/generic-hacking/tunneling-and-port-forwarding.html
 - film: Wreath walkthrough (po próbie) | https://www.youtube.com/results?search_query=tryhackme+wreath+walkthrough
 ### Zapamiętaj
 - Wreath to najlepszy darmowy trening pivotingu — wrócisz do niego przed egzaminem.
@@ -69,7 +69,7 @@ cel: Sprawnie pracujesz w sieci za pivotem (transfer, skan, eksploatacja).
 1. Udostępnienie własnej usługi do sieci wewnętrznej (remote forward `-R`) na potrzeby reverse shella z hosta, który Cię nie widzi bezpośrednio.
 2. Zapisz pułapki: MTU/tun, timeouty, DNS przez proxy.
 ### Źródła
-- docs: HackTricks — Tunneling | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
+- docs: HackTricks — Tunneling | https://hacktricks.wiki/en/generic-hacking/tunneling-and-port-forwarding.html
 - narzędzie: proxychains-ng | https://github.com/rofl0r/proxychains-ng
 - lab: TryHackMe — Wreath | https://tryhackme.com/room/wreath
 ### Zapamiętaj
@@ -91,7 +91,7 @@ cel: Przechodzisz wieloetapową maszynę/sieć łącząc web, privesc i pivoting
 ### Źródła
 - lab: HTB — aktywne maszyny | https://app.hackthebox.com
 - film: IppSec — pivoting | https://ippsec.rocks
-- docs: HackTricks — Pivoting | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
+- docs: HackTricks — Pivoting | https://hacktricks.wiki/en/generic-hacking/tunneling-and-port-forwarding.html
 ### Zapamiętaj
 - Łączenie web + privesc + pivoting to realny pentest — i serce egzaminu PNPT/OSCP-podobnych.
 ### Zanotuj
@@ -147,7 +147,7 @@ cel: Uczysz się szybciej, analizując, gdzie i czemu tracisz czas.
 1. Zbuduj „listę rzeczy, o których zapominam” i trzymaj ją przy sobie na maszynach.
 ### Źródła
 - film: Typowe błędy na maszynach | https://www.youtube.com/results?search_query=common+mistakes+hackthebox+beginners
-- docs: HackTricks — pentesting ports | https://book.hacktricks.wiki/en/network-services-pentesting/index.html
+- docs: HackTricks — pentesting sieci (porty i usługi) | https://hacktricks.wiki/en/generic-methodologies-and-resources/pentesting-network/index.html
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Twoje własne błędy to najlepszy materiał do nauki — zapisuj je i zamieniaj w reguły.

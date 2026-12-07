@@ -278,7 +278,7 @@ cel: Masz labki zaliczone i raport jednej podatności o wysokim wpływie.
 ### Źródła
 - lab: PortSwigger — all labs | https://portswigger.net/web-security/all-labs
 - docs: PayloadsAllTheThings | https://github.com/swisskyrepo/PayloadsAllTheThings
-- docs: HackTricks — Web | https://book.hacktricks.wiki/en/pentesting-web/index.html
+- docs: HackTricks — Web | https://hacktricks.wiki/en/pentesting-web/web-vulnerabilities-methodology.html
 ### Zapamiętaj
 - SSRF i upload→RCE to podatności wysokiego wpływu — priorytet w polowaniu i w raporcie.
 ### Zanotuj
@@ -352,7 +352,7 @@ cel: Składasz podatności w pełny scenariusz zdalnego wykonania kodu.
 1. Oceń severity całego łańcucha (CVSS) i wpływ biznesowy.
 2. Zapisz, jak obrona każdego ogniwa przerywa łańcuch.
 ### Źródła
-- docs: HackTricks — Web pentesting | https://book.hacktricks.wiki/en/pentesting-web/index.html
+- docs: HackTricks — Web pentesting | https://hacktricks.wiki/en/pentesting-web/web-vulnerabilities-methodology.html
 - docs: PayloadsAllTheThings | https://github.com/swisskyrepo/PayloadsAllTheThings
 - docs: PortSwigger — all topics | https://portswigger.net/web-security/all-topics
 ### Zapamiętaj
@@ -387,13 +387,13 @@ projekt: Ściąga „Testowanie API” + writeup labów API
 ## Pon: REST API i OWASP API Top 10
 cel: Rozumiesz, jak testować API, i znasz 10 najczęstszych błędów API.
 ### Blok 1
-1. Przeczytaj [OWASP API Security Top 10](https://owasp.org/API-Security/). Zapisz 10 kategorii (BOLA, Broken Auth, BOPLA/mass assignment, ...).
+1. Przeczytaj [OWASP API Security Top 10](https://api-security.owasp.org/). Zapisz 10 kategorii (BOLA, Broken Auth, BOPLA/mass assignment, ...).
 2. Znajdź API celu: DevTools → Network → XHR/Fetch. Zidentyfikuj endpointy, metody, format (JSON).
 ### Blok 2
 1. Dokumentacja: poszukaj `/swagger`, `/openapi.json`, `/api-docs`. Jeśli jest — masz mapę całego API.
 2. Odtwórz żądania w Burp Repeater; zmieniaj metody (GET→PUT/DELETE), sprawdź, co API przyjmuje.
 ### Źródła
-- docs: OWASP API Security Top 10 | https://owasp.org/API-Security/
+- docs: OWASP API Security Top 10 | https://api-security.owasp.org/
 - lab: PortSwigger — API testing | https://portswigger.net/web-security/api-testing
 - lab: TryHackMe — API Security (darmowe pokoje) | https://tryhackme.com/room/owaspapisecuritytop105w
 ### Zapamiętaj
@@ -411,7 +411,7 @@ cel: Znajdujesz najczęstsze błędy API: autoryzacji obiektów i przypisania p�
 1. Mass assignment: dodaj do JSON pole `"isAdmin": true` albo `"role": "admin"` i sprawdź, czy API je przyjmie.
 2. Nadmiarowe dane w odpowiedzi: API zwraca pola, których UI nie pokazuje (hasła, tokeny, pola wewnętrzne).
 ### Źródła
-- docs: OWASP API — BOLA | https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/
+- docs: OWASP API — BOLA | https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/
 - docs: PortSwigger — API testing | https://portswigger.net/web-security/api-testing
 - docs: HackTricks — API | https://book.hacktricks.wiki/en/network-services-pentesting/pentesting-web/web-api-pentesting.html
 ### Zapamiętaj
@@ -468,7 +468,7 @@ cel: Masz labki API/JWT zaliczone i raport jednej podatności API.
 ### Źródła
 - lab: PortSwigger — API & JWT | https://portswigger.net/web-security/api-testing
 - docs: OWASP — JWT Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html
-- docs: OWASP API Security Top 10 | https://owasp.org/API-Security/
+- docs: OWASP API Security Top 10 | https://api-security.owasp.org/
 ### Zapamiętaj
 - API i JWT to rdzeń nowoczesnych aplikacji i mobilnych backendów — mocny temat na rozmowy i bug bounty.
 ### Zanotuj
@@ -540,7 +540,7 @@ cel: Składasz błędy API w scenariusz przejęcia konta/danych.
 ### Blok 2
 1. Oceń severity i wpływ. Zapisz, jak naprawa każdego ogniwa przerywa atak.
 ### Źródła
-- docs: OWASP API Security Top 10 | https://owasp.org/API-Security/
+- docs: OWASP API Security Top 10 | https://api-security.owasp.org/
 - docs: HackerOne — raporty API | https://hackerone.com/hacktivity
 - docs: HackTricks — API | https://book.hacktricks.wiki/en/network-services-pentesting/pentesting-web/web-api-pentesting.html
 ### Zapamiętaj
@@ -560,7 +560,7 @@ cel: Zamykasz blok podatności web i przygotowujesz się do rekonesansu i projek
 2. Lista tematów do powtórki przed rekonesansem (tydzień 21).
 ### Źródła
 - docs: PortSwigger — all topics | https://portswigger.net/web-security/all-topics
-- docs: OWASP API Security Top 10 | https://owasp.org/API-Security/
+- docs: OWASP API Security Top 10 | https://api-security.owasp.org/
 - docs: PayloadsAllTheThings | https://github.com/swisskyrepo/PayloadsAllTheThings
 ### Zapamiętaj
 - Po tygodniach 9–20 masz pełen przekrój OWASP Top 10 i API — to rdzeń bug bounty i rozmów o pracę.

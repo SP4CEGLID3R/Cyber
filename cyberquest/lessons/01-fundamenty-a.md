@@ -425,10 +425,10 @@ cel: Piszesz skrypt, który znajduje pliki SUID i katalogi zapisywalne dla wszys
 ### Blok 2
 1. Dodaj sekcję `sudo -l 2>/dev/null` i `cat /etc/crontab`.
 2. Zapisz wynik do pliku z datą: `./perm-audit.sh | tee audit-$(date +%F).txt`.
-3. Porównaj listę SUID z [GTFOBins](https://gtfobins.github.io) — które programy z Twojej listy tam są?
+3. Porównaj listę SUID z [GTFOBins](https://gtfobins.org) — które programy z Twojej listy tam są?
 4. Commit do repo `narzedzia` z README: co robi skrypt i przykład wyniku.
 ### Źródła
-- narzędzie: GTFOBins | https://gtfobins.github.io
+- narzędzie: GTFOBins | https://gtfobins.org
 - narzędzie: ShellCheck | https://www.shellcheck.net
 - artykuł: Basic Linux Privilege Escalation (g0tmi1k) | https://blog.g0tmi1k.com/2011/08/basic-linux-privilege-escalation/
 ### Zapamiętaj
@@ -575,7 +575,7 @@ cel: Wiesz, jak działa rozwiązywanie nazw, znasz typy rekordów i odpytujesz D
 4. Ćwiczenie dla pentestera: sprawdź rekordy TXT kilku dużych firm — znajdziesz SPF, weryfikacje usług (np. Google, Microsoft). Co zdradzają o używanych usługach?
 ### Źródła
 - lab: TryHackMe — DNS in Detail (darmowy) | https://tryhackme.com/room/dnsindetail
-- artykuł: How DNS works (komiks) | https://howdns.works
+- artykuł: How DNS works (komiks) | https://dnsimple.com/comics/how-dns-works/
 - docs: dig — strona man | https://linux.die.net/man/1/dig
 ### Zapamiętaj
 - A = IPv4, AAAA = IPv6, CNAME = alias, MX = poczta, TXT = tekst (SPF, weryfikacje), NS = serwery nazw, PTR = odwrotny.

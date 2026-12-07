@@ -30,7 +30,7 @@ cel: Zmuszasz agenta do nadużycia jego narzędzi.
 ### Źródła
 - repo: Damn Vulnerable LLM Agent | https://github.com/WithSecureLabs/damn-vulnerable-llm-agent
 - docs: OWASP — LLM06/LLM05 | https://genai.owasp.org
-- docs: HackTricks — web | https://book.hacktricks.wiki/en/pentesting-web/index.html
+- docs: HackTricks — web | https://hacktricks.wiki/en/pentesting-web/web-vulnerabilities-methodology.html
 ### Zapamiętaj
 - Narzędzia agenta to często stare API — klasyczne podatności (SQLi, IDOR) wracają przez LLM.
 - Agent działa jak „confused deputy”: wykonuje akcje z własnymi uprawnieniami na polecenie atakującego.

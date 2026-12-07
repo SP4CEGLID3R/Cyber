@@ -364,11 +364,11 @@ cel: Przechodzisz całą maszynę: skan, katalogi, obejście filtra uploadu, rev
 3. Sprawdź, jakie rozszerzenia są blokowane. Użyj Burpa albo ręcznie sprawdź `.php`, `.php3`, `.phtml`.
 ### Blok 2
 1. Wgraj reverse shell PHP (`/usr/share/webshells/php/php-reverse-shell.php`, zmień IP i port) z dozwolonym rozszerzeniem i wywołaj go.
-2. Eskalacja: `find / -perm -4000 2>/dev/null` → `systemctl` ma SUID → [GTFOBins: systemctl](https://gtfobins.github.io/gtfobins/systemctl/).
+2. Eskalacja: `find / -perm -4000 2>/dev/null` → `systemctl` ma SUID → [GTFOBins: systemctl](https://gtfobins.org/gtfobins/systemctl/).
 3. Zapisz cały łańcuch w writeupie.
 ### Źródła
 - lab: TryHackMe — Vulnversity | https://tryhackme.com/room/vulnversity
-- narzędzie: GTFOBins — systemctl | https://gtfobins.github.io/gtfobins/systemctl/
+- narzędzie: GTFOBins — systemctl | https://gtfobins.org/gtfobins/systemctl/
 - film: Vulnversity walkthrough (po samodzielnej próbie) | https://www.youtube.com/results?search_query=tryhackme+vulnversity+walkthrough
 ### Zapamiętaj
 - Czarna lista rozszerzeń prawie zawsze ma dziurę (.phtml, .php5).

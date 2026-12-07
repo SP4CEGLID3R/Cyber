@@ -72,7 +72,7 @@ cel: Powtarzasz enumerację usług według kursu.
 ### Źródła
 - kurs: TCM — Practical Ethical Hacking | https://tcm-sec.com/academy/practical-ethical-hacking/
 - narzędzie: Nessus Essentials | https://www.tenable.com/products/nessus/nessus-essentials
-- docs: HackTricks — pentesting ports | https://book.hacktricks.wiki/en/network-services-pentesting/index.html
+- docs: HackTricks — pentesting sieci (porty i usługi) | https://hacktricks.wiki/en/generic-methodologies-and-resources/pentesting-network/index.html
 ### Zapamiętaj
 - Enumeracja usług to rdzeń każdego pentestu — Twoje checklisty z etapu 3 pokrywają to z nadmiarem.
 - Skaner podatności to punkt startu, nie wynik: każde znalezisko potwierdzasz ręcznie.
@@ -148,8 +148,8 @@ cel: Odświeżasz Linux privesc według kursu z pakietu PNPT.
 1. Ćwiczenia z kursu + jedna maszyna Linux z privesc.
 ### Źródła
 - strona: PNPT — kursy w pakiecie | https://certifications.tcm-sec.com/pnpt/
-- narzędzie: GTFOBins | https://gtfobins.github.io
-- docs: HackTricks — Linux PE | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- narzędzie: GTFOBins | https://gtfobins.org
+- docs: HackTricks — Linux PE | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 ### Zapamiętaj
 - Linux privesc na egzaminie to głównie enumeracja i GTFOBins — masz to opanowane.
 ### Zanotuj
@@ -655,7 +655,7 @@ cel: Stawiasz tunele szybko i pewnie.
 ### Źródła
 - lab: TryHackMe — Wreath | https://tryhackme.com/room/wreath
 - narzędzie: ligolo-ng | https://github.com/nicocha30/ligolo-ng
-- docs: HackTricks — tunneling | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
+- docs: HackTricks — tunneling | https://hacktricks.wiki/en/generic-hacking/tunneling-and-port-forwarding.html
 ### Zapamiętaj
 - Pivoting musi być szybki — na egzaminie to często warunek dotarcia do kolejnych celów.
 ### Zanotuj
@@ -669,7 +669,7 @@ cel: Powtarzasz web pod kątem footholdu na maszynach.
 1. Dostęp + privesc + writeup.
 ### Źródła
 - docs: PortSwigger | https://portswigger.net/web-security
-- docs: HackTricks — web | https://book.hacktricks.wiki/en/pentesting-web/index.html
+- docs: HackTricks — web | https://hacktricks.wiki/en/pentesting-web/web-vulnerabilities-methodology.html
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Web na egzaminie to głównie droga do footholdu — szybkie rozpoznanie i typowe wektory.

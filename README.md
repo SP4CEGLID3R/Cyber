@@ -309,6 +309,16 @@ w przeglądarce, żeby po starcie nie mignął zły motyw.
 - Bloki kodu i wyniki narzędzi zostają ciemne w obu motywach (to „terminal”).
 - `python tools/contrast.py` sprawdza pary kolorów w obu motywach (tekst ≥ 4,5:1, elementy interfejsu ≥ 3:1).
 
+### Sprawdzanie linków
+
+`python tools/check_links.py [raport.md]` sprawdza wszystkie linki z lekcji, planu, słowniczka i README
+i zapisuje raport (domyślnie `raport-linkow.md`): ❌ nie działa (z propozycją nowego adresu z mapy strony dla
+HackTricks i The Hacker Recipes), ↪️ przekierowanie na inną domenę lub stronę główną, ❓ nie dało się sprawdzić
+(blokada antybotowa, limit zapytań — np. TryHackMe), ✅ działa. Niczego nie zmienia w plikach. Repozytoria GitHub
+sprawdza przez `git ls-remote`, wyszukiwania YouTube tylko pod kątem formatu, linki w `kodzie` pomija.
+Adresy materiałów, które zmieniły się u źródła, migracja planu podmienia przy starcie (`URL_RENAMES`
+w `cyberquest/migrations.py`).
+
 ### Dostępność
 
 - Pełna obsługa klawiatury: każdy element ma widoczny fokus. W oknach modalnych Tab nie wychodzi poza

@@ -225,6 +225,28 @@ def _v3_to_v4(plan: dict) -> list[str]:
     return notes
 
 
+# Adresy, które zmieniły się u źródła (stare przekierowują albo nie działają). Stosowane przy każdym starcie,
+# niezależnie od wersji — także do materiałów dodanych przez użytkownika.
+URL_RENAMES = {
+    "https://gtfobins.github.io": "https://gtfobins.org",
+    "https://owasp.org/API-Security/": "https://api-security.owasp.org/",
+}
+
+
+def _rename_urls(plan: dict) -> list[str]:
+    n = 0
+    items = list(plan.get("always_materials", []))
+    for s in plan.get("stages", []):
+        items += s.get("materials", [])
+        items += [st for w in s.get("weeks", []) for d in w.get("days", []) for st in d.get("steps", [])]
+    for it in items:
+        for key in ("url", "link"):
+            if it.get(key) in URL_RENAMES:
+                it[key] = URL_RENAMES[it[key]]
+                n += 1
+    return [f"Zaktualizowano adresy linków, które zmieniły się u źródła ({n})"] if n else []
+
+
 def migrate_plan(plan: dict) -> list[str]:
     """Aktualizuje plan do bieżącej wersji. Zwraca opis zmian (pusta lista = bez zmian)."""
     notes: list[str] = []
@@ -239,4 +261,5 @@ def migrate_plan(plan: dict) -> list[str]:
         plan["version"] = 4
     if int(plan.get("version", 1)) < PLAN_VERSION:
         plan["version"] = PLAN_VERSION
+    notes += _rename_urls(plan)
     return notes

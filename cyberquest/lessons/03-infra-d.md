@@ -109,7 +109,7 @@ cel: Rozumiesz GPO i wiesz, jak bywa nadużywane.
 2. Zapisz obronę: ograniczenie, kto edytuje GPO; monitoring zmian.
 ### Źródła
 - docs: Microsoft — Group Policy | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview
-- docs: The Hacker Recipes — GPO abuse | https://www.thehacker.recipes/ad/movement/movement/group-policies
+- docs: The Hacker Recipes — GPO abuse | https://www.thehacker.recipes/ad/movement/group-policies
 - film: GPO basics | https://www.youtube.com/results?search_query=group+policy+management+tutorial
 ### Zapamiętaj
 - GPO wymusza ustawienia na maszynach w OU — prawo edycji GPO to droga do masowego RCE.
@@ -294,7 +294,7 @@ cel: Rozumiesz, czym jest AD CS i dlaczego bywa drogą do DA.
 ### Źródła
 - narzędzie: Certipy | https://github.com/ly4k/Certipy
 - artykuł: Certified Pre-Owned (SpecterOps) | https://posts.specterops.io/certified-pre-owned-d95910965cd2
-- docs: The Hacker Recipes — AD CS | https://www.thehacker.recipes/ad/movement/movement/adcs/
+- docs: The Hacker Recipes — AD CS | https://www.thehacker.recipes/ad/movement/adcs/
 ### Zapamiętaj
 - AD CS z błędnym szablonem (ESC1) pozwala wystawić certyfikat jako Domain Admin — częsta droga w nowoczesnych sieciach.
 - certipy enumeruje i wykorzystuje podatności AD CS.

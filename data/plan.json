@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "always_materials": [
   {
    "title": "HackTricks",
@@ -373,7 +373,7 @@
         },
         {
          "id": "t0-d7-k6",
-         "text": "Zlecenie stałe ~80–90 zł/mies. na egzamin PT1 (cel: ok. 300 USD do tygodnia 60)",
+         "text": "Zlecenie stałe ~170 zł/mies. na voucher PNPT (cel: ok. 500 USD do tygodnia 53)",
          "minutes": 10,
          "type": "zadanie",
          "link": "",
@@ -11340,7 +11340,7 @@
          "minutes": 10,
          "type": "zadanie",
          "link": "https://tryhackme.com/pricing",
-         "note": "Płać miesięcznie i anuluj w tygodniu 64. Podczas pauzy (urlop) też możesz go wyłączyć.",
+         "note": "Płać miesięcznie i anuluj w tygodniu 52. Podczas pauzy (urlop) też możesz go wyłączyć.",
          "what": ""
         }
        ]
@@ -11357,7 +11357,7 @@
    "boss": "Lisz Domeny",
    "materials": [
     {
-     "title": "TryHackMe Premium — jedyny abonament (miesięczny, tylko tyg. 25–64)",
+     "title": "TryHackMe Premium — jedyny abonament (miesięczny, tylko tyg. 25–52)",
      "url": "https://tryhackme.com/pricing",
      "paid": true
     },
@@ -24044,6 +24044,15 @@
          "link": "",
          "note": "",
          "what": ""
+        },
+        {
+         "id": "t52-ndz-anuluj",
+         "text": "Anuluj TryHackMe Premium — w etapie 4 uczysz się z kursów w voucherze PNPT",
+         "minutes": 5,
+         "type": "zadanie",
+         "link": "https://tryhackme.com/pricing",
+         "note": "",
+         "what": ""
         }
        ]
       }
@@ -24054,19 +24063,26 @@
   {
    "id": "e4",
    "num": 4,
-   "title": "Certyfikat PT1",
+   "title": "Certyfikat PNPT",
    "color": "#ff2e63",
    "boss": "Władca Egzaminu",
    "materials": [
     {
-     "title": "Ścieżka Jr Penetration Tester (w abonamencie)",
-     "url": "https://tryhackme.com/path/outline/jrpenetrationtester",
+     "title": "Voucher PNPT: egzamin + 12 mies. kursów TCM + 1 darmowa poprawka (opłacany z oszczędności)",
+     "url": "https://certifications.tcm-sec.com/pnpt/",
      "paid": true
     },
     {
-     "title": "Egzamin PT1 (opłacany z oszczędności)",
-     "url": "https://tryhackme.com/certification/junior-penetration-tester",
-     "paid": true
+     "title": "Practical Ethical Hacking (TCM, w voucherze)",
+     "url": "https://tcm-sec.com/academy/practical-ethical-hacking/"
+    },
+    {
+     "title": "OSINT Fundamentals (TCM, w voucherze)",
+     "url": "https://tcm-sec.com/academy/open-source-intelligence-osint-fundamentals/"
+    },
+    {
+     "title": "External Pentest Playbook (TCM, w voucherze)",
+     "url": "https://tcm-sec.com/academy/external-pentest-playbook/"
     },
     {
      "title": "SysReptor — darmowe raportowanie",
@@ -24080,11 +24096,11 @@
    "exam": [
     {
      "id": "e4-q1",
-     "text": "Ukończona ścieżka Jr Penetration Tester na TryHackMe"
+     "text": "Ukończone kursy z pakietu PNPT (Practical Ethical Hacking, eskalacja uprawnień Windows i Linux, OSINT, External Pentest Playbook)"
     },
     {
      "id": "e4-q2",
-     "text": "Zdany egzamin PT1"
+     "text": "Zdany egzamin PNPT (5 dni testu, 2 dni na raport, 15-minutowe omówienie raportu)"
     },
     {
      "id": "e4-q3",
@@ -24095,14 +24111,14 @@
     {
      "id": "t53",
      "num": 53,
-     "title": "Ścieżka Jr Penetration Tester (TryHackMe)",
-     "can_do": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+     "title": "Kursy PNPT (TCM Academy)",
+     "can_do": "Przerabiam kursy z pakietu PNPT i mam z nich własne ściągi komend.",
      "days": [
       {
        "id": "t53-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t53-pon-k1",
@@ -24155,7 +24171,7 @@
        "id": "t53-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t53-wt-k1",
@@ -24208,7 +24224,7 @@
        "id": "t53-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "KOD — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t53-sr-k1",
@@ -24261,7 +24277,7 @@
        "id": "t53-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t53-czw-k1",
@@ -24314,7 +24330,7 @@
        "id": "t53-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "NOTATKI + QUIZ — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t53-pt-k1",
@@ -24358,7 +24374,7 @@
        "id": "t53-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "MASZYNA / BUG BOUNTY — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t53-sob-k1",
@@ -24447,7 +24463,7 @@
        "id": "t53-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "PORTFOLIO + PLAN — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t53-ndz-k1",
@@ -24546,14 +24562,14 @@
     {
      "id": "t54",
      "num": 54,
-     "title": "Ścieżka Jr Penetration Tester (TryHackMe)",
-     "can_do": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+     "title": "Kursy PNPT (TCM Academy)",
+     "can_do": "Przerabiam kursy z pakietu PNPT i mam z nich własne ściągi komend.",
      "days": [
       {
        "id": "t54-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t54-pon-k1",
@@ -24606,7 +24622,7 @@
        "id": "t54-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t54-wt-k1",
@@ -24659,7 +24675,7 @@
        "id": "t54-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "KOD — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t54-sr-k1",
@@ -24712,7 +24728,7 @@
        "id": "t54-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t54-czw-k1",
@@ -24765,7 +24781,7 @@
        "id": "t54-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "NOTATKI + QUIZ — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t54-pt-k1",
@@ -24809,7 +24825,7 @@
        "id": "t54-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "MASZYNA / BUG BOUNTY — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t54-sob-k1",
@@ -24898,7 +24914,7 @@
        "id": "t54-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "PORTFOLIO + PLAN — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t54-ndz-k1",
@@ -24997,14 +25013,14 @@
     {
      "id": "t55",
      "num": 55,
-     "title": "Ścieżka Jr Penetration Tester (TryHackMe)",
-     "can_do": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+     "title": "Kursy PNPT (TCM Academy)",
+     "can_do": "Przerabiam kursy z pakietu PNPT i mam z nich własne ściągi komend.",
      "days": [
       {
        "id": "t55-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t55-pon-k1",
@@ -25057,7 +25073,7 @@
        "id": "t55-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t55-wt-k1",
@@ -25110,7 +25126,7 @@
        "id": "t55-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "KOD — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t55-sr-k1",
@@ -25163,7 +25179,7 @@
        "id": "t55-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t55-czw-k1",
@@ -25216,7 +25232,7 @@
        "id": "t55-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "NOTATKI + QUIZ — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t55-pt-k1",
@@ -25260,7 +25276,7 @@
        "id": "t55-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "MASZYNA / BUG BOUNTY — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t55-sob-k1",
@@ -25349,7 +25365,7 @@
        "id": "t55-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "PORTFOLIO + PLAN — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t55-ndz-k1",
@@ -25448,14 +25464,14 @@
     {
      "id": "t56",
      "num": 56,
-     "title": "Ścieżka Jr Penetration Tester (TryHackMe)",
-     "can_do": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+     "title": "Kursy PNPT (TCM Academy)",
+     "can_do": "Przerabiam kursy z pakietu PNPT i mam z nich własne ściągi komend.",
      "days": [
       {
        "id": "t56-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t56-pon-k1",
@@ -25508,7 +25524,7 @@
        "id": "t56-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t56-wt-k1",
@@ -25561,7 +25577,7 @@
        "id": "t56-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "KOD — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t56-sr-k1",
@@ -25614,7 +25630,7 @@
        "id": "t56-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t56-czw-k1",
@@ -25667,7 +25683,7 @@
        "id": "t56-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "NOTATKI + QUIZ — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t56-pt-k1",
@@ -25711,7 +25727,7 @@
        "id": "t56-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "MASZYNA / BUG BOUNTY — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t56-sob-k1",
@@ -25800,7 +25816,7 @@
        "id": "t56-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "PORTFOLIO + PLAN — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t56-ndz-k1",
@@ -25899,14 +25915,14 @@
     {
      "id": "t57",
      "num": 57,
-     "title": "Ścieżka Jr Penetration Tester (TryHackMe)",
-     "can_do": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+     "title": "Kursy PNPT (TCM Academy)",
+     "can_do": "Przerabiam kursy z pakietu PNPT i mam z nich własne ściągi komend.",
      "days": [
       {
        "id": "t57-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t57-pon-k1",
@@ -25959,7 +25975,7 @@
        "id": "t57-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t57-wt-k1",
@@ -26012,7 +26028,7 @@
        "id": "t57-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "KOD — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t57-sr-k1",
@@ -26065,7 +26081,7 @@
        "id": "t57-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t57-czw-k1",
@@ -26118,7 +26134,7 @@
        "id": "t57-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "NOTATKI + QUIZ — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t57-pt-k1",
@@ -26162,7 +26178,7 @@
        "id": "t57-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "MASZYNA / BUG BOUNTY — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t57-sob-k1",
@@ -26251,7 +26267,7 @@
        "id": "t57-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "PORTFOLIO + PLAN — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t57-ndz-k1",
@@ -26350,14 +26366,14 @@
     {
      "id": "t58",
      "num": 58,
-     "title": "Ścieżka Jr Penetration Tester (TryHackMe)",
-     "can_do": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+     "title": "Kursy PNPT (TCM Academy)",
+     "can_do": "Przerabiam kursy z pakietu PNPT i mam z nich własne ściągi komend.",
      "days": [
       {
        "id": "t58-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t58-pon-k1",
@@ -26410,7 +26426,7 @@
        "id": "t58-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t58-wt-k1",
@@ -26463,7 +26479,7 @@
        "id": "t58-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "KOD — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t58-sr-k1",
@@ -26516,7 +26532,7 @@
        "id": "t58-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "LAB — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t58-czw-k1",
@@ -26569,7 +26585,7 @@
        "id": "t58-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "NOTATKI + QUIZ — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t58-pt-k1",
@@ -26613,7 +26629,7 @@
        "id": "t58-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "MASZYNA / BUG BOUNTY — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t58-sob-k1",
@@ -26702,7 +26718,7 @@
        "id": "t58-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Ścieżka Jr Penetration Tester (TryHackMe)",
+       "title": "PORTFOLIO + PLAN — Kursy PNPT (TCM Academy)",
        "steps": [
         {
          "id": "t58-ndz-k1",
@@ -28154,14 +28170,14 @@
     {
      "id": "t62",
      "num": 62,
-     "title": "Egzamin PT1 i raport",
-     "can_do": "Zdaję egzamin PT1 i potrafię opisać znaleziska w raporcie, który mógłby trafić do klienta.",
+     "title": "Egzamin PNPT i raport",
+     "can_do": "Zdaję egzamin PNPT, oddaję raport, który mógłby trafić do klienta, i omawiam go na żywo.",
      "days": [
       {
        "id": "t62-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t62-pon-k1",
@@ -28214,7 +28230,7 @@
        "id": "t62-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t62-wt-k1",
@@ -28267,7 +28283,7 @@
        "id": "t62-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Egzamin PT1 i raport",
+       "title": "KOD — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t62-sr-k1",
@@ -28320,7 +28336,7 @@
        "id": "t62-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t62-czw-k1",
@@ -28373,7 +28389,7 @@
        "id": "t62-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Egzamin PT1 i raport",
+       "title": "NOTATKI + QUIZ — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t62-pt-k1",
@@ -28417,7 +28433,7 @@
        "id": "t62-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Egzamin PT1 i raport",
+       "title": "MASZYNA / BUG BOUNTY — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t62-sob-k1",
@@ -28506,7 +28522,7 @@
        "id": "t62-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Egzamin PT1 i raport",
+       "title": "PORTFOLIO + PLAN — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t62-ndz-k1",
@@ -28605,14 +28621,14 @@
     {
      "id": "t63",
      "num": 63,
-     "title": "Egzamin PT1 i raport",
-     "can_do": "Zdaję egzamin PT1 i potrafię opisać znaleziska w raporcie, który mógłby trafić do klienta.",
+     "title": "Egzamin PNPT i raport",
+     "can_do": "Zdaję egzamin PNPT, oddaję raport, który mógłby trafić do klienta, i omawiam go na żywo.",
      "days": [
       {
        "id": "t63-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t63-pon-k1",
@@ -28665,7 +28681,7 @@
        "id": "t63-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t63-wt-k1",
@@ -28718,7 +28734,7 @@
        "id": "t63-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Egzamin PT1 i raport",
+       "title": "KOD — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t63-sr-k1",
@@ -28771,7 +28787,7 @@
        "id": "t63-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t63-czw-k1",
@@ -28824,7 +28840,7 @@
        "id": "t63-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Egzamin PT1 i raport",
+       "title": "NOTATKI + QUIZ — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t63-pt-k1",
@@ -28868,7 +28884,7 @@
        "id": "t63-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Egzamin PT1 i raport",
+       "title": "MASZYNA / BUG BOUNTY — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t63-sob-k1",
@@ -28957,7 +28973,7 @@
        "id": "t63-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Egzamin PT1 i raport",
+       "title": "PORTFOLIO + PLAN — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t63-ndz-k1",
@@ -29056,14 +29072,14 @@
     {
      "id": "t64",
      "num": 64,
-     "title": "Egzamin PT1 i raport",
-     "can_do": "Zdaję egzamin PT1 i potrafię opisać znaleziska w raporcie, który mógłby trafić do klienta.",
+     "title": "Egzamin PNPT i raport",
+     "can_do": "Zdaję egzamin PNPT, oddaję raport, który mógłby trafić do klienta, i omawiam go na żywo.",
      "days": [
       {
        "id": "t64-pon",
        "weekday": "pon",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t64-pon-k1",
@@ -29116,7 +29132,7 @@
        "id": "t64-wt",
        "weekday": "wt",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t64-wt-k1",
@@ -29169,7 +29185,7 @@
        "id": "t64-sr",
        "weekday": "sr",
        "type": "kod",
-       "title": "KOD — Egzamin PT1 i raport",
+       "title": "KOD — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t64-sr-k1",
@@ -29222,7 +29238,7 @@
        "id": "t64-czw",
        "weekday": "czw",
        "type": "lab",
-       "title": "LAB — Egzamin PT1 i raport",
+       "title": "LAB — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t64-czw-k1",
@@ -29275,7 +29291,7 @@
        "id": "t64-pt",
        "weekday": "pt",
        "type": "notatki",
-       "title": "NOTATKI + QUIZ — Egzamin PT1 i raport",
+       "title": "NOTATKI + QUIZ — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t64-pt-k1",
@@ -29319,7 +29335,7 @@
        "id": "t64-sob",
        "weekday": "sob",
        "type": "maszyna",
-       "title": "MASZYNA / BUG BOUNTY — Egzamin PT1 i raport",
+       "title": "MASZYNA / BUG BOUNTY — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t64-sob-k1",
@@ -29408,7 +29424,7 @@
        "id": "t64-ndz",
        "weekday": "ndz",
        "type": "portfolio",
-       "title": "PORTFOLIO + PLAN — Egzamin PT1 i raport",
+       "title": "PORTFOLIO + PLAN — Egzamin PNPT i raport",
        "steps": [
         {
          "id": "t64-ndz-k1",
@@ -29497,15 +29513,6 @@
          "minutes": 10,
          "type": "zadanie",
          "link": "",
-         "note": "",
-         "what": ""
-        },
-        {
-         "id": "t64-ndz-anuluj",
-         "text": "Anuluj TryHackMe Premium — dalej wszystko jest darmowe",
-         "minutes": 5,
-         "type": "zadanie",
-         "link": "https://tryhackme.com/pricing",
          "note": "",
          "what": ""
         }

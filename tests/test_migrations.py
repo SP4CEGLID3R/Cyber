@@ -194,3 +194,16 @@ def test_v3_to_v4_keeps_user_edits():
     assert e4["exam"][1]["text"] == "Mój cel egzaminacyjny"
     assert e4["weeks"][0]["can_do"] == "Moje własne „umiem”"
     assert "https://example.org" in [m["url"] for m in e4["materials"]]
+
+
+def test_url_renames_apply_once():
+    from cyberquest.migrations import URL_RENAMES
+    p = generate_plan()
+    old, new = next(iter(URL_RENAMES.items()))
+    for m in p["stages"][3]["materials"]:
+        if m["url"] == new:
+            m["url"] = old
+    p["stages"][1]["materials"].append({"title": "Moje", "url": old})
+    notes = migrate_plan(p)
+    assert any("adresy" in n for n in notes)
+    assert old not in json.dumps(p) and migrate_plan(p) == []

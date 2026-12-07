@@ -107,7 +107,7 @@ cel: Wyciągasz i łamiesz bilety kont usługowych (SPN).
 1. Łam: `hashcat -m 13100 spns.txt rockyou.txt`. Konta usługowe często mają słabe, stare hasła.
 2. Zapisz obronę: długie losowe hasła kont usługowych (gMSA), monitoring żądań TGS.
 ### Źródła
-- docs: The Hacker Recipes — Kerberoasting | https://www.thehacker.recipes/ad/movement/movement/kerberos/kerberoast
+- docs: The Hacker Recipes — Kerberoasting | https://www.thehacker.recipes/ad/movement/kerberos/roasting/kerberoast
 - narzędzie: impacket GetUserSPNs | https://github.com/fortra/impacket
 - docs: HackTricks — Kerberoast | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/kerberoast.html
 ### Zapamiętaj
@@ -125,7 +125,7 @@ cel: Łamiesz konta bez wymaganej pre-autoryzacji Kerberos.
 1. Łam: `hashcat -m 18200 asrep.txt rockyou.txt`.
 2. Obrona: nie wyłączaj preauth; silne hasła.
 ### Źródła
-- docs: The Hacker Recipes — AS-REP roasting | https://www.thehacker.recipes/ad/movement/movement/kerberos/asreproast
+- docs: The Hacker Recipes — AS-REP roasting | https://www.thehacker.recipes/ad/movement/kerberos/roasting/asreproast
 - narzędzie: impacket GetNPUsers | https://github.com/fortra/impacket
 - docs: HackTricks — AS-REP | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/asreproast.html
 ### Zapamiętaj
@@ -160,7 +160,7 @@ cel: Wykorzystujesz zdobyte hasło/hash do dostępu i dalszej enumeracji.
 1. Pass-the-Hash (wstęp): gdy masz hash NTLM zamiast hasła, uwierzytelniasz się nim: `nxc smb HOST -u user -H HASH`.
 2. Zaplanuj kolejny krok ścieżki do DA.
 ### Źródła
-- docs: The Hacker Recipes — Pass the Hash | https://www.thehacker.recipes/ad/movement/movement/ntlm/pth
+- docs: The Hacker Recipes — Pass the Hash | https://www.thehacker.recipes/ad/movement/ntlm/pth
 - narzędzie: NetExec | https://www.netexec.wiki
 - docs: HackTricks — Lateral movement | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/index.html
 ### Zapamiętaj
@@ -181,7 +181,7 @@ cel: Przechodzisz maszynę AD, w której roasting jest kluczem.
 1. Writeup. Rozwiń notatkę „Ataki na Kerberos”.
 ### Źródła
 - lab: TryHackMe — Attacking Kerberos | https://tryhackme.com/room/attackingkerberos
-- docs: The Hacker Recipes — Kerberos | https://www.thehacker.recipes/ad/movement/movement/kerberos
+- docs: The Hacker Recipes — Kerberos | https://www.thehacker.recipes/ad/movement/kerberos/
 - film: IppSec — Kerberoast | https://ippsec.rocks
 ### Zapamiętaj
 - Roasting to najczęstszy „pierwszy ruch” w AD — opanuj go do automatyzmu.
@@ -204,7 +204,7 @@ cel: Uruchamiasz kod na zdalnych hostach, mając poświadczenia/hash.
 ### Źródła
 - narzędzie: impacket (psexec/wmiexec) | https://github.com/fortra/impacket
 - narzędzie: Evil-WinRM | https://github.com/Hackplayers/evil-winrm
-- docs: The Hacker Recipes — Lateral movement | https://www.thehacker.recipes/ad/movement/movement/
+- docs: The Hacker Recipes — Lateral movement | https://www.thehacker.recipes/ad/movement/
 ### Zapamiętaj
 - psexec/wmiexec/smbexec dają zdalny kod przy uprawnieniach admina — różnią się śladami.
 - Evil-WinRM to wygodna powłoka, gdy WinRM (5985) jest dostępny.
@@ -221,7 +221,7 @@ cel: Wyciągasz hashe i hasła z przejętych hostów.
 2. Zapisz obronę: Credential Guard, LSASS protection, ograniczenie lokalnych adminów.
 ### Źródła
 - narzędzie: impacket secretsdump | https://github.com/fortra/impacket
-- docs: The Hacker Recipes — Credential dumping | https://www.thehacker.recipes/ad/movement/movement/credentials/dumping/
+- docs: The Hacker Recipes — Credential dumping | https://www.thehacker.recipes/ad/movement/credentials/dumping/
 - docs: HackTricks — mimikatz | https://book.hacktricks.wiki/en/windows-hardening/stealing-credentials/credentials-mimikatz.html
 ### Zapamiętaj
 - Po przejęciu hosta zrzucasz poświadczenia i używasz ich na kolejnych (PtH) — tak rozlewa się dostęp.
@@ -238,7 +238,7 @@ cel: Uwierzytelniasz się hashem i biletem bez znajomości hasła.
 1. Overpass-the-Hash (pass-the-key): z hasha NTLM uzyskaj TGT. Przećwicz na labie.
 2. Zapisz, dlaczego to działa: NTLM i Kerberos akceptują materiał kryptograficzny, nie tylko hasło jawne.
 ### Źródła
-- docs: The Hacker Recipes — PtH/PtT | https://www.thehacker.recipes/ad/movement/movement/
+- docs: The Hacker Recipes — PtH/PtT | https://www.thehacker.recipes/ad/movement/
 - narzędzie: impacket | https://github.com/fortra/impacket
 - docs: HackTricks — Pass the Ticket | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/pass-the-ticket.html
 ### Zapamiętaj
@@ -256,7 +256,7 @@ cel: Rozumiesz, co zostawia ślady, i myślisz jak obrońca.
 1. Dla swojego writeupu dodaj sekcję „jak to wykryć i czemu zapobiec” — to podnosi wartość raportu.
 ### Źródła
 - docs: The Hacker Recipes — detection | https://www.thehacker.recipes
-- docs: Microsoft — Audit events | https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/basic-security-audit-policiesbasic-security-audit-policies
+- docs: Microsoft — Audit events | https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/basic-security-audit-policies
 - blog: ired.team — AD attacks | https://www.ired.team
 ### Zapamiętaj
 - Każda technika ma ślad (Event ID); dobry pentester opisuje też wykrywanie i obronę.
@@ -298,7 +298,7 @@ cel: Wykorzystujesz uprawnienia do obiektów AD (GenericAll, ForceChangePassword
 1. `AddMember` na grupie (np. uprzywilejowanej) → dodaj swoje konto. Natychmiastowa eskalacja.
 2. Zapisz: ACL to „kto może co zrobić z obiektem” — błędne nadania to ciche drogi do DA.
 ### Źródła
-- docs: The Hacker Recipes — ACL abuse | https://www.thehacker.recipes/ad/movement/movement/dacl/
+- docs: The Hacker Recipes — ACL abuse | https://www.thehacker.recipes/ad/movement/dacl/
 - narzędzie: bloodyAD | https://github.com/CravateRouge/bloodyAD
 - docs: BloodHound — edges | https://bloodhound.specterops.io/resources/edges/overview
 ### Zapamiętaj
@@ -315,7 +315,7 @@ cel: Wykorzystujesz WriteDacl, WriteOwner i łańcuchy ACL.
 ### Blok 2
 1. Przećwicz pełny łańcuch ACL na labie, krok po kroku, notując każdą komendę.
 ### Źródła
-- docs: The Hacker Recipes — DACL | https://www.thehacker.recipes/ad/movement/movement/dacl/
+- docs: The Hacker Recipes — DACL | https://www.thehacker.recipes/ad/movement/dacl/
 - narzędzie: Impacket dacledit / PowerView | https://github.com/fortra/impacket
 - blog: ired.team — ACL | https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse
 ### Zapamiętaj
@@ -332,7 +332,7 @@ cel: Rozumiesz i wykorzystujesz delegacje (unconstrained, constrained, RBCD).
 ### Blok 2
 1. RBCD (Resource-Based Constrained Delegation): mając `GenericWrite` na komputerze, ustaw delegację i uzyskaj dostęp jako dowolny użytkownik. Przećwicz na labie.
 ### Źródła
-- docs: The Hacker Recipes — Delegations | https://www.thehacker.recipes/ad/movement/movement/kerberos/delegations/
+- docs: The Hacker Recipes — Delegations | https://www.thehacker.recipes/ad/movement/kerberos/delegations/
 - blog: ired.team — delegation | https://www.ired.team
 - docs: HackTricks — Constrained/RBCD | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/constrained-delegation.html
 ### Zapamiętaj
@@ -391,7 +391,7 @@ cel: Zdobywasz hashe wszystkich kont domeny, mając odpowiednie uprawnienia.
 1. Zrzut NTDS.dit na przejętym DC (`ntdsutil`/`secretsdump -just-dc`). To baza wszystkich hashy domeny.
 2. Zapisz: po DCSync masz krbtgt i każdego użytkownika — pełna kontrola.
 ### Źródła
-- docs: The Hacker Recipes — DCSync | https://www.thehacker.recipes/ad/movement/movement/credentials/dumping/dcsync
+- docs: The Hacker Recipes — DCSync | https://www.thehacker.recipes/ad/movement/credentials/dumping/dcsync
 - narzędzie: impacket secretsdump | https://github.com/fortra/impacket
 - docs: HackTricks — DCSync | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/dcsync.html
 ### Zapamiętaj
@@ -409,7 +409,7 @@ cel: Fałszujesz bilety Kerberos dla pełnej, trwałej kontroli (na labie).
 1. Przećwicz oba na labie i zrozum różnicę zasięgu (Golden = cała domena, Silver = jedna usługa).
 2. Zapisz obronę: rotacja krbtgt (dwukrotna), ochrona DC, monitoring.
 ### Źródła
-- docs: The Hacker Recipes — Golden/Silver | https://www.thehacker.recipes/ad/movement/movement/kerberos/forged-tickets/
+- docs: The Hacker Recipes — Golden/Silver | https://www.thehacker.recipes/ad/movement/kerberos/forged-tickets/
 - narzędzie: impacket ticketer | https://github.com/fortra/impacket
 - docs: HackTricks — Golden Ticket | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/golden-ticket.html
 ### Zapamiętaj
@@ -426,8 +426,8 @@ cel: Rozumiesz, jak atak przechodzi między domenami w lesie.
 ### Blok 2
 1. Prześledź (na labie/teoretycznie) ścieżkę przejęcia całego lasu z domeny potomnej.
 ### Źródła
-- docs: The Hacker Recipes — Trusts | https://www.thehacker.recipes/ad/movement/movement/trusts
-- docs: HackTricks — Domain trusts | https://book.hacktricks.wiki/en/windows-hardening/active-directory-methodology/domain-trusts.html
+- docs: The Hacker Recipes — Trusts | https://www.thehacker.recipes/ad/movement/trusts/
+- docs: HackTricks — AD methodology (sekcja Domain Trusts) | https://hacktricks.wiki/en/windows-hardening/active-directory-methodology/index.html
 - blog: ired.team — forest | https://www.ired.team
 ### Zapamiętaj
 - Zaufania pozwalają rozszerzyć atak na cały las — Domain Admin to nie zawsze koniec.

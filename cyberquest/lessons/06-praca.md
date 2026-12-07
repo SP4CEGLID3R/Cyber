@@ -763,7 +763,7 @@ cel: Zwiększasz zasięg swojej marki.
 1. Odpowiedz na pytania innych — buduj reputację.
 ### Źródła
 - strona: LinkedIn | https://www.linkedin.com
-- strona: Twitter/X infosec | https://twitter.com
+- strona: Twitter/X infosec | https://x.com
 - strona: dev.to / blog | https://dev.to
 ### Zapamiętaj
 - Regularne, wartościowe treści budują markę, która przyciąga oferty.

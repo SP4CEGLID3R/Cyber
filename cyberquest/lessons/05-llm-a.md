@@ -31,7 +31,7 @@ cel: Wołasz model z Pythona i budujesz prosty czatbot.
 2. Dodaj system prompt definiujący „asystenta sklepu” — przyda się do testów prompt injection w tygodniu 67.
 ### Źródła
 - docs: Ollama API | https://github.com/ollama/ollama/blob/main/docs/api.md
-- docs: OpenAI-compatible API (koncepcja ról) | https://platform.openai.com/docs/guides/text-generation
+- docs: OpenAI-compatible API (koncepcja ról) | https://developers.openai.com/api/docs/guides/text
 - film: Build a chatbot with Ollama | https://www.youtube.com/results?search_query=ollama+python+chatbot+tutorial
 ### Zapamiętaj
 - Model jest bezstanowy: cała historia jest wysyłana przy każdym żądaniu.

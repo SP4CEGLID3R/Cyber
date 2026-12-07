@@ -34,7 +34,7 @@ cel: Przechodzisz łatwą maszynę i piszesz wzorcowy writeup.
 ### Źródła
 - lab: HTB / VulnHub | https://app.hackthebox.com
 - film: IppSec | https://ippsec.rocks
-- docs: HackTricks — ports | https://book.hacktricks.wiki/en/network-services-pentesting/index.html
+- docs: HackTricks — ports | https://hacktricks.wiki/en/generic-methodologies-and-resources/pentesting-network/index.html
 ### Zapamiętaj
 - Pierwszy writeup tygodnia rób wzorcowo — reszta będzie szybsza.
 ### Zanotuj
@@ -195,7 +195,7 @@ cel: Przyspieszasz pierwszy etap na maszynach Windows.
 1. Dokończ, writeup, zaktualizuj checklistę Windows.
 ### Źródła
 - lab: HTB | https://app.hackthebox.com
-- docs: HackTricks — Windows | https://book.hacktricks.wiki/en/windows-hardening/index.html
+- docs: HackTricks — Windows (komendy do enumeracji) | https://hacktricks.wiki/en/windows-hardening/basic-cmd-for-pentesters.html
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Szybki, powtarzalny start na Windows oszczędza cenne minuty egzaminu.
@@ -284,7 +284,7 @@ cel: Panujesz nad wieloma shellami, tunelami i poświadczeniami naraz.
 1. Sieć z pivotingiem (powtórka Wreath albo nowa). Ćwicz organizację.
 ### Źródła
 - docs: tmux cheat sheet | https://tmuxcheatsheet.com
-- docs: HackTricks — pivoting | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
+- docs: HackTricks — pivoting | https://hacktricks.wiki/en/generic-hacking/tunneling-and-port-forwarding.html
 - lab: TryHackMe — Wreath | https://tryhackme.com/room/wreath
 ### Zapamiętaj
 - Chaos shelli zabija więcej czasu niż trudność techniczna — porządek to przewaga.
@@ -352,7 +352,7 @@ cel: Tempo na sieciach i porządek.
 1. Statystyki i cel. Zbliża się przygotowanie do egzaminu (tydzień 51–52).
 ### Źródła
 - lab: TryHackMe — Wreath / HTB | https://tryhackme.com/room/wreath
-- docs: HackTricks — pivoting | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
+- docs: HackTricks — pivoting | https://hacktricks.wiki/en/generic-hacking/tunneling-and-port-forwarding.html
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Pivoting pod presją czasu to częsta część egzaminów — trenuj go świadomie.

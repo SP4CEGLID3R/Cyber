@@ -9,13 +9,13 @@ cel: Po zdobyciu powłoki systematycznie zbierasz informacje o systemie i sprawd
 1. Wystartuj pokój [Linux PrivEsc](https://tryhackme.com/room/linuxprivesc) (THM). Po wejściu na maszynę zbierz podstawy: `id`, `hostname`, `uname -a`, `cat /etc/os-release`, `sudo -l`.
 2. Zapisz „pierwsze 60 sekund”: kim jestem, jaki system/jądro, co mogę przez sudo, jakie są inne konta (`cat /etc/passwd`).
 ### Blok 2
-1. `sudo -l` pokazuje dozwolone komendy. Dla każdej sprawdź [GTFOBins](https://gtfobins.github.io) → sekcja „Sudo”.
+1. `sudo -l` pokazuje dozwolone komendy. Dla każdej sprawdź [GTFOBins](https://gtfobins.org) → sekcja „Sudo”.
 2. Przećwicz klasyki: `sudo vim -c ':!/bin/bash'`, `sudo find . -exec /bin/bash \;`, `sudo awk 'BEGIN{system("/bin/bash")}'`.
 3. Zapisz regułę: każda komenda w `sudo -l` to kandydat na roota, jeśli jest w GTFOBins.
 ### Źródła
 - lab: TryHackMe — Linux PrivEsc | https://tryhackme.com/room/linuxprivesc
-- narzędzie: GTFOBins | https://gtfobins.github.io
-- docs: HackTricks — Linux Privilege Escalation | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- narzędzie: GTFOBins | https://gtfobins.org
+- docs: HackTricks — Linux Privilege Escalation | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 ### Zapamiętaj
 - `sudo -l` to pierwsza rzecz po zdobyciu powłoki — najszybsza droga do roota.
 - GTFOBins pokazuje, jak zwykły program zamienić w powłokę roota, gdy uruchamiasz go przez sudo/SUID.
@@ -31,8 +31,8 @@ cel: Znajdujesz i wykorzystujesz pliki z bitem SUID/SGID oraz capabilities.
 1. Capabilities: `getcap -r / 2>/dev/null`. Szukaj `cap_setuid`, np. `python3` z `cap_setuid+ep` → `os.setuid(0)`.
 2. SGID i grupy: sprawdź `id` — przynależność do grup `docker`, `lxd`, `disk` to często droga do roota (osobne techniki w HackTricks).
 ### Źródła
-- narzędzie: GTFOBins — Capabilities | https://gtfobins.github.io
-- docs: HackTricks — SUID/Capabilities | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- narzędzie: GTFOBins — Capabilities | https://gtfobins.org
+- docs: HackTricks — SUID/Capabilities | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 - lab: TryHackMe — Linux PrivEsc Arena | https://tryhackme.com/room/linuxprivescarena
 ### Zapamiętaj
 - SUID = program z uprawnieniami właściciela; SUID na GTFOBins = root.
@@ -51,7 +51,7 @@ cel: Używasz LinPEAS ze zrozumieniem i rozbudowujesz własny skrypt audytu z ty
 ### Źródła
 - narzędzie: PEASS-ng (LinPEAS) | https://github.com/peass-ng/PEASS-ng
 - narzędzie: LinEnum | https://github.com/rebootuser/LinEnum
-- docs: HackTricks — Linux checklist | https://book.hacktricks.wiki/en/linux-hardening/linux-privilege-escalation-checklist.html
+- docs: HackTricks — Linux checklist | https://hacktricks.wiki/en/linux-hardening/main-system-information/linux-privilege-escalation-checklist.html
 ### Zapamiętaj
 - Narzędzia PEAS przyspieszają, ale rozumienie tropów (czerwone = ważne) jest Twoje do nauczenia.
 - Własny skrypt uczy Cię, czego szukać — to inwestycja w intuicję.
@@ -68,7 +68,7 @@ cel: Wykorzystujesz źle skonfigurowane zadania cron i podatny PATH.
 2. Zapisywalne pliki wrażliwe: `/etc/passwd` zapisywalny → dodaj użytkownika z UID 0. Hasło generujesz `openssl passwd`.
 ### Źródła
 - narzędzie: crontab.guru | https://crontab.guru
-- docs: HackTricks — Cron/PATH | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- docs: HackTricks — Cron/PATH | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 - lab: TryHackMe — Linux PrivEsc | https://tryhackme.com/room/linuxprivesc
 ### Zapamiętaj
 - Cron roota + zapisywalny skrypt/katalog = root po minucie.
@@ -90,7 +90,7 @@ cel: Przechodzisz maszynę od rekonesansu do roota, ćwicząc cały łańcuch.
 ### Źródła
 - lab: TryHackMe — Jr Penetration Tester path | https://tryhackme.com/path/outline/jrpenetrationtester
 - film: IppSec — privesc na maszynach | https://ippsec.rocks
-- docs: HackTricks — Linux PE | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- docs: HackTricks — Linux PE | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 ### Zapamiętaj
 - Enumeracja > exploity: większość eskalacji to znalezienie błędnej konfiguracji, nie 0-day.
 - Checklista privesc rośnie z każdą maszyną — to Twój najcenniejszy dokument.
@@ -112,7 +112,7 @@ cel: Rozpoznajesz podatne jądro i rozumiesz ryzyko exploitów kernela.
 2. Zapisz zasadę: najpierw błędy konfiguracji, exploit kernela dopiero gdy nic innego nie działa.
 ### Źródła
 - narzędzie: searchsploit / Exploit-DB | https://www.exploit-db.com
-- docs: HackTricks — Kernel exploits | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- docs: HackTricks — Kernel exploits | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 - strona: CVE / NVD | https://nvd.nist.gov
 ### Zapamiętaj
 - Exploit kernela = duże ryzyko dla stabilności; używaj świadomie i na końcu.
@@ -129,9 +129,9 @@ cel: Wykorzystujesz mniej oczywiste błędy konfiguracji.
 1. LD_PRELOAD/LD_LIBRARY_PATH: gdy `sudo -l` zachowuje te zmienne (`env_keep`), załaduj własną bibliotekę z `_init`.
 2. Przećwicz jeden z tych wektorów na odpowiednim pokoju/maszynie.
 ### Źródła
-- docs: HackTricks — NFS/Wildcards/LD_PRELOAD | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- docs: HackTricks — NFS/Wildcards/LD_PRELOAD | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 - lab: TryHackMe — Linux PrivEsc Arena | https://tryhackme.com/room/linuxprivescarena
-- artykuł: GTFOBins | https://gtfobins.github.io
+- artykuł: GTFOBins | https://gtfobins.org
 ### Zapamiętaj
 - `no_root_squash` w NFS pozwala stworzyć SUID-owy plik roota z poziomu klienta.
 - Wildcard `*` w komendzie roota można zamienić w opcje (argument injection).
@@ -147,7 +147,7 @@ cel: Wykorzystujesz niebezpieczne grupy i przygotowujesz się do pivotingu.
 1. Pivoting (wstęp): po zdobyciu maszyny w sieci wewnętrznej chcesz dosięgnąć kolejne. Poznaj `ssh -L`/`-D` (tunel) i narzędzia `chisel`, `ligolo-ng`.
 2. Przećwicz prosty tunel SSH do usługi dostępnej tylko lokalnie na maszynie.
 ### Źródła
-- docs: HackTricks — docker/lxd group | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/interesting-groups-linux-pe/index.html
+- docs: HackTricks — docker/lxd group | https://hacktricks.wiki/en/linux-hardening/user-information/interesting-groups-linux-pe/index.html
 - narzędzie: chisel | https://github.com/jpillora/chisel
 - narzędzie: ligolo-ng | https://github.com/nicocha30/ligolo-ng
 ### Zapamiętaj
@@ -165,7 +165,7 @@ cel: Masz sprawny warsztat: stabilna powłoka, szybki transfer plików, uporząd
 1. Ustal swój standard katalogów i nazw plików na maszynie (rozwinięcie `recon.sh`).
 2. Przećwicz przerzucenie LinPEAS i pobranie łupów z maszyny do siebie.
 ### Źródła
-- docs: HackTricks — File transfer | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/exfiltration.html
+- docs: HackTricks — File transfer | https://hacktricks.wiki/en/generic-hacking/exfiltration.html
 - docs: HackTricks — Full TTYs | https://book.hacktricks.wiki/en/generic-hacking/reverse-shells/full-ttys.html
 - lab: TryHackMe — What the Shell? | https://tryhackme.com/room/introtoshells
 ### Zapamiętaj
@@ -187,7 +187,7 @@ cel: Utrwalasz Linux privesc na kolejnej maszynie i porządkujesz checklistę.
 ### Źródła
 - strona: VulnHub | https://www.vulnhub.com
 - film: IppSec — privesc | https://ippsec.rocks
-- docs: HackTricks — Linux checklist | https://book.hacktricks.wiki/en/linux-hardening/linux-privilege-escalation-checklist.html
+- docs: HackTricks — Linux checklist | https://hacktricks.wiki/en/linux-hardening/main-system-information/linux-privilege-escalation-checklist.html
 ### Zapamiętaj
 - Powtarzanie buduje szybkość: druga maszyna z tym samym wektorem idzie o połowę szybciej.
 ### Zanotuj
@@ -321,7 +321,7 @@ cel: Potrafisz eskalować, gdy nie możesz wgrać LinPEAS/WinPEAS.
 1. Zrób „tryb offline” swojej checklisty — same wbudowane komendy, gotowe do skopiowania.
 2. Przećwicz na maszynie, udając, że nie masz dostępu do internetu z celu.
 ### Źródła
-- docs: HackTricks — Linux PE checklist | https://book.hacktricks.wiki/en/linux-hardening/linux-privilege-escalation-checklist.html
+- docs: HackTricks — Linux PE checklist | https://hacktricks.wiki/en/linux-hardening/main-system-information/linux-privilege-escalation-checklist.html
 - docs: HackTricks — Windows PE checklist | https://book.hacktricks.wiki/en/windows-hardening/checklist-windows-privilege-escalation.html
 - narzędzie: GTFOBins / LOLBAS | https://lolbas-project.github.io
 ### Zapamiętaj

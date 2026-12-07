@@ -53,7 +53,7 @@ cel: Łączysz Pythona z Burpem i rozumiesz, jak programowo wysyłać żądania 
 ### Źródła
 - docs: Requests — proxy | https://requests.readthedocs.io/en/latest/user/advanced/#proxies
 - narzędzie: testphp.vulnweb.com | http://testphp.vulnweb.com
-- docs: HackTricks — Web pentesting methodology | https://book.hacktricks.wiki/en/pentesting-web/index.html
+- docs: HackTricks — Web pentesting methodology | https://hacktricks.wiki/en/pentesting-web/web-vulnerabilities-methodology.html
 ### Zapamiętaj
 - Przepuszczanie skryptów przez Burpa to najszybszy sposób na zrozumienie, co naprawdę wysyłają.
 - Zawsze dawaj przerwy między żądaniami i nagłówek identyfikujący test.

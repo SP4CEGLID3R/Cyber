@@ -111,7 +111,7 @@ cel: Wyciągasz endpointy, parametry i sekrety z plików JS aplikacji.
 ### Źródła
 - narzędzie: LinkFinder | https://github.com/GerbenJavado/LinkFinder
 - narzędzie: getJS | https://github.com/003random/getJS
-- docs: HackTricks — Recon | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/pentesting-web/web-tool-wfuzz.html
+- docs: HackTricks — Recon | https://hacktricks.wiki/en/pentesting-web/web-tool-wfuzz.html
 ### Zapamiętaj
 - Pliki JS zawierają ukryte endpointy i czasem sekrety — zawsze je analizuj.
 - Nieudokumentowany endpoint z JS bywa najsłabszym punktem aplikacji.
@@ -377,7 +377,7 @@ cel: Świętujesz pokonanie bossa „Hydra Wstrzyknięć” i wchodzisz w etap 3
 2. Dziennik + commit wszystkiego.
 ### Źródła
 - lab: HTB — aktywne maszyny (darmowe) | https://app.hackthebox.com
-- docs: HackTricks — Linux Privilege Escalation | https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index.html
+- docs: HackTricks — Linux Privilege Escalation | https://hacktricks.wiki/en/linux-hardening/linux-basics/linux-privilege-escalation/index.html
 - film: Wprowadzenie do privesc | https://www.youtube.com/results?search_query=linux+privilege+escalation+for+beginners+tcm
 ### Zapamiętaj
 - Koniec etapu 2 = masz solidne podstawy web i pierwsze portfolio. To realny próg zatrudnialności.
