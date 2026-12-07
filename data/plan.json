@@ -4084,7 +4084,7 @@
     },
     {
      "title": "OWASP API Security Top 10",
-     "url": "https://owasp.org/API-Security/"
+     "url": "https://api-security.owasp.org/"
     },
     {
      "title": "OWASP Juice Shop (lokalny cel)",
@@ -11383,7 +11383,7 @@
     },
     {
      "title": "GTFOBins",
-     "url": "https://gtfobins.github.io"
+     "url": "https://gtfobins.org"
     },
     {
      "title": "LOLBAS",
