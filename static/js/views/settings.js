@@ -12,8 +12,8 @@ export async function render(root) {
   };
   const toggle = (key, label, desc) => {
     const el = h('input', { type: 'checkbox', class: 'switch', checked: s[key], onChange: () => put({ [key]: el.checked }) });
-    return h('label', { class: 'row', style: { justifyContent: 'space-between', padding: '.5rem 0', borderBottom: '1px solid var(--border)' } },
-      h('div', {}, h('div', { style: { fontWeight: 600 } }, label), h('div', { class: 'tiny muted' }, desc)), el);
+    return h('label', { class: 'row', style: { justifyContent: 'space-between', flexWrap: 'nowrap', padding: '.5rem 0', borderBottom: '1px solid var(--border)' } },
+      h('div', { style: { flex: '1 1 0', minWidth: 0 } }, h('div', { style: { fontWeight: 600 } }, label), h('div', { class: 'tiny muted' }, desc)), el);
   };
   const THEMES = [['dark', '🌙 Ciemny'], ['light', '☀️ Jasny'], ['system', '💻 Jak w systemie']];
   const theme = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Motyw' }, THEMES.map(([v, label]) => h('button', {
