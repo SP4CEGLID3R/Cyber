@@ -33,7 +33,7 @@ def test_every_block_has_instructions(plan):
     """Każdy krok typu blok/rozgrzewka/zadanie/dziennik ma treść lekcji
     (poza ostatnim blokiem dnia 'maszyna' i doklejonymi krokami zakupu/anulowania abonamentu)."""
     L.load_library.cache_clear()
-    allowed_unmapped = {"t24-ndz-kup", "t64-ndz-anuluj"}
+    allowed_unmapped = {"t24-ndz-kup", "t52-ndz-anuluj"}
     for _, w, d in iter_days(plan):
         les = L.lesson_for_day(d, w)
         m = L.match_sections(les, d["steps"])

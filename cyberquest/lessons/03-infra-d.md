@@ -587,8 +587,8 @@ cel: Masz spójny zestaw materiałów AD gotowy do pokazania.
 ## Śr: Decyzja o abonamencie i budżecie
 cel: Kontrolujesz koszty i plan przed intensywnym grindem i certyfikatem.
 ### Blok 1
-1. Abonament TryHackMe Premium powinien działać od tygodnia 25 — sprawdź, czy nadal go potrzebujesz (ścieżka PT1 jest w etapie 4). Anulujesz w tygodniu 64.
-2. Sprawdź subkonto „Egzamin” — czy uzbierasz ~300 USD na PT1 do tygodnia 60.
+1. Abonament TryHackMe Premium powinien działać od tygodnia 25 — sprawdź, czy nadal go potrzebujesz. Anulujesz w tygodniu 52: w etapie 4 uczysz się z kursów TCM, które są w voucherze PNPT.
+2. Sprawdź subkonto „Egzamin” — czy uzbierasz ok. 500 USD na voucher PNPT do tygodnia 53.
 ### Blok 2
 1. Zaplanuj, z których darmowych źródeł korzystasz w tygodniach 46–52 (aktywne HTB, VulnHub), by minimalizować koszty.
 ### Źródła

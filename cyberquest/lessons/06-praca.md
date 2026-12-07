@@ -284,7 +284,7 @@ cel: Przeglądasz wszystko i wybierasz najlepsze prace.
 ## Wt: Strona-wizytówka
 cel: Masz jedną stronę zbierającą kim jesteś i co potrafisz.
 ### Blok 1
-1. Zbuduj prostą stronę (GitHub Pages): o mnie, umiejętności, top 6 projektów, certyfikat PT1, kontakt.
+1. Zbuduj prostą stronę (GitHub Pages): o mnie, umiejętności, top 6 projektów, certyfikat PNPT, kontakt.
 2. Link do bloga i GitHuba.
 ### Blok 2
 1. Zadbaj o czytelność na telefonie i szybkie ładowanie.
@@ -915,14 +915,15 @@ cel: Posuwasz głębszy projekt do przodu.
 - Postęp projektu.
 
 ## Śr: Plan certyfikatów na przyszłość
-cel: Masz mapę certyfikatów po PT1.
+cel: Masz mapę certyfikatów po PNPT.
 ### Blok 1
 1. Zbadaj następne certy (np. praktyczne, pod specjalizację). Oceń koszt/wartość i timing (po pierwszej pracy często łatwiej).
 2. Zapisz plan 1–2 letni.
 ### Blok 2
 1. Zaplanuj, jak sfinansować (pracodawca często pokrywa certy!).
 ### Źródła
-- strona: PT1 i kolejne | https://tryhackme.com/certifications
+- strona: Certyfikaty TCM Security (pełna lista w menu strony PNPT; po PNPT np. web lub AI) | https://certifications.tcm-sec.com/pnpt/
+- strona: Certyfikaty TryHackMe | https://tryhackme.com/certifications
 - strona: HTB certs | https://academy.hackthebox.com/preview/certifications
 - film: Cert roadmap | https://www.youtube.com/results?search_query=cybersecurity+certification+roadmap+2026
 ### Zapamiętaj

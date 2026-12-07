@@ -358,7 +358,8 @@ cel: Masz vault na notatki w Gicie, profil GitHub z README, plan tygodnia 1 i st
 1. Otwórz Plan → Etap 1 → Tydzień 1 i przeczytaj cele lekcji.
 2. Wpisz do kalendarza 7 sesji (60 min w dni robocze, 120 min w weekend).
 ### Krok 6
-1. W banku ustaw zlecenie stałe ~80–90 zł miesięcznie na osobne subkonto „Egzamin”. Do tygodnia 60 uzbierasz na egzamin PT1 bez jednorazowego wydatku.
+1. W banku ustaw zlecenie stałe ~170 zł miesięcznie na osobne subkonto „Egzamin”. Do tygodnia 53 uzbierasz ok. 500 USD na voucher PNPT (egzamin + 12 miesięcy kursów TCM) bez jednorazowego wydatku z bieżącego budżetu.
+2. Cenę sprawdź na stronie certyfikatu — TCM daje 20% zniżki m.in. studentom, więc jeśli studiujesz, odkładana kwota może być mniejsza.
 ### Źródła
 - narzędzie: Obsidian | https://obsidian.md
 - docs: README profilu GitHub | https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme

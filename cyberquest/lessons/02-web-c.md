@@ -331,8 +331,8 @@ cel: Uczciwie oceniasz, co umiesz z web, i planujesz powtórki.
 ## Śr: Decyzja o abonamencie i konta na etap 3
 cel: Przygotowujesz dostępy i narzędzia na infrastrukturę i AD.
 ### Blok 1
-1. Od tygodnia 25 w planie jest jedyny płatny abonament: TryHackMe Premium (miesięcznie, anulujesz w tyg. 64). Włącz go dopiero, gdy zaczynasz etap 3.
-2. Sprawdź stan subkonta „Egzamin” — czy odkładanie idzie zgodnie z planem (cel: ~300 USD na PT1 do tyg. 60).
+1. Od tygodnia 25 w planie jest jedyny płatny abonament: TryHackMe Premium (miesięcznie, anulujesz w tyg. 52). Włącz go dopiero, gdy zaczynasz etap 3.
+2. Sprawdź stan subkonta „Egzamin” — czy odkładanie idzie zgodnie z planem (cel: ok. 500 USD na voucher PNPT do tyg. 53).
 ### Blok 2
 1. Przygotuj laboratorium: zaktualizuj Kali, zrób nowy snapshot, sprawdź połączenie VPN do HTB/THM.
 2. Przejrzyj listę darmowych zasobów etapu 3 (HTB aktywne maszyny, VulnHub, GOAD, TCM na YouTube).

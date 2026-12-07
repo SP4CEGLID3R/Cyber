@@ -93,7 +93,7 @@ cel: Przechodzisz wieloetapową maszynę/sieć łącząc web, privesc i pivoting
 - film: IppSec — pivoting | https://ippsec.rocks
 - docs: HackTricks — Pivoting | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/tunneling-and-port-forwarding.html
 ### Zapamiętaj
-- Łączenie web + privesc + pivoting to realny pentest — i serce egzaminu PT1/OSCP-podobnych.
+- Łączenie web + privesc + pivoting to realny pentest — i serce egzaminu PNPT/OSCP-podobnych.
 ### Zanotuj
 - Writeup wieloetapowy z diagramem.
 

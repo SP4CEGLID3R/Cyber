@@ -148,9 +148,6 @@ def _v2_to_v3(plan: dict) -> list[str]:
                     st["text"] = V2_TEXTS.get(st.get("text", ""), st.get("text", ""))
                     if st.get("id") == "t24-ndz-kup" and st.get("text") == V2_PURCHASE_TEXT:
                         st.update({k: v for k, v in purchase_step().items() if k != "id"})
-                if d.get("id") == "t64-ndz" and not any(x.get("id") == "t64-ndz-anuluj" for x in steps):
-                    steps.append(cancel_step())
-                    notes.append("Dodano krok anulowania abonamentu (tydzień 64)")
                 if d.get("id") == "t0-d7" and not any(x.get("id") == "t0-d7-k6" for x in steps):
                     steps.append(copy.deepcopy(nst["e0"]["weeks"][0]["days"][6]["steps"][5]))
                     notes.append("Dodano krok: miesięczne odkładanie na egzamin (tydzień 0)")
@@ -163,6 +160,71 @@ CAN_DO_V2 = {
 }
 
 
+V3_E4_TITLE = "Certyfikat PT1"
+V3_TOPICS = {"Ścieżka Jr Penetration Tester (TryHackMe)": "Kursy PNPT (TCM Academy)",
+             "Egzamin PT1 i raport": "Egzamin PNPT i raport"}
+CAN_DO_V3 = {
+    "Ścieżka Jr Penetration Tester (TryHackMe)": "Przerabiam moduły ścieżki i mam z nich własne ściągi komend.",
+    "Egzamin PT1 i raport": "Zdaję egzamin PT1 i potrafię opisać znaleziska w raporcie, który mógłby trafić do klienta.",
+}
+V3_E4_URLS = {"https://tryhackme.com/path/outline/jrpenetrationtester",
+              "https://tryhackme.com/certification/junior-penetration-tester",
+              "https://docs.sysreptor.com", "https://github.com/juliocesarfort/public-pentesting-reports"}
+V3_E4_EXAM = ["Ukończona ścieżka Jr Penetration Tester na TryHackMe", "Zdany egzamin PT1",
+              "Raport ćwiczeniowy z laboratorium przygotowany w SysReptor"]
+V3_THM_TITLE = "TryHackMe Premium — jedyny abonament (miesięczny, tylko tyg. 25–64)"
+V3_SAVINGS_TEXT = "Zlecenie stałe ~80–90 zł/mies. na egzamin PT1 (cel: ok. 300 USD do tygodnia 60)"
+V3_PURCHASE_NOTE = "Płać miesięcznie i anuluj w tygodniu 64. Podczas pauzy (urlop) też możesz go wyłączyć."
+V3_CANCEL = ("t64-ndz-anuluj", "Anuluj TryHackMe Premium — dalej wszystko jest darmowe")
+
+
+def _v3_to_v4(plan: dict) -> list[str]:
+    """Etap 4: PNPT (TCM Security) zamiast PT1 (TryHackMe); abonament THM kończy się w tygodniu 52."""
+    notes: list[str] = []
+    new = generate_plan()
+    nst = {s["id"]: s for s in new["stages"]}
+    for s in plan.get("stages", []):
+        for m in s.get("materials", []):
+            if m.get("title") == V3_THM_TITLE:
+                m["title"] = THM_PREMIUM["title"]
+        if s.get("id") == "e4":
+            changed = False
+            if s.get("title") == V3_E4_TITLE:
+                s["title"] = nst["e4"]["title"]
+                changed = True
+            for w in s.get("weeks", []):
+                if w.get("title") in V3_TOPICS:
+                    old = w["title"]
+                    if w.get("can_do") == CAN_DO_V3.get(old):
+                        w["can_do"] = ""
+                    _retopic(w, V3_TOPICS[old], old)
+                    changed = True
+            if _urls(s.get("materials", [])) == V3_E4_URLS:
+                s["materials"] = copy.deepcopy(nst["e4"]["materials"])
+                changed = True
+            if [q.get("text") for q in s.get("exam", [])] == V3_E4_EXAM:
+                s["exam"] = copy.deepcopy(nst["e4"]["exam"])
+                changed = True
+            if changed:
+                notes.append("Etap 4: certyfikat PNPT (TCM Security) zamiast PT1 (TryHackMe)")
+        for w in s.get("weeks", []):
+            for d in w.get("days", []):
+                steps = d.setdefault("steps", [])
+                for st in steps:
+                    if st.get("text") == V3_SAVINGS_TEXT:
+                        st["text"] = nst["e0"]["weeks"][0]["days"][6]["steps"][5]["text"]
+                    if st.get("id") == "t24-ndz-kup" and st.get("note") == V3_PURCHASE_NOTE:
+                        st["note"] = purchase_step()["note"]
+                before = len(steps)
+                steps[:] = [x for x in steps if (x.get("id"), x.get("text")) != V3_CANCEL]
+                if len(steps) != before:
+                    notes.append("Usunięto krok anulowania abonamentu z tygodnia 64")
+                if d.get("id") == "t52-ndz" and not any(x.get("id") == "t52-ndz-anuluj" for x in steps):
+                    steps.append(cancel_step())
+                    notes.append("Abonament TryHackMe Premium anulujesz w tygodniu 52 (kursy etapu 4 są w voucherze PNPT)")
+    return notes
+
+
 def migrate_plan(plan: dict) -> list[str]:
     """Aktualizuje plan do bieżącej wersji. Zwraca opis zmian (pusta lista = bez zmian)."""
     notes: list[str] = []
@@ -172,6 +234,9 @@ def migrate_plan(plan: dict) -> list[str]:
     if int(plan.get("version", 1)) < 3:
         notes += _v2_to_v3(plan)
         plan["version"] = 3
+    if int(plan.get("version", 1)) < 4:
+        notes += _v3_to_v4(plan)
+        plan["version"] = 4
     if int(plan.get("version", 1)) < PLAN_VERSION:
         plan["version"] = PLAN_VERSION
     return notes

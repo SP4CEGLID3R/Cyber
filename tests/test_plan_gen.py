@@ -13,7 +13,7 @@ def test_structure(plan):
     nums = [w["num"] for _, w in weeks(plan)]
     assert nums == list(range(0, 91))
     assert [s["color"] for s in plan["stages"]][:5] == ["#ff8c00", "#00e5ff", "#39ff14", "#b15cff", "#ff2e63"]
-    assert plan["version"] == 3
+    assert plan["version"] == 4
 
 
 def test_week_topics_and_stages(plan):
@@ -25,8 +25,8 @@ def test_week_topics_and_stages(plan):
     assert by_num[25][0] == 3 and by_num[31][1]["title"] == "Eskalacja uprawnień Linux i Windows"
     assert by_num[32][1]["title"] == "Active Directory"
     assert by_num[52][1]["title"] == "Maszyny HTB i przygotowanie do certyfikatu"
-    assert by_num[53][0] == 4 and by_num[53][1]["title"] == "Ścieżka Jr Penetration Tester (TryHackMe)"
-    assert by_num[64][1]["title"] == "Egzamin PT1 i raport"
+    assert by_num[53][0] == 4 and by_num[53][1]["title"] == "Kursy PNPT (TCM Academy)"
+    assert by_num[64][1]["title"] == "Egzamin PNPT i raport"
     assert by_num[65][0] == 5 and by_num[65][1]["title"] == "Jak działają aplikacje z LLM"
     assert by_num[65][1]["id"] == "ai65" and by_num[76][1]["title"] == "OWASP LLM Top 10, ATLAS i bug bounty AI"
     assert by_num[77][0] == 6 and by_num[77][1]["title"] == by_num[80][1]["title"] == "Przykładowy raport"
@@ -98,15 +98,16 @@ def test_hints(plan):
 
 
 def test_cost_policy_single_monthly_subscription(plan):
-    """Wszystko darmowe poza jednym miesięcznym abonamentem (TryHackMe Premium) i egzaminem PT1."""
+    """Wszystko darmowe poza jednym miesięcznym abonamentem (TryHackMe Premium, tyg. 25–52)
+    i jednorazowym voucherem PNPT (egzamin + kursy TCM) opłacanym z oszczędności."""
     paid = [m for s in plan["stages"] for m in s["materials"] if m.get("paid")]
-    assert paid and all("tryhackme.com" in m["url"] for m in paid)
+    assert [m["url"] for m in paid] == ["https://tryhackme.com/pricing", "https://certifications.tcm-sec.com/pnpt/"]
     assert "Silver Annual" not in json.dumps(plan, ensure_ascii=False)
-    cancel = [st for _, _, d in iter_days(plan) for st in d["steps"] if st["id"] == "t64-ndz-anuluj"]
-    assert len(cancel) == 1 and "Anuluj" in cancel[0]["text"]
-    urls = [m["url"] for s in plan["stages"] for m in s["materials"]] + [m["url"] for m in plan["always_materials"]]
-    assert not any("tcm-sec.com" in u for u in urls)
+    assert "PT1" not in json.dumps(plan, ensure_ascii=False)
+    cancel = [(d["id"], st) for _, _, d in iter_days(plan) for st in d["steps"] if st["id"].endswith("-anuluj")]
+    assert len(cancel) == 1 and cancel[0][0] == "t52-ndz" and "Anuluj" in cancel[0][1]["text"]
+    save = [st["text"] for _, _, d in iter_days(plan) for st in d["steps"] if st["id"] == "t0-d7-k6"]
+    assert "PNPT" in save[0] and "tygodnia 53" in save[0]
     buy = [st for _, _, d in iter_days(plan) for st in d["steps"] if st["id"] == "t24-ndz-kup"]
     assert len(buy) == 1 and "miesięczn" in buy[0]["text"] and "TryHackMe" in buy[0]["text"]
-    texts = " ".join(st["text"] for _, w in weeks(plan) for d in w["days"] for st in d["steps"])
-    assert "PNPT" not in texts
+    assert "tyg. 25–52" in paid[0]["title"]

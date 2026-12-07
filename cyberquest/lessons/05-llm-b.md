@@ -474,7 +474,7 @@ cel: Masz spójny zestaw projektów AI security.
 ## Wt: Pozycjonowanie i specjalizacja
 cel: Wiesz, jak sprzedać kombinację pentest + AI security.
 ### Blok 1
-1. Napisz 3-zdaniowy „elevator pitch”: pentester (web+infra+AD, PT1) ze specjalizacją w bezpieczeństwie LLM.
+1. Napisz 3-zdaniowy „elevator pitch”: pentester (web+infra+AD, PNPT) ze specjalizacją w bezpieczeństwie LLM.
 2. Zaktualizuj nagłówek LinkedIn i CV o tę kombinację.
 ### Blok 2
 1. Przejrzyj oferty: które role wymieniają AI security / LLM? Zapisz wymagania.

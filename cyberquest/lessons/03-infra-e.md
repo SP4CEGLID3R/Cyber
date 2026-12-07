@@ -365,9 +365,9 @@ film: Symulacja egzaminu pentestera | https://www.youtube.com/results?search_que
 projekt: Jedna pełna symulacja egzaminu (kilka celów + raport)
 
 ## Pon: Plan symulacji
-cel: Masz realistyczny plan mini-egzaminu dopasowany do PT1.
+cel: Masz realistyczny plan mini-egzaminu dopasowany do PNPT.
 ### Blok 1
-1. Zdefiniuj format zbliżony do PT1: zestaw celów do przejścia + raport. Ustaw okno czasowe (np. 1 dzień) i zasady (bez spoilerów).
+1. Zdefiniuj format zbliżony do PNPT: sieć z AD do przejścia (od informacji z zewnątrz do kontrolera domeny) + raport. Ustaw okno czasowe (np. 1 dzień) i zasady (bez spoilerów).
 2. Przygotuj pakiet startowy (skrypty, checklisty, szablon raportu).
 ### Blok 2
 1. Wybierz zestaw celów (maszyny/sieć) i zapisz zasady „jak na egzaminie”.
@@ -446,7 +446,7 @@ cel: Utrwalasz tempo i szlifujesz raportowanie.
 - Dopracowany szablon raportu.
 
 # Tydzień 51: Maszyny (6) — szlif przed etapem certyfikatu
-pojęcia: powtórka słabych obszarów, konsolidacja materiałów, decyzja o gotowości, plan etapu 4 (PT1), odpoczynek i regeneracja
+pojęcia: powtórka słabych obszarów, konsolidacja materiałów, decyzja o gotowości, plan etapu 4 (PNPT), odpoczynek i regeneracja
 film: Jak wiedzieć, że jesteś gotów na egzamin | https://www.youtube.com/results?search_query=am+i+ready+for+oscp+pnpt+exam
 projekt: Konsolidacja wszystkich materiałów + decyzja o przejściu do etapu 4
 
@@ -515,7 +515,7 @@ cel: Masz jeden, uporządkowany zestaw materiałów na egzamin i pracę.
 ## Sob: Decyzja o gotowości i odpoczynek
 cel: Decydujesz o wejściu w etap 4 i dbasz o regenerację.
 ### Blok 1
-1. Oceń: czy przechodzisz maszyny samodzielnie w rozsądnym czasie i piszesz dobre raporty? Jeśli tak — gotów na etap 4 (ścieżka PT1).
+1. Oceń: czy przechodzisz maszyny samodzielnie w rozsądnym czasie i piszesz dobre raporty? Jeśli tak — gotów na etap 4 (kursy i egzamin PNPT).
 2. Jeśli nie — zaplanuj dodatkowe maszyny w sobotach etapu 4 jako wsparcie.
 ### Blok 2
 1. Zaplanuj odpoczynek: etap 4 jest intensywny. Włącz „Pauzę”, jeśli potrzebujesz kilku dni.
@@ -524,7 +524,7 @@ cel: Decydujesz o wejściu w etap 4 i dbasz o regenerację.
 ### Blok 4
 1. Dziennik + commit. Przeczytaj cele tygodnia 52.
 ### Źródła
-- lab: TryHackMe — Jr Penetration Tester | https://tryhackme.com/path/outline/jrpenetrationtester
+- strona: PNPT — wymagania egzaminu | https://certifications.tcm-sec.com/pnpt/
 - film: Gotowość do egzaminu | https://www.youtube.com/results?search_query=am+i+ready+for+pentest+certification
 - docs: SysReptor | https://docs.sysreptor.com
 ### Zapamiętaj
@@ -561,7 +561,7 @@ cel: Patrzysz na swój postęp liczbami i wyciągasz wnioski.
 1. W Cyber Quest otwórz Statystyki: godziny, maszyny, tygodnie serii. Zapisz, ile przeszedłeś.
 2. Refleksja: co zmieniło się od tygodnia 25 w Twoim podejściu?
 ### Blok 2
-1. Zaplanuj, jak utrzymać tempo maszyn RÓWNOLEGLE z kursem PT1 (sobota = maszyna).
+1. Zaplanuj, jak utrzymać tempo maszyn RÓWNOLEGLE z kursami PNPT (sobota = maszyna).
 ### Źródła
 - docs: The Hacker Recipes | https://www.thehacker.recipes/ad/movement/
 - film: IppSec | https://ippsec.rocks
@@ -572,20 +572,22 @@ cel: Patrzysz na swój postęp liczbami i wyciągasz wnioski.
 - Twoje statystyki i refleksja.
 
 ## Śr: Przygotowanie do etapu 4
-cel: Masz gotowy start ścieżki PT1.
+cel: Masz gotowy start kursów i egzaminu PNPT.
 ### Blok 1
-1. Sprawdź abonament TryHackMe i dostęp do ścieżki Jr Penetration Tester.
-2. Przejrzyj spis treści ścieżki i dopasuj do tygodni 53–58.
+1. Przeczytaj stronę certyfikatu PNPT: co jest w voucherze (egzamin, 1 darmowa poprawka, 12 miesięcy kursów TCM) i jak wygląda egzamin (5 dni testu, 2 dni raportu, 15-minutowe omówienie).
+2. Przejrzyj spis treści kursów (Practical Ethical Hacking, eskalacja uprawnień Windows i Linux, OSINT Fundamentals, External Pentest Playbook) i dopasuj do tygodni 53–58.
+3. W niedzielę tego tygodnia anulujesz TryHackMe Premium (krok jest w planie) — dokończ do tego czasu pokoje, które chcesz jeszcze zrobić.
 ### Blok 2
-1. Upewnij się, że subkonto „Egzamin” rośnie zgodnie z planem.
+1. Upewnij się, że na subkoncie „Egzamin” jest ok. 500 USD — voucher kupujesz w poniedziałek tygodnia 53.
 ### Źródła
-- lab: TryHackMe — Jr Penetration Tester | https://tryhackme.com/path/outline/jrpenetrationtester
+- strona: PNPT — informacje | https://certifications.tcm-sec.com/pnpt/
+- kurs: TCM — Practical Ethical Hacking | https://tcm-sec.com/academy/practical-ethical-hacking/
 - strona: TryHackMe — plany | https://tryhackme.com/pricing
-- strona: PT1 — informacje | https://tryhackme.com/certification/junior-penetration-tester
 ### Zapamiętaj
 - Wejście w etap 4 z planem i dostępami = brak straconego czasu na starcie.
+- Voucher kupujesz dopiero na starcie etapu 4: 12 miesięcy dostępu do kursów i ważności egzaminu liczy się od zakupu.
 ### Zanotuj
-- Mapowanie ścieżki PT1 na tygodnie 53–58.
+- Mapowanie kursów PNPT na tygodnie 53–58.
 
 ## Czw: Ostatnia maszyna etapu 3
 cel: Zamykasz grind mocnym, samodzielnym przejściem.

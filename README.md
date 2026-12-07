@@ -94,12 +94,14 @@ dopisać w `data/settings.json` (`"allowed_hosts": ["moj-pc.lan"]`).
 ## Plan i koszty
 
 90 tygodni w 7 etapach: 0 przygotowanie · 1 fundamenty (1–8) · 2 aplikacje webowe (9–24) ·
-3 infrastruktura i AD (25–52) · 4 certyfikat PT1 (53–64) · 5 **LLM i AI pentesting** (65–76) ·
+3 infrastruktura i AD (25–52) · 4 certyfikat PNPT (53–64) · 5 **LLM i AI pentesting** (65–76) ·
 6 raport, portfolio i praca (77–90).
 
 Zasada: bez dużych jednorazowych wydatków. Wszystkie źródła są darmowe plus **jeden miesięczny abonament**:
-TryHackMe Premium włączany w tygodniu 24 i anulowany w tygodniu 64 (oba kroki są w planie). Na egzamin PT1
-odkładasz co miesiąc stałym zleceniem (krok w tygodniu 0).
+TryHackMe Premium włączany w tygodniu 24 i anulowany w tygodniu 52 (oba kroki są w planie). Na voucher PNPT
+(TCM Security, ok. 500 USD: egzamin + 1 darmowa poprawka + 12 miesięcy kursów, które prowadzą etap 4) odkładasz
+co miesiąc stałym zleceniem (krok w tygodniu 0, ok. 170 zł/mies.) i kupujesz go na starcie etapu 4 (tydzień 53),
+bo od dnia zakupu liczy się 12 miesięcy dostępu do kursów i ważności vouchera.
 Płatne materiały mają w aplikacji znaczek 💰. Starszy `plan.json` jest aktualizowany automatycznie przy starcie
 (postęp zostaje, kopia ląduje w `data/backups/`).
 
