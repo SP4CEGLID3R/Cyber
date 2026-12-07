@@ -2,7 +2,7 @@
 // pod nią wcięte „Utrwalenie”. Przełącznik „Mapa umiejętności”. Edycja planu — osobny ekran (#/plan).
 import { GET, state } from '../api.js';
 import { runQuiz } from '../modals.js';
-import { h } from '../util.js';
+import { h, tone } from '../util.js';
 import { monthLabel } from './progress.js';
 
 const LESSON_STATUS = {
@@ -31,7 +31,7 @@ function bar(done, total, label) {
 
 function typeTag(type) {
   const t = ((state.meta && state.meta.day_types) || {})[type] || { icon: '📌', label: type || '', color: '#888' };
-  return h('span', { class: 'dtype', style: { '--c': t.color } }, h('span', { 'aria-hidden': 'true' }, t.icon), ' ', t.label.toLowerCase());
+  return h('span', { class: 'dtype', style: { '--c': tone(t.color) } }, h('span', { 'aria-hidden': 'true' }, t.icon), ' ', t.label.toLowerCase());
 }
 
 function lessonRow(d, week, todayId) {
@@ -78,7 +78,7 @@ function listView(c, todayId) {
   const certAt = new Map(c.certs.map((x) => [x.week, x]));
   const wrap = h('div', { class: 'cs-list' });
   for (const s of c.stages) {
-    const st = h('details', { class: `cs-stage ${s.current ? 'current' : ''}`, style: { '--c': s.color } });
+    const st = h('details', { class: `cs-stage ${s.current ? 'current' : ''}`, style: { '--c': tone(s.color) } });
     st.open = s.current || open.has(s.id);
     remember(st, s.id);
     st.append(h('summary', {},
@@ -121,7 +121,7 @@ function mapView(c, mastery) {
     h('div', { class: 'sk-grid' }, c.areas.map((a) => {
       const m = ms.get(a.id);
       return h('section', { class: `sk-card ${a.total ? '' : 'empty'}` },
-        h('div', { class: 'sk-head' }, h('span', { class: 'sk-ico', 'aria-hidden': 'true' }, a.icon), h('h3', {}, a.label),
+        h('div', { class: 'sk-head' }, h('span', { class: 'sk-ico', 'aria-hidden': 'true' }, a.icon), h('h2', { class: 'sk-name' }, a.label),
           h('span', { class: 'sk-pct mono', title: 'opanowanie' }, m && m.total ? `${Math.round(m.pct * 100)}%` : '—')),
         a.total ? [
           h('div', { class: 'sk-row small' }, h('span', {}, 'Opanowanie'), bar(m ? m.mastered : 0, m ? m.total : 0, `${a.label}: opanowane ${m ? m.mastered : 0} z ${m ? m.total : 0} pytań`),

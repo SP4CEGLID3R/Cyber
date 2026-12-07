@@ -37,10 +37,10 @@ export function timeEntriesCard() {
     const dl = dayDatalist('te-days');
     const save = async (e, changes) => { try { await PUT(`/api/time/${e.id}`, changes); toast('Poprawiono wpis', { icon: '✏️', timeout: 1500 }); } catch (err) { toastError(err.message); } };
     const rows = await Promise.all(entries.map(async (e) => {
-      const min = h('input', { type: 'number', min: 0, step: 1, value: Math.round(e.seconds / 60), onChange: () => save(e, { minutes: Number(min.value) }) });
-      const start = h('input', { type: 'datetime-local', value: toLocalInput(e.start), onChange: () => save(e, { start: localInputToIso(start.value) }) });
-      const topic = h('input', { type: 'text', class: 'inline', value: e.topic || '', onChange: () => save(e, { topic: topic.value }) });
-      const day = h('input', { type: 'text', class: 'inline', list: 'te-days', value: await dayIdToLabel(e.day_id), onChange: async () => {
+      const min = h('input', { type: 'number', min: 0, step: 1, 'aria-label': 'Minuty', value: Math.round(e.seconds / 60), onChange: () => save(e, { minutes: Number(min.value) }) });
+      const start = h('input', { type: 'datetime-local', 'aria-label': 'Początek', value: toLocalInput(e.start), onChange: () => save(e, { start: localInputToIso(start.value) }) });
+      const topic = h('input', { type: 'text', class: 'inline', 'aria-label': 'Temat', value: e.topic || '', onChange: () => save(e, { topic: topic.value }) });
+      const day = h('input', { type: 'text', class: 'inline', list: 'te-days', 'aria-label': 'Dzień planu', value: await dayIdToLabel(e.day_id), onChange: async () => {
         const id = await labelToDayId(day.value.trim());
         if (id === null) { toastError('Wybierz dzień z listy'); return; }
         save(e, { day_id: id });
@@ -53,10 +53,10 @@ export function timeEntriesCard() {
           try { await DEL(`/api/time/${e.id}`); drawEntries(); } catch (err) { toastError(err.message); }
         } }, '🗑')));
     }));
-    const mMin = h('input', { type: 'number', min: 1, value: 30 });
-    const mStart = h('input', { type: 'datetime-local', value: toLocalInput() });
-    const mTopic = h('input', { type: 'text', placeholder: 'Temat' });
-    entriesBox.append(h('div', { class: 'row' }, h('h3', { style: { margin: 0 } }, 'Wpisy czasu'), h('span', { class: 'spacer' }),
+    const mMin = h('input', { type: 'number', min: 1, value: 30, 'aria-label': 'Minuty nowego wpisu' });
+    const mStart = h('input', { type: 'datetime-local', value: toLocalInput(), 'aria-label': 'Początek nowego wpisu' });
+    const mTopic = h('input', { type: 'text', placeholder: 'Temat', 'aria-label': 'Temat nowego wpisu' });
+    entriesBox.append(h('div', { class: 'row' }, h('h2', { class: 'card-h', style: { margin: 0 } }, 'Wpisy czasu'), h('span', { class: 'spacer' }),
       h('span', { class: 'tiny muted' }, 'Edytuj pola, by poprawić wpis (zapis automatyczny)')), dl,
       entries.length ? h('div', { class: 'table-scroll' }, h('table', { class: 'entries' },
         h('thead', {}, h('tr', {}, ['Start', 'Min', 'Temat', 'Dzień planu', 'Tryb', ''].map((x) => h('th', {}, x)))),

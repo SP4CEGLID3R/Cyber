@@ -23,23 +23,23 @@ export async function render(root, params, opts = {}) {
     summary.textContent = `${doneN}/${items.length} gotowe`;
     items.forEach((it) => {
       const field = (key, attrs = {}) => {
-        const el = h('input', { type: 'text', class: 'inline', value: it[key] || '', ...attrs });
+        const el = h('input', { type: 'text', class: 'inline', value: it[key] || '', 'aria-label': `${{ title: 'Nazwa', link: 'Link', date: 'Data' }[key] || key}: ${it.title || 'nowy element'}`, ...attrs });
         el.addEventListener('input', () => { it[key] = el.value; touch(); });
         return el;
       };
-      const seg = h('div', { class: 'seg status' }, STATUSES.map(([k, l]) => h('button', { class: it.status === k ? 'on' : '', dataset: { v: k }, onClick: () => {
+      const seg = h('div', { class: 'seg status' }, STATUSES.map(([k, l]) => h('button', { class: it.status === k ? 'on' : '', 'aria-pressed': String(it.status === k), dataset: { v: k }, onClick: () => {
         const was = it.status;
         it.status = k;
         if (k === 'done' && !it.date) it.date = todayIso();
         if (k === 'done' && was !== 'done') { sound('badge'); confetti(80); }
         touch(); draw();
       } }, l)));
-      const note = h('textarea', { class: 'inline', rows: 1, placeholder: 'Notatka…', value: it.note || '' });
+      const note = h('textarea', { class: 'inline', rows: 1, 'aria-label': 'Notatka', placeholder: 'Notatka…', value: it.note || '' });
       note.addEventListener('input', () => { it.note = note.value; touch(); });
       list.append(h('div', { class: `pf s-${it.status}` },
         h('span', { class: 'handle', title: 'Przeciągnij' }, '⠿'),
         h('div', { class: 'pf-body' },
-          h('div', { class: 'pf-row' }, field('title', { class: 'inline title-input', placeholder: 'Nazwa elementu' }), seg),
+          h('div', { class: 'pf-row' }, field('title', { class: 'inline title-input', placeholder: 'Nazwa elementu', 'aria-label': 'Nazwa elementu portfolio' }), seg),
           h('div', { class: 'pf-row2' }, field('link', { type: 'url', placeholder: '🔗 https://…' }), field('date', { type: 'date' }),
             it.link ? h('a', { class: 'btn small ghost', href: it.link, target: '_blank', rel: 'noopener' }, '↗') : h('span'),
             h('button', { class: 'iconbtn del', title: 'Usuń', onClick: async () => { if (await ask(`Usunąć „${it.title}”?`, { ok: 'Usuń', danger: true })) { items.splice(items.indexOf(it), 1); touch(); draw(); } } }, '🗑')),

@@ -4,7 +4,7 @@ import { GET, POST, state } from '../api.js';
 import { toast, toastError } from '../fx.js';
 import { ask, modal, openJournal, runQuiz } from '../modals.js';
 import { startFree, startSession, stopTimer, timerNow, togglePause } from '../timercore.js';
-import { fmtClock, h } from '../util.js';
+import { fmtClock, h, tone } from '../util.js';
 import { renderInline } from '../md.js';
 import { levelCard, monthLabel } from './progress.js';
 
@@ -52,7 +52,7 @@ export async function render(root) {
     const tm = timerNow();
     const active = tm && tm.day_id === day.id && tm.mode === 'session';
     const href = lessonHref(day.id);
-    return h('section', { class: 'today-card', style: { '--accent': t.stage.color } },
+    return h('section', { class: 'today-card', style: { '--accent': tone(t.stage.color) } },
       h('div', { class: 'tc-meta' }, resume ? `W toku · ${lessonMeta(t)}` : lessonMeta(t)),
       h('h1', { class: 'tc-title' }, (t.lesson && t.lesson.title) || day.title),
       t.lesson && t.lesson.goal ? h('p', { class: 'tc-goal' }, renderInline(t.lesson.goal)) : null,

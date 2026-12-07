@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
   <link rel="stylesheet" href="/static/vendor/hljs-github-dark.min.css">
   <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('cq-theme') || 'dark'; } catch (_) { document.documentElement.dataset.theme = 'dark'; }</script>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/app.css">
   <script src="/static/vendor/marked.min.js"></script>
@@ -21,6 +22,7 @@
 <body>
   <div class="scanlines" aria-hidden="true"></div>
   <header class="topbar">
+    <a class="skip-link" id="skip-link" href="#/">Przejdź do treści</a>
     <a class="logo" href="#/dzis" title="Dziś (d)"><span class="logo-bracket">[</span><span class="glitch" data-text="CYBER_QUEST">CYBER_QUEST</span><span class="logo-bracket">]</span><span class="cursor">_</span></a>
     <div class="hud">
       <a class="timer-chip hidden" id="hud-timer" href="#/dzis" title="Timer (spacja = start/pauza)"><span class="dot"></span><span id="hud-timer-txt">00:00</span></a>

@@ -6,7 +6,7 @@ import { releaseQuiet, setQuiet, stopCelebration, takeRewards } from '../fx.js';
 import { questionCard, rewardsBox } from '../quiz.js';
 import { runQuiz } from '../modals.js';
 import { renderInline } from '../md.js';
-import { h } from '../util.js';
+import { h, tone } from '../util.js';
 
 const GRADED = new Set(['closed', 'open', 'cmd', 'recall', 'task']);
 const WEEK_ROUND = 15; // spokojna porcja — reszta w następnej rundzie
@@ -20,7 +20,7 @@ export async function render(root, params) {
   setQuiet(true);
   const xpAtStart = state.summary ? state.summary.xp : 0;
 
-  const titleBox = h('div', { class: 'fx-title' });
+  const titleBox = h('h1', { class: 'fx-title' });
   const counter = h('span', { class: 'fx-count', 'aria-live': 'polite' });
   const topProgress = h('div', { class: 'fx-topprog' }, h('div'));
   const exit = h('a', { class: 'fx-btn', href: back, title: 'Wyjdź (Esc). Odpowiedzi są już zapisane.' }, '← Wyjdź');
@@ -137,7 +137,7 @@ export async function render(root, params) {
 
   try {
     data = await GET(weekId ? `/api/questions/week/${encodeURIComponent(weekId)}` : `/api/questions/${encodeURIComponent(dayId || state.summary?.today_id || '')}`);
-    if (data.stage_color) root.firstChild.style.setProperty('--accent', data.stage_color);
+    if (data.stage_color) root.firstChild.style.setProperty('--accent', tone(data.stage_color));
     pool = data.questions.slice();
     round = pool.splice(0, data.mode === 'week' ? WEEK_ROUND : pool.length);
     if (!round.length) { header(); col.append(emptyScreen()); } else show();

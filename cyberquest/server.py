@@ -472,6 +472,8 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
                         s[k] = typ(payload[k])
                     except (TypeError, ValueError):
                         raise HTTPException(400, f"Nieprawidłowa wartość: {k}") from None
+            if payload.get("theme") in ("dark", "light", "system"):  # motyw: ciemny (domyślny), jasny albo jak w systemie
+                s["theme"] = payload["theme"]
             if isinstance(payload.get("lesson_view"), dict):  # Segmenty/Lista — osobno dla lekcji do czytania i labów
                 lv = s.setdefault("lesson_view", {})
                 for cat, v in payload["lesson_view"].items():

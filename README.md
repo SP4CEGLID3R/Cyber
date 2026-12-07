@@ -294,3 +294,31 @@ Kontrast kolorów interfejsu (WCAG: tekst ≥ 4,5:1, elementy ≥ 3:1) sprawdza 
 Tokeny i komponenty bazowe są w `static/css/base.css`, a style ekranów w `static/css/app.css`.
 Czcionki Inter i JetBrains Mono są dołączone lokalnie (`static/fonts`, licencja SIL OFL 1.1).
 Akcent każdego ekranu to kolor bieżącego etapu.
+
+### Motyw: ciemny i jasny
+
+Ustawienia → „Wygląd i efekty” → **Motyw**: 🌙 Ciemny (domyślny) · ☀️ Jasny · 💻 Jak w systemie
+(przełącza się sam, gdy system zmieni motyw). Wybór jest zapisany w `settings.json` (`theme`), a dodatkowo
+w przeglądarce, żeby po starcie nie mignął zły motyw.
+
+- Tryb jasny to złamana biel (nie `#fff`) i grafitowy tekst. Neonowe kolory etapów i typów dni są w nim
+  przyciemniane (`tone()` w `static/js/util.js`) do najjaśniejszego odcienia, który jako tekst i jako tło
+  przycisku z białym napisem ma kontrast ≥ 5,5:1 — z zapasem na tła z domieszką akcentu.
+- Bloki kodu i wyniki narzędzi zostają ciemne w obu motywach (to „terminal”).
+- `python tools/contrast.py` sprawdza pary kolorów w obu motywach (tekst ≥ 4,5:1, elementy interfejsu ≥ 3:1).
+
+### Dostępność
+
+- Pełna obsługa klawiatury: każdy element ma widoczny fokus. W oknach modalnych Tab nie wychodzi poza
+  okno, a `Esc` zamyka je i wraca fokusem tam, skąd przyszedł. Pierwszy Tab z paska górnego pokazuje
+  „Przejdź do treści”.
+- W lekcji (widok listy) pole „zrobione” i przycisk rozwijania kroku to dwie osobne kontrolki; Enter/spacja
+  rozwija krok, a fokus zostaje na tym samym kroku.
+- Każde pole formularza ma nazwę dla czytnika ekranu; nagłówki idą po kolei (h1 → h2 → h3), sesje powtórek
+  i utrwalenia mają własny h1.
+- Pola wyboru mają min. 24×24 px. Powiększenie 200% (i węższe okno) nie daje przewijania w poziomie —
+  szerokie tabele przewijają się w swojej ramce.
+- `prefers-reduced-motion` i „Tryb spokojny” wyłączają animacje.
+- Audyt: axe-core (WCAG 2.2 AA) na wszystkich ekranach w obu motywach — 0 naruszeń.
+
+Układ na telefon (dolna nawigacja, offline) jest odłożony na później — teraz wszystko jest dopracowane pod komputer.

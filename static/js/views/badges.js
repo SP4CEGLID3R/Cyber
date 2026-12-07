@@ -1,6 +1,6 @@
 // Kolekcja odznak, drabina poziomów, łupy i pokonane bossy.
 import { GET } from '../api.js';
-import { fmtDate, h } from '../util.js';
+import { fmtDate, h, tone } from '../util.js';
 
 export async function render(root, params, opts = {}) {
   const b = await GET('/api/badges');
@@ -19,7 +19,7 @@ export async function render(root, params, opts = {}) {
       x.unlocked ? h('div', { class: 'tiny', style: { color: 'var(--yellow)', marginTop: '.3rem' } }, fmtDate(x.unlocked)) : null))),
     h('div', { class: 'grid cols-2', style: { marginTop: '1.5rem' } },
       h('div', { class: 'card' }, h('h3', {}, '⚔️ Bossy etapów'),
-        b.bosses.map((x) => h('div', { class: 'row', style: { margin: '.3rem 0' } }, h('span', { class: 'chip', style: { '--c': x.color } }, `ETAP ${x.num}`), h('span', { style: { flex: 1 } }, x.boss),
+        b.bosses.map((x) => h('div', { class: 'row', style: { margin: '.3rem 0' } }, h('span', { class: 'chip', style: { '--c': tone(x.color) } }, `ETAP ${x.num}`), h('span', { style: { flex: 1 } }, x.boss),
           x.defeated ? h('span', { style: { color: 'var(--green)' } }, `💀 pokonany ${fmtDate(x.defeated)}`) : h('span', { class: 'muted small' }, 'żyje')))),
       h('div', { class: 'card' }, h('h3', {}, `🎁 Łupy (${b.loot.length})`),
         b.loot.length ? h('div', { class: 'loot-list' }, b.loot.map((l) => h('span', { class: `chip r-${l.rarity}`, title: `${l.rarity} · ${fmtDate(l.ts, true)}` }, `${l.name} +${l.xp}`)))

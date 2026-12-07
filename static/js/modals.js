@@ -7,15 +7,26 @@ export function modal(title, body, { actions = [], wide = false, onClose } = {})
   const root = document.getElementById('modal-root');
   const prevFocus = document.activeElement;
   const close = () => { back.remove(); document.removeEventListener('keydown', onKey, true); onClose && onClose(); prevFocus && prevFocus.focus && prevFocus.focus(); };
-  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab') return;
+    // fokus zostaje w oknie (Tab z ostatniego elementu wraca na pierwszy i odwrotnie)
+    const f = [...back.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (!back.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
   const back = h('div', { class: 'modal-back', onMousedown: (e) => { if (e.target === back) close(); } },
     h('div', { class: `modal ${wide ? 'wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-      h('div', { class: 'modal-head' }, h('h2', {}, title), h('button', { class: 'iconbtn', title: 'Zamknij (Esc)', onClick: close }, '✕')),
+      h('div', { class: 'modal-head' }, h('h2', {}, title), h('button', { class: 'iconbtn', title: 'Zamknij (Esc)', 'aria-label': 'Zamknij', onClick: close }, '✕')),
       h('div', { class: 'modal-body' }, body),
       actions.length ? h('div', { class: 'modal-foot' }, actions) : null));
   root.append(back);
   document.addEventListener('keydown', onKey, true);
-  setTimeout(() => { const f = back.querySelector('textarea, input, select, button.solid'); f && f.focus(); }, 30);
+  setTimeout(() => { const f = back.querySelector('textarea, input, select, button.solid') || back.querySelector('.modal-head .iconbtn'); f && f.focus(); }, 30);
   return close;
 }
 

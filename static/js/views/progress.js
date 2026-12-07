@@ -3,7 +3,7 @@
 // Bez rankingów i ozdobników; poziom i XP — mały pasek, seria — opcjonalna (Ustawienia).
 import { GET, state } from '../api.js';
 import { timeEntriesCard } from '../timeentries.js';
-import { fmtDate, h } from '../util.js';
+import { fmtDate, h, tone } from '../util.js';
 import { timeSection, xpSection } from './stats.js';
 import * as badges from './badges.js';
 import * as portfolio from './portfolio.js';
@@ -81,20 +81,20 @@ function modulesSection(m) {
   for (const s of m.stages) {
     const days = s.weeks.reduce((a, w) => a + w.days_total, 0);
     const daysDone = s.weeks.reduce((a, w) => a + w.days_done, 0);
-    const det = h('details', { class: 'mod-stage', style: { '--c': s.color } });
+    const det = h('details', { class: 'mod-stage', style: { '--c': tone(s.color) } });
     det.open = s.started;
     det.append(h('summary', {}, h('span', { class: 'cs-snum' }, `Etap ${s.num}`), h('span', { class: 'mod-stitle' }, s.title),
       h('span', { class: 'mod-nums small muted' }, s.started ? `${daysDone}/${days} dni · ${s.mastered}/${s.total} pytań` : 'nie zaczęty')));
     const rows = s.weeks.filter((w) => w.started);
     if (!rows.length) det.append(h('p', { class: 'small muted mod-empty' }, 'Jeszcze nic tu nie przerobiłeś.'));
     else {
-      det.append(h('table', { class: 'mod-table' },
-        h('thead', {}, h('tr', {}, h('th', {}, 'Moduł'), h('th', {}, 'Przerobione'), h('th', {}, 'Opanowane'), h('th', { class: 'num' }, ''))),
+      det.append(h('div', { class: 'mod-scroll', tabindex: '0', role: 'region', 'aria-label': `Etap ${s.num}: tygodnie` }, h('table', { class: 'mod-table' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Moduł'), h('th', {}, 'Przerobione'), h('th', {}, 'Opanowane'), h('th', { class: 'num' }, h('span', { class: 'sr-only' }, 'Ćwiczenie')))),
         h('tbody', {}, rows.map((w) => h('tr', {},
           h('td', {}, h('span', { class: 'mono small muted' }, `T${w.num} `), w.title),
           h('td', {}, bar(w.days_done / (w.days_total || 1), `T${w.num}: dni ${w.days_done} z ${w.days_total}`), h('span', { class: 'small muted' }, ` ${w.days_done}/${w.days_total} dni`)),
           h('td', {}, bar(w.pct, `T${w.num}: opanowane ${w.mastered} z ${w.total}`, 'okbar'), h('span', { class: 'small muted' }, ` ${w.mastered}/${w.total}`)),
-          h('td', { class: 'num' }, w.recalled ? h('a', { class: 'small', href: `#/powtorka?practice=1&week=${encodeURIComponent(w.id)}` }, 'ćwicz') : null))))));
+          h('td', { class: 'num' }, w.recalled ? h('a', { class: 'small', href: `#/powtorka?practice=1&week=${encodeURIComponent(w.id)}` }, 'ćwicz') : null)))))));
     }
     list.append(det);
   }
@@ -123,7 +123,7 @@ function calendarSection(m, s) {
     }))))));
   const showStreak = s.show_streak;
   return h('section', { class: 'pg-sec' }, h('h2', { class: 'pg-h' }, 'Kalendarz aktywności'),
-    h('div', { class: 'card cal-card' }, grid,
+    h('div', { class: 'card cal-card', tabindex: '0', role: 'region', 'aria-label': 'Kalendarz aktywności — przewiń w poziomie' }, grid,
       h('div', { class: 'cal-legend small muted' }, 'mniej', [0, 1, 2, 3, 4].map((i) => h('span', { class: `c${i}` })), 'więcej',
         h('span', { class: 'spacer' }), 'minuty: timer + powtórki (~20 s na pytanie)'),
       showStreak ? h('p', { class: 'small', style: { margin: '.6rem 0 0' } }, streakText(state.summary), ` · najlepsza: ${m.streak.best} tyg. `,

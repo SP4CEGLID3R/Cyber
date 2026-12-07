@@ -15,14 +15,23 @@ export async function render(root) {
     return h('label', { class: 'row', style: { justifyContent: 'space-between', padding: '.5rem 0', borderBottom: '1px solid var(--border)' } },
       h('div', {}, h('div', { style: { fontWeight: 600 } }, label), h('div', { class: 'tiny muted' }, desc)), el);
   };
+  const THEMES = [['dark', '🌙 Ciemny'], ['light', '☀️ Jasny'], ['system', '💻 Jak w systemie']];
+  const theme = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Motyw' }, THEMES.map(([v, label]) => h('button', {
+    type: 'button', role: 'radio', 'aria-checked': String((s.theme || 'dark') === v), class: (s.theme || 'dark') === v ? 'on' : '',
+    onClick: async () => {
+      s.theme = v;
+      await put({ theme: v });
+      if (state.summary && state.summary.settings) state.summary.settings.theme = v;
+      window.dispatchEvent(new CustomEvent('cq:settings', { detail: { theme: v } }));
+    } }, label)));
   const fontVal = h('span', { class: 'mono' }, `${s.font_size}px`);
-  const font = h('input', { type: 'range', min: 16, max: 22, value: s.font_size, style: { width: '200px' } });
+  const font = h('input', { type: 'range', min: 16, max: 22, value: s.font_size, style: { width: '200px' }, 'aria-label': 'Wielkość czcionki' });
   const putFont = debounce((v) => put({ font_size: v }), 300);
   font.addEventListener('input', () => { fontVal.textContent = `${font.value}px`; document.documentElement.style.fontSize = `${font.value}px`; putFont(Number(font.value)); });
   const vaultIn = h('input', { type: 'text', value: s.vault_path, placeholder: './vault albo /home/ja/Obsidian/Cyber' });
   const vaultInfo = h('span', { class: 'mono' }, s.vault_resolved);
   vaultIn.addEventListener('change', () => put({ vault_path: vaultIn.value.trim() }).then(() => toast('Zmieniono folder vaulta', { icon: '📁' })));
-  const minDays = h('input', { type: 'number', min: 1, max: 7, value: s.min_days_per_week, onChange: () => put({ min_days_per_week: Number(minDays.value) }) });
+  const minDays = h('input', { type: 'number', min: 1, max: 7, value: s.min_days_per_week, 'aria-label': 'Seria: min. dni nauki w tygodniu', onChange: () => put({ min_days_per_week: Number(minDays.value) }) });
   const installBtn = h('button', { class: 'btn small', disabled: !window.cqInstallPrompt, onClick: async () => {
     if (!window.cqInstallPrompt) return;
     window.cqInstallPrompt.prompt();
@@ -42,13 +51,15 @@ export async function render(root) {
 
   root.append(h('h1', { class: 'view-title' }, 'Ustawienia', h('span', { class: 'sub' }, 'zapis automatyczny')),
     linkCard(s, put),
-    h('div', { class: 'card', style: { marginBottom: '1rem' } }, h('h3', {}, 'Cel i egzaminy'),
+    h('div', { class: 'card', style: { marginBottom: '1rem' } }, h('h2', { class: 'card-h' }, 'Cel i egzaminy'),
       h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Cel dzienny (minuty nauki)'), goalIn),
       h('p', { class: 'tiny muted' }, 'Liczy się czas z timera lekcji i stopera oraz powtórki (~20 s na pytanie). Pasek celu jest na ekranie „Dziś”.'),
       h('div', { style: { marginTop: '.6rem', fontWeight: 600 } }, 'Daty egzaminów (opcjonalnie)'), ...exams,
       h('p', { class: 'tiny muted' }, 'Z datą „Dziś” pokazuje „do egzaminu N dni”. Bez daty — prognozę, kiedy w obecnym tempie dojdziesz do tego tygodnia planu.')),
     h('div', { class: 'grid cols-2' },
-      h('div', { class: 'card' }, h('h3', {}, 'Wygląd i efekty'),
+      h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Wygląd i efekty'),
+        h('div', { class: 'row', style: { padding: '.2rem 0 .6rem', borderBottom: '1px solid var(--border)' } },
+          h('span', { style: { fontWeight: 600, flex: 1 } }, 'Motyw'), theme),
         toggle('sounds', 'Dźwięki', 'Sygnały timera, nagrody, nowy poziom'),
         toggle('calm', 'Tryb spokojny', 'Bez animacji, konfetti i efektu glitch'),
         toggle('notifications', 'Powiadomienia systemowe', 'Po zakończeniu każdego kroku sesji'),
@@ -57,15 +68,15 @@ export async function render(root) {
           h('button', { class: 'btn small ghost', onClick: () => sound('day', true) }, '🔊 Test dźwięku'),
           h('button', { class: 'btn small ghost', onClick: async () => { const p = await askNotifications(); if (p === 'granted') notify('Cyber Quest', 'Powiadomienia działają ✓'); else toast(`Powiadomienia: ${p === 'denied' ? 'zablokowane w przeglądarce' : p}`, { icon: '🔕' }); } }, '🔔 Test powiadomień'),
           h('button', { class: 'btn small ghost', onClick: () => { confetti(); setTimeout(() => glitch('LEVEL UP', 'test efektu'), 300); } }, '🎉 Test efektów'))),
-      h('div', { class: 'card' }, h('h3', {}, 'Notatki i seria'),
+      h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Notatki i seria'),
         h('label', { class: 'field' }, 'Folder vaulta (np. vault Obsidiana)', vaultIn),
         h('div', { class: 'tiny muted', style: { margin: '.3rem 0 1rem' } }, 'Ścieżka: ', vaultInfo),
         h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Seria: min. dni nauki w tygodniu'), minDays),
         toggle('show_streak', 'Pokazuj serię', 'Seria tygodni na „Dziś” i w Postępie. Wyłączona dalej się liczy, ale jej nie widać.'),
-        h('div', { class: 'row', style: { marginTop: '1rem' } }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Pauza (urlop) — zamraża serię'),
+        h('label', { class: 'row', style: { marginTop: '1rem' } }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Pauza (urlop) — zamraża serię'),
           h('input', { type: 'checkbox', class: 'switch', checked: state.summary.paused, onChange: (e) => POST('/api/pause', { on: e.target.checked }).catch((err) => toastError(err.message)) })))),
     h('div', { class: 'grid cols-2', style: { marginTop: '1rem' } },
-      h('div', { class: 'card' }, h('h3', {}, 'Instalacja'),
+      h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Instalacja'),
         h('div', { class: 'row' }, installBtn),
         h('p', { class: 'tiny muted' }, 'W Brave/Chrome/Edge: ikona instalacji w pasku adresu. Aplikacja PWA otwiera się pod stałym adresem z karty „Link i telefon”.'),
         h('div', { class: 'row', style: { marginTop: '.8rem' } },
@@ -77,7 +88,7 @@ export async function render(root) {
             try { await POST('/api/system/shutdown'); } catch (_) { /* serwer już się zamyka */ }
             document.getElementById('view').innerHTML = '<div class="empty">Serwer zatrzymany. Możesz zamknąć tę kartę.</div>';
           } }, '⏻ Zamknij serwer'))),
-      h('div', { class: 'card' }, h('h3', {}, 'Dane'),
+      h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Dane'),
         h('div', { class: 'small' }, 'Folder danych: ', h('span', { class: 'mono' }, s.data_dir)),
         h('div', { class: 'small muted', style: { margin: '.4rem 0' } }, 'plan.json, progress.json, time_log.json, settings.json — zapis atomowy, kopia przy każdym starcie (ostatnie 10).'),
         h('details', { class: 'fold' }, h('summary', {}, `Kopie zapasowe (${s.backups.length})`), h('div', { class: 'fold-body mono tiny' }, s.backups.slice().reverse().map((b) => h('div', {}, `data/backups/${b}/`)))),

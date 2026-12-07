@@ -3,7 +3,7 @@ import { GET, POST, PUT, state } from '../api.js';
 import { sound, toastError } from '../fx.js';
 import { ask, askText, modal, openImport } from '../modals.js';
 import { startSession } from '../timercore.js';
-import { debounce, download, h, sortable, uid } from '../util.js';
+import { debounce, download, h, sortable, tone, uid } from '../util.js';
 
 const WEEKDAYS = ['pon', 'wt', 'sr', 'czw', 'pt', 'sob', 'ndz'];
 const BOSS_FACES = ['🔧', '👾', '🐉', '💀', '👹', '🤖', '🕴️'];
@@ -48,8 +48,10 @@ export async function render(root) {
   const structural = () => { touch(); drawStage(); };
 
   // ---------------------------------------------------------- pomocnicze
+  const KEY_LABEL = { num: 'Numer', title: 'Tytuł', boss: 'Boss etapu', text: 'Treść', url: 'Adres materiału', what: 'Co konkretnie robię', minutes: 'Minuty', link: 'Link', note: 'Notatka' };
   const inp = (obj, key, attrs = {}) => {
-    const el = h('input', { type: 'text', class: 'inline', value: obj[key] ?? '', ...attrs });
+    // każde pole ma nazwę dla czytnika ekranu (aria-label), nawet gdy wizualnie etykietą jest kontekst
+    const el = h('input', { type: 'text', class: 'inline', value: obj[key] ?? '', 'aria-label': attrs.title || attrs.placeholder || KEY_LABEL[key] || key, ...attrs });
     el.addEventListener('input', () => { obj[key] = attrs.type === 'number' ? Math.max(0, parseInt(el.value || '0', 10)) : el.value; touch(); });
     return el;
   };
@@ -64,9 +66,9 @@ export async function render(root) {
   function draw() {
     body.innerHTML = '';
     const tabs = h('div', { class: 'stage-tabs' }, plan.stages.map((s, i) => h('div', { style: { display: 'flex' } },
-      h('button', { class: `stage-tab ${i === selStage ? 'on' : ''}`, style: { '--c': s.color }, onClick: () => { selStage = i; draw(); } },
+      h('button', { class: `stage-tab ${i === selStage ? 'on' : ''}`, style: { '--c': tone(s.color) }, onClick: () => { selStage = i; draw(); } },
         h('span', { class: 'n' }, h('span', { class: 'handle' }, '⠿'), ` ETAP ${s.num}`), h('span', { class: 't' }, s.title),
-        h('div', { class: 'pill-progress', style: { '--c': s.color } }, h('div', { style: { width: `${Math.round(stagePct(s) * 100)}%` } }))))));
+        h('div', { class: 'pill-progress', style: { '--c': tone(s.color) } }, h('div', { style: { width: `${Math.round(stagePct(s) * 100)}%` } }))))));
     sortable(tabs, plan.stages, () => { selStage = 0; touch(); draw(); });
     tabs.append(h('button', { class: 'btn ghost small', onClick: () => {
       const num = Math.max(-1, ...plan.stages.map((s) => s.num ?? 0)) + 1;
@@ -83,13 +85,13 @@ export async function render(root) {
     stageBox.innerHTML = '';
     const s = plan.stages[selStage];
     if (!s) { stageBox.append(h('div', { class: 'empty' }, 'Brak etapów. Dodaj pierwszy.')); return; }
-    stageBox.style.setProperty('--accent', s.color);
-    const color = h('input', { type: 'color', value: s.color, title: 'Kolor neonu etapu', onInput: () => { s.color = color.value; stageBox.style.setProperty('--accent', s.color); touch(); } });
-    stageBox.append(h('div', { class: 'card', style: { borderColor: s.color } },
+    stageBox.style.setProperty('--accent', tone(s.color));
+    const color = h('input', { type: 'color', value: s.color, title: 'Kolor neonu etapu', 'aria-label': 'Kolor neonu etapu', onInput: () => { s.color = color.value; stageBox.style.setProperty('--accent', tone(s.color)); touch(); } });
+    stageBox.append(h('div', { class: 'card', style: { borderColor: tone(s.color) } },
       h('div', { class: 'row' }, color,
-        h('span', { class: 'mono', style: { color: s.color, fontWeight: 800 } }, 'ETAP'), h('div', { style: { width: '4.5em' } }, inp(s, 'num', { type: 'number' })),
-        h('div', { style: { flex: 1, minWidth: '200px', fontWeight: 700, fontSize: '1.1rem' } }, inp(s, 'title')),
-        h('span', { class: 'chip', style: { '--c': s.color } }, `${Math.round(stagePct(s) * 100)}% dni`),
+        h('span', { class: 'mono', style: { color: tone(s.color), fontWeight: 800 } }, 'ETAP'), h('div', { style: { width: '4.5em' } }, inp(s, 'num', { type: 'number', 'aria-label': 'Numer etapu' })),
+        h('div', { style: { flex: 1, minWidth: '200px', fontWeight: 700, fontSize: '1.1rem' } }, inp(s, 'title', { 'aria-label': 'Tytuł etapu' })),
+        h('span', { class: 'chip', style: { '--c': tone(s.color) } }, `${Math.round(stagePct(s) * 100)}% dni`),
         del('Usuń etap', async () => {
           if (!await ask(`Usunąć etap „${s.title}” razem z ${s.weeks.length} tygodniami?`, { ok: 'Usuń', danger: true })) return;
           plan.stages.splice(selStage, 1); selStage = Math.max(0, selStage - 1); touch(); draw();
@@ -127,14 +129,14 @@ export async function render(root) {
     const dead = total > 0 && hit === total;
     const face = h('span', { class: `boss-face ${dead ? 'dead' : ''}` }, dead ? '💀' : BOSS_FACES[(s.num ?? 0) % BOSS_FACES.length]);
     const hpFill = h('div', { style: { width: `${total ? ((total - hit) / total) * 100 : 100}%` } });
-    const card = h('div', { class: 'boss', style: { '--c': s.color } },
+    const card = h('div', { class: 'boss', style: { '--c': tone(s.color) } },
       h('div', { class: 'boss-head' }, face, h('div', { style: { flex: 1 } },
         h('div', { class: 'tiny muted' }, 'SPRAWDZIAN ETAPU · WALKA Z BOSSEM'),
         h('div', { style: { fontWeight: 800, fontSize: '1.1rem' } }, inp(s, 'boss', { placeholder: 'Imię bossa' })),
         h('div', { class: 'hp' }, hpFill),
         h('div', { class: 'hp-label' }, dead ? 'POKONANY! 🏆' : `HP ${total - hit}/${total}`))));
     const list = h('div', { class: 'sortable' }, s.exam.map((q) => {
-      const chk = h('input', { type: 'checkbox', class: 'chk', checked: done.exam.has(q.id), style: { '--c': 'var(--pink)' }, onChange: async () => {
+      const chk = h('input', { type: 'checkbox', class: 'chk', checked: done.exam.has(q.id), 'aria-label': 'Zadanie zaliczone', style: { '--c': 'var(--pink)' }, onChange: async () => {
         try {
           await flush();
           await POST(`/api/exam/${q.id}`, { done: chk.checked });
@@ -147,7 +149,7 @@ export async function render(root) {
           setTimeout(drawStage, chk.checked ? 600 : 0);
         } catch (e) { toastError(e.message); chk.checked = !chk.checked; }
       } });
-      return h('div', { class: 'exam-item' }, handle(), chk, h('div', { style: { flex: 1 } }, inp(q, 'text')),
+      return h('div', { class: 'exam-item' }, handle(), chk, h('div', { style: { flex: 1 } }, inp(q, 'text', { 'aria-label': 'Treść zadania egzaminacyjnego' })),
         del('Usuń punkt', () => { s.exam.splice(s.exam.indexOf(q), 1); structural(); }));
     }));
     sortable(list, s.exam, structural);
@@ -167,7 +169,7 @@ export async function render(root) {
     return h('div', {}, list, h('button', { class: 'btn small ghost', onClick: () => { arr.push({ title: '', url: 'https://' }); structural(); } }, '＋ Link'));
   }
   function materialsCard(s) {
-    return h('div', { class: 'card' }, h('h3', {}, '📚 Materiały etapu'), h('p', { class: 'tiny muted', style: { marginTop: 0 } }, 'Pokazywane przy każdym dniu tego etapu. 💰 = płatne (zasada: wszystko darmowe + 1 miesięczny abonament).'),
+    return h('div', { class: 'card' }, h('h2', { class: 'card-h' }, '📚 Materiały etapu'), h('p', { class: 'tiny muted', style: { marginTop: 0 } }, 'Pokazywane przy każdym dniu tego etapu. 💰 = płatne (zasada: wszystko darmowe + 1 miesięczny abonament).'),
       materialsList(s.materials),
       h('details', { class: 'fold' }, h('summary', {}, '🌐 Materiały „zawsze” (wszystkie etapy)'), h('div', { class: 'fold-body' }, materialsList(plan.always_materials))));
   }
@@ -181,13 +183,13 @@ export async function render(root) {
       h('div', { class: 'week-head' }, handle(),
         h('button', { class: 'iconbtn', title: isOpen ? 'Zwiń' : 'Rozwiń', onClick: () => { isOpen ? openWeeks.delete(w.id) : openWeeks.add(w.id); drawStage(); } }, isOpen ? '▾' : '▸'),
         h('span', { class: 'wnum' }, 'T', inp(w, 'num', { type: 'number', title: 'Numer tygodnia' })),
-        h('div', { style: { flex: 1, minWidth: '150px', fontWeight: 600 } }, inp(w, 'title')),
+        h('div', { style: { flex: 1, minWidth: '150px', fontWeight: 600 } }, inp(w, 'title', { 'aria-label': 'Tytuł tygodnia' })),
         isCurrent ? h('span', { class: 'chip', style: { '--c': 'var(--green)' } }, 'TERAZ') : null,
         h('span', { class: 'tiny muted mono' }, `${dd}/${w.days.length}`),
-        h('div', { class: 'pill-progress', style: { '--c': s.color } }, h('div', { style: { width: `${w.days.length ? (dd / w.days.length) * 100 : 0}%` } })),
+        h('div', { class: 'pill-progress', style: { '--c': tone(s.color) } }, h('div', { style: { width: `${w.days.length ? (dd / w.days.length) * 100 : 0}%` } })),
         del('Usuń tydzień', async () => { if (await ask(`Usunąć tydzień ${w.num} „${w.title}”?`, { ok: 'Usuń', danger: true })) { s.weeks.splice(s.weeks.indexOf(w), 1); structural(); } })));
     if (isOpen) {
-      const canDo = h('textarea', { rows: 2, placeholder: 'Co umiem po tym tygodniu? (własnymi słowami)', value: w.can_do || '' });
+      const canDo = h('textarea', { rows: 2, 'aria-label': 'Po tygodniu umiesz', placeholder: 'Co umiem po tym tygodniu? (własnymi słowami)', value: w.can_do || '' });
       canDo.addEventListener('input', () => { w.can_do = canDo.value; touch(); });
       const days = h('div', { class: 'sortable', style: { display: 'grid', gap: '.5rem' } }, w.days.map((d) => dayEl(w, d)));
       sortable(days, w.days, structural);
@@ -195,7 +197,7 @@ export async function render(root) {
         h('label', { class: 'field' }, h('span', { style: { color: 'var(--green)' } }, '✔ Umiem po tygodniu'), canDo),
         days,
         h('div', { class: 'row' },
-          h('select', { id: `nd-${w.id}` }, Object.entries(meta.day_types).map(([k, v]) => h('option', { value: k }, `${v.icon} ${v.label}`))),
+          h('select', { id: `nd-${w.id}`, 'aria-label': 'Typ nowego dnia' }, Object.entries(meta.day_types).map(([k, v]) => h('option', { value: k }, `${v.icon} ${v.label}`))),
           h('button', { class: 'btn small ghost', onClick: async () => {
             const type = document.getElementById(`nd-${w.id}`).value;
             const used = new Set(w.days.map((d) => d.weekday));
@@ -213,17 +215,17 @@ export async function render(root) {
   function dayEl(w, d) {
     const isOpen = openDays.has(d.id);
     const mins = d.steps.reduce((a, x) => a + (x.minutes || 0), 0);
-    const wd = h('select', { title: 'Dzień tygodnia', onChange: () => { d.weekday = wd.value; touch(); } },
+    const wd = h('select', { title: 'Dzień tygodnia', 'aria-label': 'Dzień tygodnia', onChange: () => { d.weekday = wd.value; touch(); } },
       h('option', { value: '' }, '—'), WEEKDAYS.map((x) => h('option', { value: x, selected: d.weekday === x }, meta.weekday_labels[x])));
-    const ty = h('select', { title: 'Typ dnia', onChange: () => { d.type = ty.value; structural(); } },
+    const ty = h('select', { title: 'Typ dnia', 'aria-label': 'Typ dnia', onChange: () => { d.type = ty.value; structural(); } },
       Object.entries(meta.day_types).map(([k, v]) => h('option', { value: k, selected: d.type === k }, `${v.icon} ${v.label}`)));
-    const dchk = h('input', { type: 'checkbox', class: 'chk', checked: done.days.has(d.id), title: 'Dzień ukończony', style: { '--c': 'var(--green)' }, onChange: async () => {
+    const dchk = h('input', { type: 'checkbox', class: 'chk', checked: done.days.has(d.id), title: 'Dzień ukończony', 'aria-label': 'Dzień ukończony', style: { '--c': 'var(--green)' }, onChange: async () => {
       try { await flush(); await POST(`/api/days/${d.id}`, { done: dchk.checked }); dchk.checked ? done.days.add(d.id) : done.days.delete(d.id); drawStage(); } catch (e) { toastError(e.message); }
     } });
     const el = h('div', { class: `day dt-${d.type}` },
       h('div', { class: 'day-head' }, handle(),
         h('button', { class: 'iconbtn', onClick: () => { isOpen ? openDays.delete(d.id) : openDays.add(d.id); drawStage(); } }, isOpen ? '▾' : '▸'),
-        wd, ty, h('div', { class: 'title-input' }, inp(d, 'title')),
+        wd, ty, h('div', { class: 'title-input' }, inp(d, 'title', { 'aria-label': 'Tytuł dnia' })),
         h('span', { class: 'tiny muted mono' }, `${d.steps.length} kr. · ${mins} min`),
         h('a', { class: 'btn small ghost', title: 'Otwórz lekcję w trybie skupienia (z notatnikiem)', href: `#/lekcja?day=${encodeURIComponent(d.id)}&from=plan` }, '📖 Otwórz'),
         h('button', { class: `btn small ghost ${d.lesson_md ? 'green' : ''}`, title: 'Edytuj treść lekcji', onClick: () => editLesson(d) }, d.lesson_md ? '✏️ Edytuj ✓' : '✏️ Edytuj'), dchk,
@@ -244,7 +246,7 @@ export async function render(root) {
     await flush();
     let r;
     try { r = await GET(`/api/lesson/${encodeURIComponent(d.id)}`); } catch (e) { toastError(e.message); return; }
-    const ta = h('textarea', { spellcheck: 'false', value: r.markdown });
+    const ta = h('textarea', { spellcheck: 'false', value: r.markdown, 'aria-label': 'Treść lekcji (Markdown)' });
     const preview = h('div', { class: 'lesson-preview' });
     const body = h('div', { class: 'grid lesson-editor' },
       h('div', { class: 'tiny muted' }, 'Format: „cel: …”, sekcje „### Rozgrzewka / ### Blok 1 / ### Krok 2 / ### Dziennik” (nazwa = początek nazwy kroku), „### Źródła” (- film: Tytuł | https://…), „### Zapamiętaj”, „### Zanotuj”.',
@@ -264,7 +266,7 @@ export async function render(root) {
   }
 
   function stepEl(w, d, st) {
-    const chk = h('input', { type: 'checkbox', class: 'chk', checked: done.steps.has(st.id), onChange: async () => {
+    const chk = h('input', { type: 'checkbox', class: 'chk', checked: done.steps.has(st.id), 'aria-label': 'Krok zrobiony', onChange: async () => {
       try {
         await flush();
         await POST(`/api/steps/${st.id}`, { done: chk.checked });
@@ -274,7 +276,7 @@ export async function render(root) {
         if (all) done.days.add(d.id); else done.days.delete(d.id);
       } catch (e) { toastError(e.message); chk.checked = !chk.checked; }
     } });
-    const ty = h('select', { class: 'st-type', title: 'Typ kroku', onChange: () => { st.type = ty.value; structural(); } },
+    const ty = h('select', { class: 'st-type', title: 'Typ kroku', 'aria-label': 'Typ kroku', onChange: () => { st.type = ty.value; structural(); } },
       meta.step_types.map((t) => h('option', { value: t, selected: st.type === t }, t)));
     const what = inp(st, 'what', { placeholder: 'Co konkretnie robię?' });
     if (st.type === 'blok') hintsFor(d.type, w.title).then((hs) => { if (hs.blok) what.placeholder = `Co konkretnie robię? ${hs.blok}`; });

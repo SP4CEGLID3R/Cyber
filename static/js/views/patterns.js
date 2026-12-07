@@ -1,7 +1,7 @@
 // Strona wzorców (#/wzorce): tokeny i komponenty bazowe w jednym miejscu — do przeglądu wyglądu i kontrastu.
 import { GET } from '../api.js';
 import { codeBlock } from '../md.js';
-import { callout, dayTypeBadge, h, progressBar, statusBadge } from '../util.js';
+import { callout, dayTypeBadge, h, progressBar, statusBadge, tone } from '../util.js';
 
 const sec = (title, ...body) => h('section', {}, h('h2', {}, title), ...body);
 
@@ -17,7 +17,7 @@ export async function render(root) {
         sw('--text', 'tekst'), sw('--muted', 'tekst drugorzędny'), sw('--accent', 'akcent = etap'),
         sw('--ok', 'ukończone / poprawnie'), sw('--err', 'błąd'), sw('--warn', 'do powtórki')),
       h('div', { class: 'row', style: { marginTop: '12px' } }, meta.stage_colors.map((c, i) =>
-        h('span', { class: 'chip', style: { '--c': c } }, `Etap ${i}`)))),
+        h('span', { class: 'chip', style: { '--c': tone(c) } }, `Etap ${i}`)))),
 
     sec('Typografia',
       h('h1', {}, 'Nagłówek 1 — Zażółć gęślą jaźń'), h('h2', {}, 'Nagłówek 2 — Skanowanie portów'), h('h3', {}, 'Nagłówek 3 — Flagi nmapa'),

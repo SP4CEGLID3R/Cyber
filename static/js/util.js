@@ -207,3 +207,29 @@ export function progressBar(value, label = '') {
   return h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-label': label || `${pct}%` },
     h('div', { style: { width: `${pct}%` } }));
 }
+
+// ------------------------------------------------------------ motyw
+export const isLight = () => document.documentElement.dataset.theme === 'light';
+
+function lum(hex) {
+  const ch = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+}
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const toneCache = new Map();
+
+/** Kolor etapu/typu dnia dopasowany do motywu. W ciemnym — bez zmian (neon). W jasnym — najjaśniejsze przyciemnienie,
+ *  które jako tekst na jasnej karcie (także z 11–14% domieszką akcentu) i jako tło pod białym tekstem daje ≥ 4,5:1 (ten sam algorytm co tools/contrast.py). */
+export function tone(c) {
+  if (!isLight() || typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return c;
+  if (toneCache.has(c)) return toneCache.get(c);
+  const ch = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  let out = c;
+  for (let k = 1; k > 0.2; k -= 0.01) {
+    out = '#' + ch.map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('');
+    if (contrast(out, '#efede7') >= 5.5 && contrast('#ffffff', out) >= 5.5) break; // zapas na tła z domieszką akcentu
+  }
+  toneCache.set(c, out);
+  return out;
+}

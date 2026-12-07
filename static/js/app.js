@@ -4,7 +4,7 @@ import { handleEvents, toast, toastError } from './fx.js';
 import { openHelp, openJournal, openNewNote, runQuiz } from './modals.js';
 import { openGlossary } from './ref.js';
 import { initTimer, togglePause } from './timercore.js';
-import { h, isTyping } from './util.js';
+import { h, isTyping, tone } from './util.js';
 import * as today from './views/today.js';
 import * as course from './views/course.js';
 import * as plan from './views/plan.js';
@@ -61,14 +61,31 @@ function renderHud(s) {
   const badge = document.getElementById('nav-reviews');
   if (badge) { const n = rv.due + rv.new; badge.textContent = n ? String(n) : ''; badge.hidden = !n; badge.title = `${rv.due} do powtórzenia, ${rv.new} nowe`; }
   // jeden akcent na ekranie = kolor bieżącego etapu
-  if (s.stage_color) document.documentElement.style.setProperty('--accent', s.stage_color);
+  if (s.stage_color) document.documentElement.style.setProperty('--accent', tone(s.stage_color));
+}
+
+const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
+
+/** Motyw: ciemny (domyślny), jasny albo jak w systemie. Zmiana przerysowuje bieżący widok (kolory etapów przez tone()). */
+function applyTheme(want) {
+  const eff = want === 'light' || (want === 'system' && prefersLight.matches) ? 'light' : 'dark';
+  const root = document.documentElement;
+  if (root.dataset.theme === eff) return;
+  root.dataset.theme = eff;
+  try { localStorage.setItem('cq-theme', eff); } catch (_) { /* ignore */ }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = eff === 'light' ? '#e9e7e1' : '#111317';
+  if (state.summary && state.summary.stage_color) root.style.setProperty('--accent', tone(state.summary.stage_color));
+  if (current.name) route();
 }
 
 export function applySettings(cfg) {
   if (!cfg) return;
   document.documentElement.style.fontSize = `${cfg.font_size || 17}px`;
   document.body.classList.toggle('calm', !!cfg.calm);
+  applyTheme(cfg.theme || 'dark');
 }
+prefersLight.addEventListener('change', () => applyTheme((state.summary && state.summary.settings && state.summary.settings.theme) || 'dark'));
 
 function shortcuts(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -113,7 +130,9 @@ async function init() {
   await GET('/api/timer').catch(() => {});
   initTimer();
   window.addEventListener('hashchange', route);
+  window.addEventListener('cq:settings', (e) => applyTheme((e.detail && e.detail.theme) || 'dark'));
   document.addEventListener('keydown', shortcuts);
+  document.getElementById('skip-link').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('view').focus(); });
   document.getElementById('btn-help').addEventListener('click', openHelp);
   document.getElementById('btn-glossary').addEventListener('click', () => openGlossary());
   route();

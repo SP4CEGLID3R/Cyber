@@ -126,7 +126,7 @@ export function notify(title, body) {
 }
 
 // ---------------------------------------------------------------- zdarzenia gry
-const RARITY_COLOR = { 'zwykły': '#9fb3c8', 'rzadki': 'var(--blue)', 'epicki': 'var(--purple)', 'legendarny': 'var(--orange)' };
+const RARITY_COLOR = { 'zwykły': 'var(--c-example)', 'rzadki': 'var(--blue)', 'epicki': 'var(--purple)', 'legendarny': 'var(--orange)' };
 
 // W lekcji, utrwaleniu i powtórkach: cisza. Tylko małe „+N XP” przy odhaczonym kroku,
 // a łupy, odznaki, nowy poziom i konfetti czekają na ekran końcowy (playRewards).

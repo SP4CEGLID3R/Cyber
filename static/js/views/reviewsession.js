@@ -4,7 +4,7 @@ import { GET, POST, state } from '../api.js';
 import { releaseQuiet, setQuiet, stopCelebration, takeRewards } from '../fx.js';
 import { rewardsBox } from '../quiz.js';
 import { RATINGS, reviewCard } from '../srs.js';
-import { h } from '../util.js';
+import { h, tone } from '../util.js';
 
 const ROUND = 15;
 
@@ -21,7 +21,7 @@ export async function render(root, params) {
   setQuiet(true);
   let xpAtStart = state.summary ? state.summary.xp : 0;
 
-  const titleBox = h('div', { class: 'fx-title' });
+  const titleBox = h('h1', { class: 'fx-title' });
   const counter = h('span', { class: 'fx-count', 'aria-live': 'polite' });
   const topProgress = h('div', { class: 'fx-topprog' }, h('div'));
   const bar = h('header', { class: 'fx-bar' }, h('a', { class: 'fx-btn', href: back, title: 'Wyjdź (Esc). Oceny są już zapisane.' }, '← Wyjdź'),
@@ -51,7 +51,7 @@ export async function render(root, params) {
     col.replaceChildren();
     if (i >= round.length) { card = null; endScreen(); return; }
     const q = round[i];
-    if (q.stage_color) root.firstChild.style.setProperty('--accent', q.stage_color);
+    if (q.stage_color) root.firstChild.style.setProperty('--accent', tone(q.stage_color));
     card = reviewCard(q, {
       eyebrow: practice && topicDay ? '' : `T${q.week_num} ${q.weekday_label}: ${q.lesson_title}`,
       onRate: async (n) => {

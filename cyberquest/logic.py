@@ -66,6 +66,7 @@ def default_settings() -> dict:
         "lesson_view": {"read": "seg", "lab": "list"},
         "new_cards_per_day": 10,
         "daily_goal_minutes": 60, "exam_dates": {}, "show_streak": True,
+        "theme": "dark",  # dark | light | system (jak w systemie)
     }
 
 
@@ -86,6 +87,8 @@ def ensure_settings(s: dict) -> dict:
             s["font_size"] = 17
         s["ui_version"] = 2
     s["font_size"] = min(22, max(16, int(s.get("font_size") or 17)))
+    if s.get("theme") not in ("dark", "light", "system"):
+        s["theme"] = "dark"
     return s
 
 

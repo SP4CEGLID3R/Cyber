@@ -154,6 +154,16 @@ def test_contrast_tokens():
     spec = importlib.util.spec_from_file_location("contrast", Path(__file__).resolve().parent.parent / "tools" / "contrast.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    t = mod.tokens((Path(__file__).resolve().parent.parent / "static" / "css" / "base.css").read_text(encoding="utf-8"))
-    bad = [(d, round(mod.ratio(f, b), 2)) for d, f, b, need in mod.checks(t) if mod.ratio(f, b) < need]
-    assert not bad
+    css = (Path(__file__).resolve().parent.parent / "static" / "css" / "base.css").read_text(encoding="utf-8")
+    for light in (False, True):  # motyw ciemny i jasny
+        t = mod.tokens(css, light)
+        bad = [(d, round(mod.ratio(f, b), 2)) for d, f, b, need in mod.checks(t, light) if mod.ratio(f, b) < need]
+        assert not bad, (light, bad)
+
+
+def test_theme_setting(tmp_path):
+    """Motyw: domyślnie ciemny, PUT przyjmuje dark/light/system, inne wartości ignoruje."""
+    from cyberquest import logic
+    assert logic.ensure_settings({})["theme"] == "dark"
+    assert logic.ensure_settings({"theme": "neon"})["theme"] == "dark"
+    assert logic.ensure_settings({"theme": "light"})["theme"] == "light"

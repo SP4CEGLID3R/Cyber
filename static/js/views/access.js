@@ -37,7 +37,7 @@ const STEPS = [
 ];
 
 export function linkCard(settings, put) {
-  const card = h('div', { class: 'card link-card', style: { marginBottom: '1rem' } }, h('h3', {}, '🔗 Link i telefon'),
+  const card = h('div', { class: 'card link-card', style: { marginBottom: '1rem' } }, h('h2', { class: 'card-h' }, '🔗 Link i telefon'),
     h('div', { class: 'muted small' }, 'Sprawdzam…'));
   const fromPhone = location.hostname.endsWith('.ts.net');
   let busy = false;
@@ -49,12 +49,12 @@ export function linkCard(settings, put) {
   };
 
   function draw(a) {
-    card.replaceChildren(h('h3', {}, '🔗 Link i telefon'));
+    card.replaceChildren(h('h2', { class: 'card-h' }, '🔗 Link i telefon'));
     if (!a) { card.append(h('div', { class: 'muted small' }, 'Nie udało się odczytać stanu.')); return; }
     const r = a.remote, as = a.autostart;
 
     // 1. Ten komputer
-    const portIn = h('input', { type: 'number', min: 1024, max: 65535, value: settings.port, style: { width: '7em' },
+    const portIn = h('input', { type: 'number', min: 1024, max: 65535, value: settings.port, style: { width: '7em' }, 'aria-label': 'Port serwera',
       onChange: async () => { const v = Number(portIn.value); if (v === settings.port) return;
         if (!await ask(`Zmienić port na ${v}? Adres zmieni się na http://127.0.0.1:${v}/ od następnego uruchomienia — zakładka i PWA ze starym adresem przestaną działać.`)) { portIn.value = settings.port; return; }
         settings.port = v; put({ port: v }); } });

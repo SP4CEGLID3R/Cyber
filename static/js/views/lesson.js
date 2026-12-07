@@ -440,16 +440,20 @@ export async function render(root, params) {
       const open = (isCur && !closed.has(st.id)) || opened.has(st.id);
       const chk = h('input', { type: 'checkbox', class: 'chk', checked: st.done, 'aria-label': `Zrobione: ${st.text}`,
         onChange: async () => { await setStepDone(st, chk.checked, chk); draw(); } });
-      const head = h('div', { class: 'fx-step-head', role: 'button', tabindex: '0', 'aria-expanded': open ? 'true' : 'false' },
-        chk, h('span', { class: 'fx-step-text' }, st.text), h('span', { class: 'fx-min' }, `${st.minutes} min`));
+      // pole wyboru i przycisk rozwijania obok siebie (nie zagnieżdżone — czytnik ekranu widzi dwie osobne kontrolki)
+      const toggle = h('button', { type: 'button', class: 'fx-step-toggle', 'aria-expanded': open ? 'true' : 'false' },
+        h('span', { class: 'fx-step-text' }, st.text), h('span', { class: 'fx-min' }, `${st.minutes} min`));
+      const head = h('div', { class: 'fx-step-head' }, chk, toggle);
       const flip = (e) => {
         if (e.target === chk) return;
         if (open) { opened.delete(st.id); if (isCur) closed.add(st.id); } else { opened.add(st.id); closed.delete(st.id); }
         draw();
+        const again = document.querySelector(`.fx-steps [data-step="${st.id}"] .fx-step-toggle`);
+        if (again && e.detail === 0) again.focus(); // klawiatura: fokus zostaje na tym samym kroku po przerysowaniu
       };
       head.addEventListener('click', flip);
-      head.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(e); } });
-      const li = h('li', { class: `fx-step ${st.done ? 'done' : ''} ${isCur ? 'current' : ''} ${open ? 'open' : ''}` }, head);
+      toggle.addEventListener('keydown', (e) => { if (e.key === ' ') e.stopPropagation(); }); // spacja = rozwiń, nie start/pauza timera
+      const li = h('li', { class: `fx-step ${st.done ? 'done' : ''} ${isCur ? 'current' : ''} ${open ? 'open' : ''}`, 'data-step': st.id }, head);
       if (open) {
         const inner = h('div', { class: 'fx-step-body' });
         if (st.type === 'rozgrzewka' && !st.done) { const w = warmupBox(st); if (w) inner.append(w); }
