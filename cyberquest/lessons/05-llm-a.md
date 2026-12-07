@@ -329,7 +329,7 @@ cel: Budujesz bardziej złożone ataki prompt injection.
 ### Źródła
 - artykuł: Embrace The Red | https://embracethered.com/blog/
 - docs: OWASP GenAI | https://genai.owasp.org
-- crucible: Dreadnode Crucible | https://crucible.dreadnode.io
+- ctf: Dreadnode Crucible (w aplikacji Dreadnode) | https://app.dreadnode.io
 ### Zapamiętaj
 - Pamięć/kontekst aplikacji to kanał trwałego injection — instrukcja może „czekać” na aktywację.
 ### Zanotuj
@@ -338,15 +338,15 @@ cel: Budujesz bardziej złożone ataki prompt injection.
 ## Czw: Crucible — wyzwania prompt injection
 cel: Ćwiczysz na platformie CTF dla AI.
 ### Blok 1
-1. Załóż konto na [Crucible (Dreadnode)](https://crucible.dreadnode.io). Rozwiąż 2 wyzwania z prompt injection/jailbreak.
+1. Załóż konto w [aplikacji Dreadnode](https://app.dreadnode.io) i otwórz wyzwania Crucible (od 2026 r. Crucible działa w nowej platformie Dreadnode, a nie pod starym adresem crucible.dreadnode.io). Rozwiąż 2 wyzwania z prompt injection/jailbreak.
 ### Blok 2
 1. Dla każdego zapisz technikę i kategorię OWASP LLM.
 ### Źródła
-- ctf: Dreadnode Crucible | https://crucible.dreadnode.io
+- ctf: Dreadnode Crucible | https://app.dreadnode.io
 - docs: OWASP LLM Top 10 | https://genai.owasp.org
 - repo: PayloadsAllTheThings — Prompt Injection | https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Prompt%20Injection
 ### Zapamiętaj
-- Crucible to darmowy „HTB dla AI” — realne wyzwania o rosnącej trudności.
+- Crucible to darmowy „HTB dla AI” — realne wyzwania o rosnącej trudności. Przy zakładaniu konta sprawdź, czy na nowej platformie nadal jest darmowy.
 ### Zanotuj
 - Rozwiązania wyzwań Crucible (bez flag).
 
@@ -363,7 +363,7 @@ cel: Piszesz profesjonalny mini-raport podatności prompt injection.
 ### Źródła
 - lab: PortSwigger — Web LLM attacks | https://portswigger.net/web-security/llm-attacks
 - docs: OWASP LLM Top 10 | https://genai.owasp.org
-- ctf: Crucible | https://crucible.dreadnode.io
+- ctf: Crucible | https://app.dreadnode.io
 ### Zapamiętaj
 - Prompt injection to „SQLi ery LLM” — fundament AI security i Twój mocny temat.
 ### Zanotuj
@@ -541,7 +541,7 @@ cel: Piszesz raport i zamykasz blok indirect injection.
 ### Blok 4
 1. „Umiem po tygodniu”: indirect injection, RAG, agenci — pełne zrozumienie i obrona.
 ### Źródła
-- ctf: Crucible | https://crucible.dreadnode.io
+- ctf: Crucible | https://app.dreadnode.io
 - docs: OWASP LLM Top 10 | https://genai.owasp.org
 - artykuł: Embrace The Red | https://embracethered.com/blog/
 ### Zapamiętaj

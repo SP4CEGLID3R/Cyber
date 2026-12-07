@@ -105,7 +105,7 @@ cel: Atakujesz trwałą pamięć agenta.
 ### Źródła
 - artykuł: Embrace The Red — memory | https://embracethered.com/blog/
 - docs: OWASP GenAI | https://genai.owasp.org
-- ctf: Crucible | https://crucible.dreadnode.io
+- ctf: Crucible | https://app.dreadnode.io
 ### Zapamiętaj
 - Trwała pamięć agenta to kanał długofalowego ataku — jeden injection wpływa na przyszłość.
 ### Zanotuj
@@ -172,7 +172,7 @@ cel: Finalizujesz blok agentów mocnym projektem portfolio.
 1. „Umiem po tygodniu”: zaawansowane bezpieczeństwo agentów i systemów AI.
 ### Źródła
 - repo: Damn Vulnerable LLM Agent | https://github.com/WithSecureLabs/damn-vulnerable-llm-agent
-- ctf: Crucible | https://crucible.dreadnode.io
+- ctf: Crucible | https://app.dreadnode.io
 - docs: OWASP GenAI | https://genai.owasp.org
 ### Zapamiętaj
 - Projekt „atak + obrona agenta” pokazuje, że rozumiesz nie tylko łamanie, ale i budowanie bezpiecznych systemów AI.

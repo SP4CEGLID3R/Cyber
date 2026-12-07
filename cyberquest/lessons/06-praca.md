@@ -571,7 +571,7 @@ cel: Utrzymujesz ostrość techniczną.
 1. Writeup/commit.
 ### Źródła
 - lab: HTB | https://app.hackthebox.com
-- ctf: Crucible | https://crucible.dreadnode.io
+- ctf: Crucible | https://app.dreadnode.io
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Regularna praktyka utrzymuje pewność siebie w trakcie długiego szukania pracy.
@@ -1012,7 +1012,7 @@ cel: Utrzymujesz praktykę.
 1. Writeup/commit.
 ### Źródła
 - lab: HTB | https://app.hackthebox.com
-- ctf: Crucible | https://crucible.dreadnode.io
+- ctf: Crucible | https://app.dreadnode.io
 - film: IppSec | https://ippsec.rocks
 ### Zapamiętaj
 - Praktyka to nawyk — utrzymuj go niezależnie od etapu kariery.

@@ -230,6 +230,7 @@ def _v3_to_v4(plan: dict) -> list[str]:
 URL_RENAMES = {
     "https://gtfobins.github.io": "https://gtfobins.org",
     "https://owasp.org/API-Security/": "https://api-security.owasp.org/",
+    "https://crucible.dreadnode.io": "https://app.dreadnode.io",  # Crucible przeniesiony do aplikacji Dreadnode
 }
 
 

@@ -150,7 +150,7 @@ STAGE_DEFS: list[dict[str, Any]] = [
             {"title": "PortSwigger: Web LLM attacks (laby)", "url": "https://portswigger.net/web-security/llm-attacks"},
             {"title": "OWASP GenAI / Top 10 for LLM Applications", "url": "https://genai.owasp.org"},
             {"title": "Gandalf (Lakera) — prompt injection", "url": "https://gandalf.lakera.ai"},
-            {"title": "Crucible (Dreadnode) — AI CTF", "url": "https://crucible.dreadnode.io"},
+            {"title": "Crucible (Dreadnode) — AI CTF", "url": "https://app.dreadnode.io"},
             {"title": "Damn Vulnerable LLM Agent", "url": "https://github.com/WithSecureLabs/damn-vulnerable-llm-agent"},
             {"title": "Ollama — lokalne modele", "url": "https://ollama.com"},
             {"title": "garak — skaner podatności LLM", "url": "https://github.com/NVIDIA/garak"},
