@@ -61,6 +61,23 @@ Opcje: `--browser` (domyślnie), `--window` (najlepsze okno), `--native`, `--app
 - **Windows:** dwuklik na `Cyber Quest.bat` (z kodu) albo na `CyberQuest.exe` (zbudowana aplikacja).
 - **PWA:** aplikację webową można też zainstalować z paska adresu w Chrome/Chromium/Edge.
 
+## Wersja web (Firebase) — w budowie
+
+Cel: aplikacja w karcie przeglądarki, bez programów w tle, z danymi i notatkami na koncie Google.
+Hosting i baza: Firebase (projekt `cyber-quest-16e72`), adres https://cyber-quest-16e72.firebaseapp.com.
+
+- `python3 tools/build_web.py` buduje katalog `web/` (lekcje, słowniczek i domyślny plan jako JSON + interfejs).
+  Python służy tylko do budowania i testów — aplikacja web działa w całości w przeglądarce.
+- Logowanie: tylko Google. Dane widzi wyłącznie konto dodane do listy dozwolonych
+  (dokument `allow/{UID}` w Firestore, dodawany ręcznie w konsoli; UID pokazuje ekran logowania).
+- Reguły bazy: `firestore.rules` — bez logowania brak dostępu, każde konto widzi tylko swoje dane.
+- Testy reguł i zapisu (emulator, wymaga Javy): `cd web-tests && npm install && npm run test:rules`.
+- Podgląd lokalny na emulatorze: `web-tests/node_modules/.bin/firebase emulators:start --only auth,firestore,hosting`,
+  potem http://127.0.0.1:5000/?emu=1 (tryb testowy działa tylko na localhost).
+
+Etapy: 1) budowanie, logowanie, reguły ✓ · 2) logika aplikacji w przeglądarce · 3) notatki na koncie + eksport .md ·
+4) przeniesienie obecnych danych i publikacja.
+
 ## Link i telefon
 
 Wszystko ustawisz w **Ustawienia → Link i telefon**.

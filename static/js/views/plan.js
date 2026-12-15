@@ -293,8 +293,8 @@ export async function render(root) {
   root.append(h('a', { class: 'back-link', href: '#/kurs' }, '← Kurs'), h('h1', { class: 'view-title' }, 'Edycja planu', h('span', { class: 'sub' }, 'wszystko edytowalne · zapis automatyczny · ⠿ przeciągnij, by zmienić kolejność')),
   h('div', { class: 'toolbar' },
     h('button', { class: 'btn small ghost', onClick: () => openImport(async () => { await load(); draw(); }) }, '📥 Import'),
-    h('button', { class: 'btn small ghost', onClick: async () => { await flush(); download('cyber-quest-plan.md', await (await fetch('/api/export/markdown')).text(), 'text/markdown'); } }, '⬇ Markdown'),
-    h('button', { class: 'btn small ghost', onClick: async () => { await flush(); download('cyber-quest-plan.json', await (await fetch('/api/export/json')).text(), 'application/json'); } }, '⬇ JSON'),
+    h('button', { class: 'btn small ghost', onClick: async () => { await flush(); download('cyber-quest-plan.md', await GET('/api/export/markdown'), 'text/markdown'); } }, '⬇ Markdown'),
+    h('button', { class: 'btn small ghost', onClick: async () => { await flush(); download('cyber-quest-plan.json', JSON.stringify(await GET('/api/export/json'), null, 1), 'application/json'); } }, '⬇ JSON'),
     h('span', { class: 'spacer' }), indicator),
   body);
   draw();

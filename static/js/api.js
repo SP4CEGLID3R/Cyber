@@ -25,7 +25,22 @@ export function setTimer(t) {
 let eventHandler = () => {};
 export function setEventHandler(fn) { eventHandler = fn; }
 
+// Wersja web (Firebase): logika działa w przeglądarce — boot.js ustawia globalThis.CQ_BACKEND
+// z metodą handle(method, url, body) zwracającą dane (lub rzucającą Error z komunikatem).
+function backend() { return globalThis.CQ_BACKEND || null; }
+
+function applyData(data) {
+  if (data && typeof data === 'object') {
+    if (data.timer) setTimer(data.timer);
+    if (data.summary) setSummary(data.summary);
+    if (data.events) eventHandler(data.events);
+  }
+  return data;
+}
+
 export async function api(method, url, body) {
+  const be = backend();
+  if (be) return applyData(await be.handle(method, url, body === undefined ? undefined : JSON.parse(JSON.stringify(body))));
   const opts = { method, headers: {} };
   if (body !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
@@ -44,12 +59,16 @@ export async function api(method, url, body) {
     if (Array.isArray(msg)) msg = msg.map((m) => m.msg).join('; ');
     throw new Error(msg);
   }
-  if (data && typeof data === 'object') {
-    if (data.timer) setTimer(data.timer);
-    if (data.summary) setSummary(data.summary);
-    if (data.events) eventHandler(data.events);
-  }
-  return data;
+  return applyData(data);
+}
+
+// Zapis przy zamykaniu karty: na serwerze lokalnym fetch z keepalive, w wersji web — backend w przeglądarce.
+export function apiBeacon(method, url, body) {
+  const be = backend();
+  if (be) { be.handle(method, url, body).catch(() => {}); return; }
+  try {
+    fetch(url, { method, keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch (_) { /* ignore */ }
 }
 
 export const GET = (u) => api('GET', u);

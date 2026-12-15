@@ -1,7 +1,7 @@
 // Tryb lekcji (skupienie). Na ekranie: pasek (wyjście, tytuł, postęp, timer, Segmenty/Lista, notatki) i treść.
 // Przebieg: ekran startowy (cele, pojęcia, czas) → segmenty ←/→ albo lista kroków → ekran końcowy z nagrodami.
 // W trakcie nauki cisza: zero popupów i konfetti, tylko małe „+N XP” przy odhaczonym kroku.
-import { GET, POST, PUT, state } from '../api.js';
+import { GET, POST, PUT, apiBeacon, state } from '../api.js';
 import { releaseQuiet, setQuiet, sound, takeRewards, toastError } from '../fx.js';
 import { openJournal } from '../modals.js';
 import { renderInline, renderMarkdown } from '../md.js';
@@ -94,11 +94,7 @@ export async function render(root, params) {
     status.textContent = 'zapisuję…';
     saving = saving.then(async () => {
       try {
-        const r = await fetch(`/api/lesson-note/${encodeURIComponent(dayId)}`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text, path: notePath }),
-        });
-        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Błąd ${r.status}`);
-        const j = await r.json();
+        const j = await PUT(`/api/lesson-note/${encodeURIComponent(dayId)}`, { body: text, path: notePath });
         lastSaved = text;
         if (j.path) { notePath = j.path; showPath(); }
         status.textContent = j.path ? 'zapisano ✓' : '';
@@ -551,10 +547,7 @@ export async function render(root, params) {
   };
   const onUnload = () => {
     if (ta.value === lastSaved) return;
-    try {
-      fetch(`/api/lesson-note/${encodeURIComponent(dayId)}`, { method: 'PUT', keepalive: true,
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: ta.value, path: notePath }) });
-    } catch (_) { /* ignore */ }
+    apiBeacon('PUT', `/api/lesson-note/${encodeURIComponent(dayId)}`, { body: ta.value, path: notePath });
   };
   window.addEventListener('cq:tick', onTick);
   window.addEventListener('cq:refresh', onRefresh);

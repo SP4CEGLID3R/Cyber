@@ -1,0 +1,18 @@
+rules_version = '2';
+// Cyber Quest: dane wyłącznie dla zalogowanych kont z listy dozwolonych (allow/{uid}),
+// każde konto widzi tylko własne dokumenty. Listę dozwolonych edytuje się w konsoli Firebase.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function allowed() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/allow/$(request.auth.uid));
+    }
+    match /allow/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    match /users/{uid}/{doc=**} {
+      allow read, write: if allowed() && request.auth.uid == uid;
+    }
+  }
+}

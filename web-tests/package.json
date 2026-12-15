@@ -1,0 +1,13 @@
+{
+  "name": "cyber-quest-web-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-cq \"node --test rules.test.js store.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.4.0",
+    "firebase-tools": "15.40.0"
+  }
+}
