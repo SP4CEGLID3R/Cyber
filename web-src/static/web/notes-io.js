@@ -81,7 +81,13 @@ export async function collectFiles(fileList) {
   const dirs = new Set();
   let ignored = 0;
   for (const f of fileList) {
-    if (/\.zip$/i.test(f.name)) {
+    if (f.webkitRelativePath) { // plik z wybranego folderu (np. vault Obsidiana): ścieżka bez nazwy tego folderu
+      const path = f.webkitRelativePath.split('/').slice(1).join('/');
+      if (hidden(path) || !/\.md$/i.test(path)) { ignored++; continue; }
+      const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+      if (dir) dirs.add(dir);
+      files.push({ path, content: await f.text() });
+    } else if (/\.zip$/i.test(f.name)) {
       const entries = (await readZip(await f.arrayBuffer())).filter((e) => {
         if (hidden(e.name)) { if (!e.dir) ignored++; return false; }
         return true;
@@ -124,13 +130,15 @@ function report(r, ignored) {
 /** Okno importu: ZIP (vault Obsidiana, eksport z tej aplikacji, pełna kopia) albo pliki .md. */
 export function openNotesImport(onDone) {
   const input = h('input', { type: 'file', accept: '.zip,.md,application/zip,text/markdown', multiple: true, 'aria-label': 'Pliki do importu' });
+  const folder = h('input', { type: 'file', webkitdirectory: '', multiple: true, 'aria-label': 'Folder z notatkami' });
   const out = h('div', { role: 'status', 'aria-live': 'polite' });
   const go = h('button', { class: 'btn solid', onClick: async () => {
-    if (!input.files.length) { out.textContent = 'Wybierz plik ZIP albo pliki .md.'; return; }
+    const chosen = [...input.files, ...folder.files];
+    if (!chosen.length) { out.textContent = 'Wybierz plik ZIP, pliki .md albo folder.'; return; }
     go.disabled = true;
     out.textContent = 'Wczytuję…';
     try {
-      const { files, dirs, ignored } = await collectFiles([...input.files]);
+      const { files, dirs, ignored } = await collectFiles(chosen);
       if (!files.length && !dirs.length) { out.textContent = 'Nie znalazłem notatek .md w wybranych plikach.'; go.disabled = false; return; }
       const r = await POST('/api/notes/import', { files, dirs });
       out.replaceChildren(report(r, ignored));
@@ -141,5 +149,94 @@ export function openNotesImport(onDone) {
   modal('Import notatek', h('div', {},
     h('p', { class: 'small' }, 'Wybierz ZIP z notatkami (np. spakowany vault Obsidiana, eksport z tej aplikacji albo pełną kopię konta) lub pojedyncze pliki .md.'),
     h('p', { class: 'small muted' }, 'Nic nie zostanie nadpisane: identyczne notatki są pomijane, a notatka o tej samej nazwie z inną treścią trafia obok jako „… (import).md”.'),
-    input, h('div', { class: 'row', style: { marginTop: '.8rem' } }, go), out), { wide: true });
+    h('label', { class: 'field' }, 'Plik ZIP albo pliki .md', input),
+    h('label', { class: 'field', style: { marginTop: '.6rem' } }, '…albo cały folder (np. vault Obsidiana — przeglądarka zapyta o zgodę na odczyt)', folder),
+    h('div', { class: 'row', style: { marginTop: '.8rem' } }, go), out), { wide: true });
+}
+
+const count = (x) => (Array.isArray(x) ? x.length : Object.keys(x || {}).length);
+const DATA_FILES = ['plan.json', 'progress.json', 'time_log.json', 'settings.json'];
+const LABEL = { 'plan.json': 'plan', 'progress.json': 'postępy', 'time_log.json': 'czas nauki', 'settings.json': 'ustawienia' };
+
+/** Czyta kopię: ZIP („Pełna kopia” z wersji lokalnej albo web) lub pliki data/*.json. */
+export async function collectBackup(fileList) {
+  const data = {};
+  const zips = [];
+  for (const f of fileList) {
+    if (/\.zip$/i.test(f.name)) {
+      const entries = await readZip(await f.arrayBuffer());
+      for (const e of entries) {
+        const m = /^(?:[^/]+\/)?data\/([a-z_]+\.json)$/.exec(e.name);
+        if (m && DATA_FILES.includes(m[1]) && !e.dir) data[m[1]] = JSON.parse(decoder.decode(e.data));
+      }
+      zips.push(f);
+    } else if (DATA_FILES.includes(f.name)) data[f.name] = JSON.parse(await f.text());
+  }
+  const notes = zips.length ? await collectFiles(zips) : { files: [], dirs: [], ignored: 0 };
+  return { data, notes };
+}
+
+/** Okno „Wczytaj kopię”: przeniesienie danych z wersji lokalnej albo przywrócenie pełnej kopii. */
+export function openRestore() {
+  const input = h('input', { type: 'file', accept: '.zip,.json,application/zip,application/json', multiple: true, 'aria-label': 'Kopia do wczytania' });
+  const info = h('div', { role: 'status', 'aria-live': 'polite' });
+  let found = null;
+  const go = h('button', { class: 'btn solid danger', disabled: true, onClick: async () => {
+    go.disabled = true;
+    try {
+      info.replaceChildren(h('p', {}, '1/3 Pobieram kopię obecnego stanu konta (na wszelki wypadek)…'));
+      if (!(await exportAccountZip())) throw new Error('nie udało się pobrać kopii obecnego stanu');
+      const names = Object.keys(found.data);
+      let r = { restored: [], notices: [] };
+      if (names.length) {
+        info.append(h('p', {}, '2/3 Wczytuję dane…'));
+        r = await POST('/api/account/restore', { files: found.data });
+      }
+      let n = null;
+      if (found.notes.files.length || found.notes.dirs.length) {
+        info.append(h('p', {}, '3/3 Wczytuję notatki…'));
+        n = await POST('/api/notes/import', { files: found.notes.files, dirs: found.notes.dirs });
+      }
+      info.replaceChildren(
+        h('p', {}, h('b', {}, 'Gotowe ✓ '), r.restored.length ? `Wczytano: ${r.restored.map((x) => LABEL[x]).join(', ')}.` : 'Dane konta bez zmian.'),
+        r.notices && r.notices.length ? h('ul', { class: 'small' }, r.notices.map((x) => h('li', {}, x))) : null,
+        n ? report(n, found.notes.ignored) : null,
+        h('p', { class: 'small muted' }, 'Za chwilę strona odświeży się z nowymi danymi.'),
+        h('button', { class: 'btn', onClick: reloadAfterSave }, '↻ Odśwież teraz'));
+      setTimeout(reloadAfterSave, 6000);
+    } catch (e) {
+      info.append(h('p', { class: 'small', style: { color: 'var(--bad, #ff6b6b)' } }, `Nie udało się: ${e.message}. Dane na koncie nie zostały zmienione.`));
+      go.disabled = false;
+    }
+  } }, '⬆ Zastąp dane na koncie');
+  input.addEventListener('change', async () => {
+    go.disabled = true;
+    found = null;
+    if (!input.files.length) { info.replaceChildren(); return; }
+    info.replaceChildren(h('p', {}, 'Sprawdzam pliki…'));
+    try {
+      found = await collectBackup([...input.files]);
+      const names = Object.keys(found.data);
+      const notes = found.notes.files.length;
+      if (!names.length && !notes) { info.replaceChildren(h('p', {}, 'Nie znalazłem w tych plikach danych Cyber Quest (data/plan.json itd.) ani notatek.')); return; }
+      const plan = found.data['plan.json'];
+      const prog = found.data['progress.json'];
+      info.replaceChildren(
+        h('p', {}, h('b', {}, 'W kopii: '), [...names.map((x) => LABEL[x]), notes ? plural(notes, 'notatka', 'notatki', 'notatek') : null].filter(Boolean).join(' · ')),
+        plan || prog ? h('p', { class: 'small muted' },
+          plan ? `Plan: ${(plan.stages || []).length} etapów. ` : '',
+          prog ? `Zrobione kroki: ${count(prog.steps_done)}, dni: ${count(prog.days_done)}, odpowiedzi: ${count(prog.answers)}.` : '') : null,
+        h('p', { class: 'small' }, names.length ? 'Plan, postępy, czas i ustawienia z kopii zastąpią te na koncie (najpierw pobierze się kopia obecnego stanu). Notatki zostaną dodane bez nadpisywania.'
+          : 'Notatki zostaną dodane bez nadpisywania istniejących.'));
+      go.disabled = false;
+    } catch (e) { info.replaceChildren(h('p', {}, `Nie mogę odczytać kopii: ${e.message}`)); }
+  });
+  modal('Wczytaj kopię', h('div', {},
+    h('p', { class: 'small' }, 'Przeniesienie z wersji lokalnej: tam Ustawienia → Dane → „⬇ Pełna kopia (.zip)”, a tu wybierz ten plik. Możesz też wskazać pliki plan.json, progress.json, time_log.json, settings.json z folderu data/.'),
+    input, h('div', { class: 'row', style: { marginTop: '.8rem' } }, go), info), { wide: true });
+}
+
+async function reloadAfterSave() {
+  try { if (globalThis.CQ_WEB && globalThis.CQ_WEB.sync) await globalThis.CQ_WEB.sync.settle(); } catch (_) { /* odświeżamy mimo to */ }
+  location.reload();
 }

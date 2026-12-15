@@ -566,6 +566,26 @@ export class Backend {
     add('GET', '/api/export/account', () => ({
       'plan.json': A.plan, 'progress.json': A.progress, 'time_log.json': A.timelog, 'settings.json': A.settings,
     }));
+    // Wczytanie kopii (z wersji lokalnej albo z „Pełnej kopii”): zastępuje podane pliki danych.
+    add('POST', '/api/account/restore', (_, __, b) => {
+      const files = b.files && typeof b.files === 'object' ? b.files : {};
+      const names = FILES.filter((n) => n in files);
+      if (!names.length) throw E400('W kopii nie ma plików danych (plan.json, progress.json, time_log.json, settings.json)');
+      for (const n of names) {
+        const v = files[n];
+        if (!v || typeof v !== 'object' || Array.isArray(v)) throw E400(`${n}: niepoprawny format`);
+      }
+      if ('plan.json' in files && !Array.isArray(files['plan.json'].stages)) throw E400('plan.json: brak listy etapów — to nie jest plan Cyber Quest');
+      if ('time_log.json' in files && files['time_log.json'].entries !== undefined && !Array.isArray(files['time_log.json'].entries)) throw E400('time_log.json: niepoprawny format');
+      let notices;
+      try {
+        for (const n of names) A[KEY_OF[n]] = deepcopy(files[n]);
+        A.normalize();
+        notices = imp.migratePlan(A.plan);
+      } catch (e) { A.rollback(); throw E400(`Nie udało się wczytać kopii: ${e.message}`); }
+      A.save(...FILES);
+      return { ok: true, restored: names, notices, summary: A.summary() };
+    });
     add('GET', '/api/lesson/{day_id}', ([id]) => {
       const f = findDay(id);
       if (!f) throw E404('Nie ma takiego dnia');

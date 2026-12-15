@@ -70,6 +70,13 @@ def build_index(out: Path) -> None:
     if old not in html:
         raise SystemExit("index.html: nie znaleziono skryptu app.js")
     html = html.replace(old, '<script type="module" src="/static/web/boot.js"></script>')
+    # Polityka CSP (firebase.json) nie pozwala na skrypty w treści strony → motyw z osobnego pliku.
+    inline = re.search(r"<script>(.*?)</script>", html, re.S)
+    if inline:
+        (out / "static" / "web" / "theme.js").write_text(inline.group(1).strip() + "\n", encoding="utf-8")
+        html = html.replace(inline.group(0), '<script src="/static/web/theme.js"></script>')
+    if re.search(r"<script>|<style>| on[a-z]+=", html):
+        raise SystemExit("index.html: zostały skrypty/style w treści — CSP je zablokuje")
     html = html.replace("<title>Cyber Quest</title>",
                         '<title>Cyber Quest</title>\n  <link rel="stylesheet" href="/static/web/web.css">')
     (out / "index.html").write_text(html, encoding="utf-8")

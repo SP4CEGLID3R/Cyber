@@ -431,6 +431,34 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         return Response(text, media_type="application/json",
                         headers={"Content-Disposition": 'attachment; filename="cyber-quest-plan.json"'})
 
+    @api.get("/api/export/backup")
+    def export_backup():
+        """Pełna kopia (data/*.json + vault/) — ten sam układ co w wersji web; do przeniesienia danych na konto."""
+        import io
+        import zipfile
+        buf = io.BytesIO()
+        with A.lock:
+            files = {"plan.json": A.plan, "progress.json": A.progress, "time_log.json": A.timelog,
+                     "settings.json": A.settings}
+            v = A.vault()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("README.txt", "Cyber Quest — pełna kopia (wersja lokalna)\n\n"
+                           "data/   plan, postępy, czas, ustawienia\nvault/  notatki Markdown\n\n"
+                           "Wersja web: Ustawienia → Konto i dane → „Wczytaj kopię”.\n")
+                for name, obj in files.items():
+                    z.writestr(f"data/{name}", json.dumps(obj, ensure_ascii=False, indent=1))
+                for p in sorted(v.root.rglob("*")):
+                    rel = p.relative_to(v.root)
+                    if any(part.startswith(".") for part in rel.parts):
+                        continue
+                    if p.is_dir():
+                        z.writestr(f"vault/{rel.as_posix()}/", "")
+                    elif p.suffix.lower() == ".md":
+                        z.write(p, f"vault/{rel.as_posix()}")
+        name = f"cyber-quest-kopia-{A.now().date().isoformat()}.zip"
+        return Response(buf.getvalue(), media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
     # ----------------------------------------------------------- pauza ----
     @api.post("/api/pause")
     def set_pause(payload: dict = Body(...)):

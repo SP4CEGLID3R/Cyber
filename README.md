@@ -61,7 +61,7 @@ Opcje: `--browser` (domyślnie), `--window` (najlepsze okno), `--native`, `--app
 - **Windows:** dwuklik na `Cyber Quest.bat` (z kodu) albo na `CyberQuest.exe` (zbudowana aplikacja).
 - **PWA:** aplikację webową można też zainstalować z paska adresu w Chrome/Chromium/Edge.
 
-## Wersja web (Firebase) — w budowie
+## Wersja web (Firebase)
 
 Cel: aplikacja w karcie przeglądarki, bez programów w tle, z danymi i notatkami na koncie Google.
 Hosting i baza: Firebase (projekt `cyber-quest-16e72`), adres https://cyber-quest-16e72.firebaseapp.com.
@@ -82,12 +82,19 @@ Hosting i baza: Firebase (projekt `cyber-quest-16e72`), adres https://cyber-ques
   inna treść pod tą samą nazwą trafia obok jako „… (import).md”. Ustawienia → „Konto i dane” → „⬇ Pełna kopia (.zip)”:
   `data/*.json` (format jak w wersji lokalnej) + `vault/`. ZIP bez bibliotek: `web-src/static/web/zip.js`
   (test zgodności z `zipfile` Pythona: `cd web-tests && npm run test:zip`).
+- Przeniesienie danych z wersji lokalnej: lokalnie Ustawienia → Dane → „⬇ Pełna kopia (.zip)” (`/api/export/backup`),
+  w wersji web Ustawienia → Konto i dane → „⬆ Wczytaj kopię” (najpierw pobiera kopię obecnego stanu konta,
+  potem zastępuje plan/postępy/czas/ustawienia i dodaje notatki bez nadpisywania). Notatki → „⬆ Import” przyjmuje też cały folder vaulta.
+- Bezpieczeństwo strony: nagłówki w `firebase.json` (CSP bez skryptów w treści strony, `frame-ancestors 'none'`, nosniff).
+- Publikacja: `python3 tools/deploy_bundle.py` → `dist/cyber-quest-deploy.zip` (strona + reguły, bez danych).
+  W Google Cloud Shell: Upload paczki, potem komendy z `PUBLIKACJA.txt` w paczce
+  (`npx -y firebase-tools@15.40.0 deploy --only firestore:rules,hosting --project cyber-quest-16e72`). Adres: https://cyber-quest-16e72.web.app
 - Test zgodności Python ↔ JS (te same ~200 żądań, porównanie odpowiedzi): `cd web-tests && npm run test:parity`.
 - Podgląd lokalny na emulatorze: `web-tests/node_modules/.bin/firebase emulators:start --only auth,firestore,hosting`,
   potem http://127.0.0.1:5000/?emu=1 (tryb testowy działa tylko na localhost).
 
 Etapy: 1) budowanie, logowanie, reguły ✓ · 2) logika aplikacji w przeglądarce ✓ · 3) notatki na koncie + eksport .md ✓ ·
-4) przeniesienie obecnych danych i publikacja.
+4) przeniesienie obecnych danych i publikacja ✓ (publikację uruchamiasz sam w Cloud Shell).
 
 ## Link i telefon
 

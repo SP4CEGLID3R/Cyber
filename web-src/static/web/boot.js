@@ -44,6 +44,7 @@ function loginError(e) {
   if (code === 'auth/popup-blocked') return 'Przeglądarka zablokowała okno logowania. Zezwól na wyskakujące okna dla tej strony i spróbuj ponownie.';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Okno logowania zostało zamknięte.';
   if (code === 'auth/network-request-failed') return 'Brak połączenia z internetem — pierwsze logowanie wymaga sieci.';
+  if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') return 'Logowanie Google nie jest włączone w Firebase: konsola → Authentication → Sign-in method → Google → Włącz.';
   if (code === 'auth/unauthorized-domain') return 'Ta domena nie jest dodana w ustawieniach logowania Firebase.';
   return `Nie udało się zalogować (${code || e.message}).`;
 }

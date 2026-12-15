@@ -281,3 +281,21 @@ def test_reviews_new_cards_from_completed_lessons_with_daily_limit(client):
     r = client.get("/api/reviews").json()
     assert r["new_left"] == 1 and r["new"] == 1
     assert client.get("/api/summary").json()["settings"]["new_cards_per_day"] == 2
+
+
+def test_export_backup_zip(client):
+    import io
+    import json as _json
+    import zipfile
+    st = client.get("/api/today").json()["today"]["day"]["steps"][0]["id"]
+    client.post(f"/api/steps/{st}", json={"done": True})
+    client.post("/api/notes/new", json={"template": "pojecie", "title": "Łódź SUID"})
+    r = client.get("/api/export/backup")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
+    assert "cyber-quest-kopia-" in r.headers["content-disposition"]
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    names = z.namelist()
+    assert {"data/plan.json", "data/progress.json", "data/time_log.json", "data/settings.json", "README.txt"} <= set(names)
+    assert "vault/10-Pojecia/Łódź SUID.md" in names and "vault/30-Writeupy/" in names
+    assert not any("/." in n or n.startswith("vault/.") for n in names)
+    assert st in _json.loads(z.read("data/progress.json"))["steps_done"]

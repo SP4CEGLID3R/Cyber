@@ -115,6 +115,8 @@ export async function render(root) {
           h('button', { class: 'btn small ghost', onClick: () => download('/api/export/markdown', 'cyber-quest-plan.md', 'text/markdown') }, '⬇ Plan Markdown'),
           web ? h('button', { class: 'btn small ghost', onClick: async () => (await import('/static/web/notes-io.js')).exportNotesZip() }, '⬇ Notatki (.zip)') : null,
           web ? h('button', { class: 'btn small ghost', title: 'Plan, postępy, czas, ustawienia i notatki w jednym pliku ZIP', onClick: async () => (await import('/static/web/notes-io.js')).exportAccountZip() }, '⬇ Pełna kopia (.zip)') : null,
+          web ? h('button', { class: 'btn small ghost', title: 'Przeniesienie danych z wersji lokalnej albo przywrócenie pełnej kopii', onClick: async () => (await import('/static/web/notes-io.js')).openRestore() }, '⬆ Wczytaj kopię') : null,
+          web ? null : h('a', { class: 'btn small ghost', href: '/api/export/backup', download: '', title: 'Plan, postępy, czas, ustawienia i notatki — do przeniesienia na konto w wersji web' }, '⬇ Pełna kopia (.zip)'),
           web && globalThis.CQ_WEB ? h('button', { class: 'btn small danger', onClick: () => globalThis.CQ_WEB.logout() }, '⎋ Wyloguj') : null))));
   return () => window.removeEventListener('cq:installable', onInstallable);
 }
