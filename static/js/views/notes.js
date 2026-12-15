@@ -1,5 +1,5 @@
 // Notatki: drzewo vaulta, edytor Markdown z podglądem, wyszukiwanie, tagi, powiązanie z dniem planu.
-import { GET, POST, PUT } from '../api.js';
+import { GET, POST, PUT, isWeb } from '../api.js';
 import { toast, toastError } from '../fx.js';
 import { renderMarkdown } from '../md.js';
 import { ask, askText, openCommit, openNewNote } from '../modals.js';
@@ -21,7 +21,7 @@ export async function render(root, params) {
   const ind = h('span', { class: 'save-ind' });
 
   root.append(h('h1', { class: 'view-title' }, 'Notatki', h('span', { class: 'sub mono', id: 'vault-root' }, ''), h('span', { class: 'spacer' }),
-    h('button', { class: 'btn ghost small', id: 'btn-commit', title: 'git add -A + commit w folderze notatek (vaulcie)', onClick: openCommit }, '📦 Commit notatek')),
+    isWeb() ? null : h('button', { class: 'btn ghost small', id: 'btn-commit', title: 'git add -A + commit w folderze notatek (vaulcie)', onClick: openCommit }, '📦 Commit notatek')),
     h('div', { class: 'notes' },
       h('div', { class: 'notes-side' },
         h('div', { class: 'row' },

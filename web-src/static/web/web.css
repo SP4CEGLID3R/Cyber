@@ -17,3 +17,12 @@ body.auth-gate .sidebar, body.auth-gate .hud { display: none; }
 .gate .who img { width: 40px; height: 40px; border-radius: 50%; }
 .gate .row { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s4); }
 .gate .emu { margin-top: var(--s3); font-size: var(--fs-sm); color: var(--warn, #f5b041); }
+
+/* Stan zapisu na koncie (prawy dolny róg). */
+.sync-status { position: fixed; right: var(--s3); bottom: var(--s3); z-index: 50; padding: .25rem .6rem; border-radius: 999px;
+  font-size: var(--fs-xs, .78rem); color: var(--muted); background: var(--bg2); border: 1px solid var(--border); pointer-events: none; }
+.sync-status[data-state="saved"] { opacity: .75; }
+.sync-status[data-state="offline"], .sync-status[data-state="error"] { color: var(--text); border-color: var(--warn, #f5b041); }
+body.auth-gate .sync-status { display: none; }
+.external-change { position: fixed; left: 50%; top: var(--s3); transform: translateX(-50%); z-index: 60; display: flex; gap: var(--s3); align-items: center;
+  max-width: calc(100vw - 2rem); padding: var(--s3) var(--s4); border-radius: 12px; background: var(--bg2); border: 1px solid var(--warn, #f5b041); box-shadow: 0 6px 24px rgb(0 0 0 / .35); }

@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from cyberquest import lessons, plan_gen, reference  # noqa: E402
+from cyberquest import course, lessons, logic, migrations, plan_gen, reference, vault  # noqa: E402
 
 STATIC = ROOT / "static"
 OVERLAY = ROOT / "web-src"
@@ -34,11 +34,33 @@ def dump(path: Path, data) -> int:
 
 
 def lessons_json() -> dict:
+    """Biblioteka lekcji gotowa do użycia w przeglądarce: dla każdego tygodnia i dnia lekcja domyślna
+    (z piątkiem i niedzielą wygenerowanymi z danych tygodnia i treścią domyślną rozgrzewki/dziennika).
+    Klucze dni: "53|pon". Dopasowanie tytułu tygodnia z planu robi już kod w przeglądarce."""
     lib = lessons.load_library()
-    # klucze dni to krotki (tydzień, dzień) — w JSON zapisane jako "53|pon"
+    days = {}
+    for num in lib["weeks"]:
+        for wd in plan_gen.WEEKDAYS:
+            d = lessons.default_lesson(num, "", wd)
+            if d is not None:
+                days[f"{num}|{wd}"] = d
+    return {"weeks": {str(k): v for k, v in lib["weeks"].items()}, "days": days}
+
+
+def constants_json() -> dict:
+    """Stałe z modułów Pythona (jedno źródło prawdy dla wersji lokalnej i web)."""
     return {
-        "weeks": {str(k): v for k, v in lib["weeks"].items()},
-        "days": {f"{w}|{d}": v for (w, d), v in lib["days"].items()},
+        "WEEKDAYS": plan_gen.WEEKDAYS, "WEEKDAY_LABELS": plan_gen.WEEKDAY_LABELS,
+        "WEEKDAY_ALIASES": plan_gen.WEEKDAY_ALIASES, "DAY_TYPES": plan_gen.DAY_TYPES,
+        "STEP_TYPES": plan_gen.STEP_TYPES, "STAGE_COLORS": plan_gen.STAGE_COLORS,
+        "PLAN_VERSION": plan_gen.PLAN_VERSION, "RHYTHM": plan_gen.RHYTHM, "CAN_DO": plan_gen.CAN_DO,
+        "TOPIC_IDEAS": plan_gen.TOPIC_IDEAS,
+        "LOOT_TABLE": logic.LOOT_TABLE, "LOOT_CHANCE": logic.LOOT_CHANCE, "NO_LOOT_STEPS": sorted(logic.NO_LOOT_STEPS),
+        "BADGES": logic.BADGES, "LEVEL_TITLES": logic.LEVEL_TITLES,
+        "DEFAULT_SETTINGS": logic.default_settings(), "DEFAULT_PORTFOLIO": logic.default_portfolio(),
+        "AREAS": course.AREAS, "CERTS": course.CERTS,
+        "TEMPLATES": vault.TEMPLATES, "STANDARD_FOLDERS": vault.STANDARD_FOLDERS,
+        "URL_RENAMES": migrations.URL_RENAMES,
     }
 
 
@@ -102,6 +124,7 @@ def build(out: Path) -> dict:
     shutil.copy2(STATIC / "manifest.webmanifest", out / "manifest.webmanifest")
     sizes = {
         "lessons.json": dump(out / "data" / "lessons.json", lessons_json()),
+        "constants.json": dump(out / "data" / "constants.json", constants_json()),
         "reference.json": dump(out / "data" / "reference.json", reference.load()),
         "plan-default.json": dump(out / "data" / "plan-default.json", plan_gen.generate_plan()),
     }

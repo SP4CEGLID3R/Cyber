@@ -1,5 +1,5 @@
 // Ustawienia: link i telefon, dźwięki, tryb spokojny, czcionka, vault, seria, powiadomienia, instalacja.
-import { GET, POST, PUT, state } from '../api.js';
+import { GET, POST, PUT, isWeb, state } from '../api.js';
 import { askNotifications, confetti, glitch, notify, sound, toast, toastError } from '../fx.js';
 import { debounce, h } from '../util.js';
 import { linkCard } from './access.js';
@@ -41,6 +41,17 @@ export async function render(root) {
   const onInstallable = () => { installBtn.disabled = false; };
   window.addEventListener('cq:installable', onInstallable);
   const isLinux = (state.meta && state.meta.platform) === 'Linux';
+  const web = isWeb();
+  const download = async (url, name, type) => {
+    try {
+      const data = await GET(url);
+      const blob = new Blob([typeof data === 'string' ? data : JSON.stringify(data, null, 1)], { type });
+      const a = h('a', { href: URL.createObjectURL(blob), download: name });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { toastError(e.message); }
+  };
+  const account = web && globalThis.CQ_WEB ? globalThis.CQ_WEB.user : null;
   const goalIn = h('input', { type: 'number', min: 10, max: 600, step: 5, style: { width: '6rem', flex: '0 0 auto' }, value: s.daily_goal_minutes ?? 60, 'aria-label': 'Cel dzienny w minutach',
     onChange: () => put({ daily_goal_minutes: Number(goalIn.value) }).then(() => toast('Zapisano cel dzienny', { icon: '🎯', timeout: 1500 })) });
   const exams = ((state.meta && state.meta.certs) || []).map((c) => {
@@ -50,7 +61,7 @@ export async function render(root) {
   });
 
   root.append(h('h1', { class: 'view-title' }, 'Ustawienia', h('span', { class: 'sub' }, 'zapis automatyczny')),
-    linkCard(s, put),
+    ...(web ? [] : [linkCard(s, put)]),
     h('div', { class: 'card', style: { marginBottom: '1rem' } }, h('h2', { class: 'card-h' }, 'Cel i egzaminy'),
       h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Cel dzienny (minuty nauki)'), goalIn),
       h('p', { class: 'tiny muted' }, 'Liczy się czas z timera lekcji i stopera oraz powtórki (~20 s na pytanie). Pasek celu jest na ekranie „Dziś”.'),
@@ -69,8 +80,9 @@ export async function render(root) {
           h('button', { class: 'btn small ghost', onClick: async () => { const p = await askNotifications(); if (p === 'granted') notify('Cyber Quest', 'Powiadomienia działają ✓'); else toast(`Powiadomienia: ${p === 'denied' ? 'zablokowane w przeglądarce' : p}`, { icon: '🔕' }); } }, '🔔 Test powiadomień'),
           h('button', { class: 'btn small ghost', onClick: () => { confetti(); setTimeout(() => glitch('LEVEL UP', 'test efektu'), 300); } }, '🎉 Test efektów'))),
       h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Notatki i seria'),
-        h('label', { class: 'field' }, 'Folder vaulta (np. vault Obsidiana)', vaultIn),
-        h('div', { class: 'tiny muted', style: { margin: '.3rem 0 1rem' } }, 'Ścieżka: ', vaultInfo),
+        ...(web ? [h('p', { class: 'small muted', style: { margin: '0 0 1rem' } }, 'Notatki są zapisane na Twoim koncie razem z resztą danych. Eksport do plików .md (dla Obsidiana) dojdzie w kolejnym etapie.')]
+          : [h('label', { class: 'field' }, 'Folder vaulta (np. vault Obsidiana)', vaultIn),
+            h('div', { class: 'tiny muted', style: { margin: '.3rem 0 1rem' } }, 'Ścieżka: ', vaultInfo)]),
         h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Seria: min. dni nauki w tygodniu'), minDays),
         toggle('show_streak', 'Pokazuj serię', 'Seria tygodni na „Dziś” i w Postępie. Wyłączona dalej się liczy, ale jej nie widać.'),
         h('label', { class: 'row', style: { marginTop: '1rem' } }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Pauza (urlop) — zamraża serię'),
@@ -78,8 +90,9 @@ export async function render(root) {
     h('div', { class: 'grid cols-2', style: { marginTop: '1rem' } },
       h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Instalacja'),
         h('div', { class: 'row' }, installBtn),
-        h('p', { class: 'tiny muted' }, 'W Brave/Chrome/Edge: ikona instalacji w pasku adresu. Aplikacja PWA otwiera się pod stałym adresem z karty „Link i telefon”.'),
-        h('div', { class: 'row', style: { marginTop: '.8rem' } },
+        h('p', { class: 'tiny muted' }, web ? 'W Brave/Chrome/Edge: ikona instalacji w pasku adresu. Aplikacja otwiera się pod stałym adresem tej strony i działa też bez internetu (zmiany wyślą się po połączeniu).'
+          : 'W Brave/Chrome/Edge: ikona instalacji w pasku adresu. Aplikacja PWA otwiera się pod stałym adresem z karty „Link i telefon”.'),
+        web ? null : h('div', { class: 'row', style: { marginTop: '.8rem' } },
           isLinux ? h('button', { class: 'btn small', onClick: async () => {
             try { const r = await POST('/api/system/install-desktop'); toast(h('div', {}, h('b', {}, 'Dodano do menu KDE'), h('div', { class: 'tiny mono' }, r.path)), { icon: '🐧' }); } catch (e) { toastError(e.message); }
           } }, '🐧 Dodaj do menu KDE (.desktop)') : null,
@@ -88,12 +101,18 @@ export async function render(root) {
             try { await POST('/api/system/shutdown'); } catch (_) { /* serwer już się zamyka */ }
             document.getElementById('view').innerHTML = '<div class="empty">Serwer zatrzymany. Możesz zamknąć tę kartę.</div>';
           } }, '⏻ Zamknij serwer'))),
-      h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Dane'),
-        h('div', { class: 'small' }, 'Folder danych: ', h('span', { class: 'mono' }, s.data_dir)),
-        h('div', { class: 'small muted', style: { margin: '.4rem 0' } }, 'plan.json, progress.json, time_log.json, settings.json — zapis atomowy, kopia przy każdym starcie (ostatnie 10).'),
-        h('details', { class: 'fold' }, h('summary', {}, `Kopie zapasowe (${s.backups.length})`), h('div', { class: 'fold-body mono tiny' }, s.backups.slice().reverse().map((b) => h('div', {}, `data/backups/${b}/`)))),
+      h('div', { class: 'card' }, h('h2', { class: 'card-h' }, web ? 'Konto i dane' : 'Dane'),
+        ...(web ? [
+          account ? h('div', { class: 'small' }, 'Zalogowano: ', h('b', {}, account.displayName || 'Konto Google'), account.email ? h('span', { class: 'muted' }, ` (${account.email})`) : null) : null,
+          h('div', { class: 'small muted', style: { margin: '.4rem 0' } }, 'Plan, postępy, czas, ustawienia i notatki są zapisane na koncie (Firebase) i dostępne tylko po zalogowaniu na to konto. Wylogowanie usuwa też kopię danych z tej przeglądarki.'),
+        ] : [
+          h('div', { class: 'small' }, 'Folder danych: ', h('span', { class: 'mono' }, s.data_dir)),
+          h('div', { class: 'small muted', style: { margin: '.4rem 0' } }, 'plan.json, progress.json, time_log.json, settings.json — zapis atomowy, kopia przy każdym starcie (ostatnie 10).'),
+          h('details', { class: 'fold' }, h('summary', {}, `Kopie zapasowe (${s.backups.length})`), h('div', { class: 'fold-body mono tiny' }, s.backups.slice().reverse().map((b) => h('div', {}, `data/backups/${b}/`)))),
+        ]),
         h('div', { class: 'row', style: { marginTop: '.8rem' } },
-          h('a', { class: 'btn small ghost', href: '/api/export/json', download: 'cyber-quest-plan.json' }, '⬇ Plan JSON'),
-          h('a', { class: 'btn small ghost', href: '/api/export/markdown', download: 'cyber-quest-plan.md' }, '⬇ Plan Markdown')))));
+          h('button', { class: 'btn small ghost', onClick: () => download('/api/export/json', 'cyber-quest-plan.json', 'application/json') }, '⬇ Plan JSON'),
+          h('button', { class: 'btn small ghost', onClick: () => download('/api/export/markdown', 'cyber-quest-plan.md', 'text/markdown') }, '⬇ Plan Markdown'),
+          web && globalThis.CQ_WEB ? h('button', { class: 'btn small danger', onClick: () => globalThis.CQ_WEB.logout() }, '⎋ Wyloguj') : null))));
   return () => window.removeEventListener('cq:installable', onInstallable);
 }

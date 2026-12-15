@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:rules": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-cq \"node --test rules.test.js store.test.js\""
+    "test:rules": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-cq \"node --test rules.test.js store.test.js\"",
+    "test:parity": "sh parity/run.sh - && sh parity/run.sh ../data"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

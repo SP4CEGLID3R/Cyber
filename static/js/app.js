@@ -1,5 +1,5 @@
 // Cyber Quest — główny moduł: routing, HUD, skróty klawiszowe.
-import { GET, onSummary, setEventHandler, setSummary, state } from './api.js';
+import { GET, onSummary, setEventHandler, setSummary, state, isWeb } from './api.js';
 import { handleEvents, toast, toastError } from './fx.js';
 import { openHelp, openJournal, openNewNote, runQuiz } from './modals.js';
 import { openGlossary } from './ref.js';
@@ -123,7 +123,7 @@ async function init() {
   renderHud(state.summary);
   const notices = state.summary.notices || [];
   if (notices.length) {
-    setTimeout(() => toast(h('div', {}, h('b', {}, 'Plan zaktualizowany (kopia w data/backups)'),
+    setTimeout(() => toast(h('div', {}, h('b', {}, isWeb() ? 'Plan zaktualizowany' : 'Plan zaktualizowany (kopia w data/backups)'),
       h('ul', { class: 'small', style: { margin: '.3rem 0 0', paddingLeft: '1.1rem' } }, notices.map((n) => h('li', {}, n)))),
     { icon: '🆕', color: 'var(--yellow)', timeout: 14000 }), 600);
   }
@@ -136,7 +136,8 @@ async function init() {
   document.getElementById('btn-help').addEventListener('click', openHelp);
   document.getElementById('btn-glossary').addEventListener('click', () => openGlossary());
   route();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  // wersja web rejestruje service workera w boot.js (poza emulatorem)
+  if ('serviceWorker' in navigator && !isWeb()) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.cqInstallPrompt = e; window.dispatchEvent(new CustomEvent('cq:installable')); });

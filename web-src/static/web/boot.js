@@ -2,6 +2,7 @@
 import { h } from '../js/util.js';
 import { EMULATOR, auth, db, fs, isAllowed, login, logout, onUser } from './firebase.js';
 import { createStore } from './store.js';
+import { NOTE_MAX_CHARS, createSync } from './sync.js';
 
 const view = document.getElementById('view');
 const GOOGLE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -93,18 +94,66 @@ async function check(user) {
 }
 
 async function start(user) {
+  gate(who(user), h('p', { role: 'status' }, 'Wczytuję dane z konta…'));
   const store = createStore(fs, db, user.uid);
-  globalThis.CQ_WEB = { user, store, logout };
-  // Etap 1: logowanie i baza gotowe; logika aplikacji w przeglądarce (CQ_BACKEND) dochodzi w etapie 2.
-  const files = await store.list().catch(() => []);
-  gate(
-    who(user),
-    h('h1', {}, 'Zalogowano ✓'),
-    h('p', {}, 'Konto ma dostęp do bazy. Ekrany aplikacji pojawią się tu po przeniesieniu logiki do przeglądarki (kolejny etap).'),
-    h('p', { class: 'small' }, files.length ? `Pliki na koncie: ${files.map((f) => f.name).join(', ')}` : 'Na koncie nie ma jeszcze danych.'),
-    h('div', { class: 'row' }, h('button', { class: 'btn ghost', type: 'button', onClick: () => logout() }, 'Wyloguj')),
-  );
+  const sync = createSync(fs, db, user.uid, store, { onStatus: showSync, onExternalChange: externalChange });
+  let loaded;
+  try {
+    const [{ loadData }, data] = await Promise.all([import('./backend/data.js'), sync.load()]);
+    await loadData('/data/');
+    loaded = data;
+  } catch (e) { showError(user, e); return; }
+  const [{ Backend }, { NotesFS }] = await Promise.all([import('./backend/app.js'), import('./backend/vault.js')]);
+  const notes = new NotesFS(sync.notesSink);
+  notes.maxChars = NOTE_MAX_CHARS;
+  notes.load(loaded.notes, loaded.dirs);
+  globalThis.CQ_BACKEND = new Backend({ files: loaded.files, notes, persist: sync.persistFile, platform: 'web' });
+  globalThis.CQ_WEB = { user, emulator: EMULATOR, logout: () => fullLogout(sync), sync };
+  sync.watch();
+  // Zamykanie / chowanie karty: wyślij od razu to, co czeka na zapis (trafia do lokalnej kopii Firestore).
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync.flush(); });
+  window.addEventListener('pagehide', () => sync.flush());
+  view.replaceChildren();
+  document.body.classList.remove('auth-gate');
   started = true;
+  await import('../js/app.js');
+}
+
+// Wylogowanie: dokończ zapis, wyczyść lokalną kopię danych w przeglądarce (komputer może być wspólny).
+async function fullLogout(sync) {
+  const ok = await sync.settle();
+  if (!ok && !window.confirm('Część zmian nie dotarła jeszcze na serwer (brak połączenia?). Wylogowanie teraz je usunie. Wylogować mimo to?')) return; // eslint-disable-line no-alert
+  started = false;
+  await logout();
+  try { await fs.terminate(db); await fs.clearIndexedDbPersistence(db); } catch (_) { /* emulator / brak trwałej kopii */ }
+  location.reload();
+}
+
+let syncEl = null;
+function showSync(st) {
+  if (!syncEl) {
+    syncEl = h('div', { class: 'sync-status', role: 'status', 'aria-live': 'polite' });
+    document.body.append(syncEl);
+  }
+  const text = {
+    saved: '☁ Zapisano na koncie',
+    saving: '… Zapisywanie',
+    syncing: '↻ Wysyłanie na serwer',
+    offline: '⚠ Offline — zapisze się po połączeniu',
+    error: `⚠ Błąd zapisu: ${st.message || ''}`,
+  }[st.state];
+  syncEl.textContent = text;
+  syncEl.dataset.state = st.state;
+}
+
+let externalShown = false;
+function externalChange() {
+  if (externalShown) return;
+  externalShown = true;
+  const bar = h('div', { class: 'external-change', role: 'alert' },
+    h('span', {}, 'Dane zmieniono w innej karcie lub na innym urządzeniu. Odśwież, żeby nie nadpisać tamtych zmian.'),
+    h('button', { class: 'btn small', type: 'button', onClick: () => location.reload() }, '↻ Odśwież'));
+  document.body.append(bar);
 }
 
 onUser((user) => {
@@ -113,7 +162,7 @@ onUser((user) => {
     showLogin();
     return;
   }
-  check(user);
+  if (!started) check(user);
 });
 
 if ('serviceWorker' in navigator && !EMULATOR) {

@@ -8,6 +8,9 @@ export const state = {
   listeners: new Set(),
 };
 
+/** Wersja web (Firebase): dane na koncie, bez lokalnego serwera, vaulta na dysku i gita. */
+export const isWeb = () => (state.meta && state.meta.platform) === 'web';
+
 export function onSummary(fn) { state.listeners.add(fn); return () => state.listeners.delete(fn); }
 
 export function setSummary(s) {

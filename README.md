@@ -72,10 +72,16 @@ Hosting i baza: Firebase (projekt `cyber-quest-16e72`), adres https://cyber-ques
   (dokument `allow/{UID}` w Firestore, dodawany ręcznie w konsoli; UID pokazuje ekran logowania).
 - Reguły bazy: `firestore.rules` — bez logowania brak dostępu, każde konto widzi tylko swoje dane.
 - Testy reguł i zapisu (emulator, wymaga Javy): `cd web-tests && npm install && npm run test:rules`.
+- Logika aplikacji działa w przeglądarce: `web-src/static/web/backend/` to przeniesione do JS moduły z `cyberquest/`
+  (te same adresy `/api/...`, obsługiwane bez serwera). Zapis: `sync.js` — pliki JSON dzielone na części
+  (`users/{UID}/files`), notatki jako dokumenty (`users/{UID}/notes`), foldery (`users/{UID}/dirs`).
+  Zmiany idą najpierw do lokalnej kopii Firestore, więc aplikacja działa też offline i wysyła je po połączeniu.
+  Wylogowanie usuwa kopię danych z przeglądarki. Zapis z innej karty/urządzenia → ostrzeżenie „Odśwież”.
+- Test zgodności Python ↔ JS (te same ~200 żądań, porównanie odpowiedzi): `cd web-tests && npm run test:parity`.
 - Podgląd lokalny na emulatorze: `web-tests/node_modules/.bin/firebase emulators:start --only auth,firestore,hosting`,
   potem http://127.0.0.1:5000/?emu=1 (tryb testowy działa tylko na localhost).
 
-Etapy: 1) budowanie, logowanie, reguły ✓ · 2) logika aplikacji w przeglądarce · 3) notatki na koncie + eksport .md ·
+Etapy: 1) budowanie, logowanie, reguły ✓ · 2) logika aplikacji w przeglądarce ✓ · 3) notatki na koncie + eksport .md ·
 4) przeniesienie obecnych danych i publikacja.
 
 ## Link i telefon
