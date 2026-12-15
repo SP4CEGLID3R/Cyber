@@ -1,0 +1,19 @@
+/* Wersja web: ekran logowania i bramka dostępu (przed uruchomieniem aplikacji). */
+body.auth-gate { grid-template-columns: 1fr; }
+body.auth-gate .sidebar, body.auth-gate .hud { display: none; }
+.gate { max-width: 34rem; margin: clamp(1rem, 8vh, 5rem) auto 0; }
+.gate .card { padding: var(--s6); }
+.gate h1 { margin: 0 0 var(--s2); font-size: var(--fs-h2, 1.5rem); }
+.gate p { color: var(--muted); margin: 0 0 var(--s4); }
+.gate .btn.google { width: 100%; padding: .8rem 1rem; font-size: 1rem; }
+.gate .btn.google svg { width: 20px; height: 20px; }
+.gate .status { min-height: 1.5em; margin-top: var(--s3); font-size: var(--fs-sm); color: var(--muted); }
+.gate .status.err { color: var(--bad, #ff6b6b); }
+.gate .uid { display: flex; gap: var(--s2); align-items: center; margin: var(--s3) 0; }
+.gate .uid code { flex: 1; overflow-wrap: anywhere; padding: .5rem .7rem; border-radius: 8px; background: var(--bg2); border: 1px solid var(--border); font-family: var(--mono); }
+.gate ol { padding-left: 1.3rem; color: var(--text); }
+.gate ol li { margin: .35rem 0; }
+.gate .who { display: flex; gap: var(--s3); align-items: center; margin-bottom: var(--s4); }
+.gate .who img { width: 40px; height: 40px; border-radius: 50%; }
+.gate .row { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s4); }
+.gate .emu { margin-top: var(--s3); font-size: var(--fs-sm); color: var(--warn, #f5b041); }

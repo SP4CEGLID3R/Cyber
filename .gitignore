@@ -13,7 +13,7 @@ dist/
 raport-linkow.md
 
 # wersja web (budowana: python3 tools/build_web.py)
-web/
+/web/
 web-tests/node_modules/
 .firebase/
 *-debug.log
