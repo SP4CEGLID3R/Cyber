@@ -77,11 +77,16 @@ Hosting i baza: Firebase (projekt `cyber-quest-16e72`), adres https://cyber-ques
   (`users/{UID}/files`), notatki jako dokumenty (`users/{UID}/notes`), foldery (`users/{UID}/dirs`).
   Zmiany idą najpierw do lokalnej kopii Firestore, więc aplikacja działa też offline i wysyła je po połączeniu.
   Wylogowanie usuwa kopię danych z przeglądarki. Zapis z innej karty/urządzenia → ostrzeżenie „Odśwież”.
+- Notatki → „⬇ Eksport .zip”: wszystkie notatki jako folder Markdown (po rozpakowaniu otwierasz go w Obsidianie).
+  „⬆ Import”: ZIP (vault Obsidiana, eksport z aplikacji, pełna kopia) albo pliki .md — nic nie jest nadpisywane,
+  inna treść pod tą samą nazwą trafia obok jako „… (import).md”. Ustawienia → „Konto i dane” → „⬇ Pełna kopia (.zip)”:
+  `data/*.json` (format jak w wersji lokalnej) + `vault/`. ZIP bez bibliotek: `web-src/static/web/zip.js`
+  (test zgodności z `zipfile` Pythona: `cd web-tests && npm run test:zip`).
 - Test zgodności Python ↔ JS (te same ~200 żądań, porównanie odpowiedzi): `cd web-tests && npm run test:parity`.
 - Podgląd lokalny na emulatorze: `web-tests/node_modules/.bin/firebase emulators:start --only auth,firestore,hosting`,
   potem http://127.0.0.1:5000/?emu=1 (tryb testowy działa tylko na localhost).
 
-Etapy: 1) budowanie, logowanie, reguły ✓ · 2) logika aplikacji w przeglądarce ✓ · 3) notatki na koncie + eksport .md ·
+Etapy: 1) budowanie, logowanie, reguły ✓ · 2) logika aplikacji w przeglądarce ✓ · 3) notatki na koncie + eksport .md ✓ ·
 4) przeniesienie obecnych danych i publikacja.
 
 ## Link i telefon

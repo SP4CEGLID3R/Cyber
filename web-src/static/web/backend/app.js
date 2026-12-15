@@ -554,6 +554,18 @@ export class Backend {
       });
       return { ...A.respond(ctx), ...res };
     });
+    // Eksport / import notatek (wersja web: notatki są na koncie, nie na dysku).
+    add('GET', '/api/notes/export', () => A.vault().exportAll());
+    add('POST', '/api/notes/import', (_, __, b) => {
+      if (!Array.isArray(b.files)) throw E400('Brak plików do importu');
+      const v = A.vault();
+      for (const d of Array.isArray(b.dirs) ? b.dirs : []) { try { v.mkdir(str(d)); } catch (_) { /* ukryty folder — pomijamy */ } }
+      return v.importNotes(b.files);
+    });
+    // Pełna kopia konta: pliki danych w tym samym formacie co data/*.json wersji lokalnej.
+    add('GET', '/api/export/account', () => ({
+      'plan.json': A.plan, 'progress.json': A.progress, 'time_log.json': A.timelog, 'settings.json': A.settings,
+    }));
     add('GET', '/api/lesson/{day_id}', ([id]) => {
       const f = findDay(id);
       if (!f) throw E404('Nie ma takiego dnia');

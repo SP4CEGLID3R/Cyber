@@ -248,6 +248,44 @@ export class Vault {
     return dst;
   }
 
+  /** Wszystkie notatki i foldery (bez ukrytych, np. .trash) — do eksportu ZIP. */
+  exportAll() {
+    const notes = [...this.iterNotes()].map((p) => ({ path: p, content: this.fs.files.get(p).content, mtime: this.fs.files.get(p).mtime }));
+    const dirs = [...this.fs.dirs].filter((d) => !d.split('/').some((x) => x.startsWith('.'))).sort();
+    return { notes, dirs };
+  }
+
+  /**
+   * Import notatek (np. z ZIP-a vaulta Obsidiana). Niczego nie nadpisuje:
+   * ta sama treść → pomijana, inna treść pod tą samą ścieżką → kopia „nazwa (import).md”.
+   * @param {{path: string, content: string}[]} files
+   */
+  importNotes(files) {
+    const res = { added: [], same: [], copies: [], skipped: [] };
+    for (const f of files) {
+      const raw = String(f.path || '').replace(/\\/g, '/');
+      let p;
+      try { p = this.safe(raw); } catch (_) { res.skipped.push({ path: raw, reason: 'ukryty plik lub folder' }); continue; }
+      if (!p || suffix(p).toLowerCase() !== '.md') { res.skipped.push({ path: raw, reason: 'nie jest notatką .md' }); continue; }
+      const content = String(f.content ?? '').replace(/^\uFEFF/, '');
+      if (content.length > this.fs.maxChars) { res.skipped.push({ path: p, reason: 'za duża' }); continue; }
+      if (this.fs.isFile(p)) {
+        if (this.fs.files.get(p).content === content) { res.same.push(p); continue; }
+        const dir = p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
+        const base = `${stem(baseName(p))} (import)`;
+        let q = dir ? `${dir}/${base}.md` : `${base}.md`;
+        for (let i = 2; this.fs.exists(q); i++) q = dir ? `${dir}/${base} ${i}.md` : `${base} ${i}.md`;
+        this.fs.write(q, content);
+        res.copies.push({ from: p, to: q });
+        continue;
+      }
+      if (this.fs.isDir(p)) { res.skipped.push({ path: p, reason: 'w tym miejscu jest folder' }); continue; }
+      this.fs.write(p, content);
+      res.added.push(p);
+    }
+    return res;
+  }
+
   delete(rel) {
     const p = this.safe(rel);
     if (!p || !this.fs.exists(p)) throw new VaultError('Nie ma takiego pliku');

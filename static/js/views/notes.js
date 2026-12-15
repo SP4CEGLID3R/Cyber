@@ -21,6 +21,10 @@ export async function render(root, params) {
   const ind = h('span', { class: 'save-ind' });
 
   root.append(h('h1', { class: 'view-title' }, 'Notatki', h('span', { class: 'sub mono', id: 'vault-root' }, ''), h('span', { class: 'spacer' }),
+    ...(isWeb() ? [
+      h('button', { class: 'btn ghost small', title: 'Wszystkie notatki jako ZIP — po rozpakowaniu otworzysz folder w Obsidianie', onClick: async () => (await import('/static/web/notes-io.js')).exportNotesZip() }, '⬇ Eksport .zip'),
+      h('button', { class: 'btn ghost small', title: 'Wczytaj notatki z ZIP-a (np. vault Obsidiana) albo plików .md', onClick: async () => (await import('/static/web/notes-io.js')).openNotesImport(() => loadTree()) }, '⬆ Import'),
+    ] : []),
     isWeb() ? null : h('button', { class: 'btn ghost small', id: 'btn-commit', title: 'git add -A + commit w folderze notatek (vaulcie)', onClick: openCommit }, '📦 Commit notatek')),
     h('div', { class: 'notes' },
       h('div', { class: 'notes-side' },

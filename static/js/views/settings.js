@@ -80,7 +80,7 @@ export async function render(root) {
           h('button', { class: 'btn small ghost', onClick: async () => { const p = await askNotifications(); if (p === 'granted') notify('Cyber Quest', 'Powiadomienia działają ✓'); else toast(`Powiadomienia: ${p === 'denied' ? 'zablokowane w przeglądarce' : p}`, { icon: '🔕' }); } }, '🔔 Test powiadomień'),
           h('button', { class: 'btn small ghost', onClick: () => { confetti(); setTimeout(() => glitch('LEVEL UP', 'test efektu'), 300); } }, '🎉 Test efektów'))),
       h('div', { class: 'card' }, h('h2', { class: 'card-h' }, 'Notatki i seria'),
-        ...(web ? [h('p', { class: 'small muted', style: { margin: '0 0 1rem' } }, 'Notatki są zapisane na Twoim koncie razem z resztą danych. Eksport do plików .md (dla Obsidiana) dojdzie w kolejnym etapie.')]
+        ...(web ? [h('p', { class: 'small muted', style: { margin: '0 0 1rem' } }, 'Notatki są zapisane na Twoim koncie razem z resztą danych. Eksport do plików .md (ZIP do otwarcia w Obsidianie) i import są w Notatkach oraz niżej w „Konto i dane”.')]
           : [h('label', { class: 'field' }, 'Folder vaulta (np. vault Obsidiana)', vaultIn),
             h('div', { class: 'tiny muted', style: { margin: '.3rem 0 1rem' } }, 'Ścieżka: ', vaultInfo)]),
         h('div', { class: 'row' }, h('span', { style: { flex: 1, fontWeight: 600 } }, 'Seria: min. dni nauki w tygodniu'), minDays),
@@ -110,9 +110,11 @@ export async function render(root) {
           h('div', { class: 'small muted', style: { margin: '.4rem 0' } }, 'plan.json, progress.json, time_log.json, settings.json — zapis atomowy, kopia przy każdym starcie (ostatnie 10).'),
           h('details', { class: 'fold' }, h('summary', {}, `Kopie zapasowe (${s.backups.length})`), h('div', { class: 'fold-body mono tiny' }, s.backups.slice().reverse().map((b) => h('div', {}, `data/backups/${b}/`)))),
         ]),
-        h('div', { class: 'row', style: { marginTop: '.8rem' } },
+        h('div', { class: 'row', style: { marginTop: '.8rem', flexWrap: 'wrap' } },
           h('button', { class: 'btn small ghost', onClick: () => download('/api/export/json', 'cyber-quest-plan.json', 'application/json') }, '⬇ Plan JSON'),
           h('button', { class: 'btn small ghost', onClick: () => download('/api/export/markdown', 'cyber-quest-plan.md', 'text/markdown') }, '⬇ Plan Markdown'),
+          web ? h('button', { class: 'btn small ghost', onClick: async () => (await import('/static/web/notes-io.js')).exportNotesZip() }, '⬇ Notatki (.zip)') : null,
+          web ? h('button', { class: 'btn small ghost', title: 'Plan, postępy, czas, ustawienia i notatki w jednym pliku ZIP', onClick: async () => (await import('/static/web/notes-io.js')).exportAccountZip() }, '⬇ Pełna kopia (.zip)') : null,
           web && globalThis.CQ_WEB ? h('button', { class: 'btn small danger', onClick: () => globalThis.CQ_WEB.logout() }, '⎋ Wyloguj') : null))));
   return () => window.removeEventListener('cq:installable', onInstallable);
 }
