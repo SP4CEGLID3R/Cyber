@@ -20,6 +20,14 @@ cel: Masz plan maszyn i sieć, w której będą się widzieć.
 - Budowa labu „od drugiej strony” utrwala ataki lepiej niż dziesięć maszyn.
 ### Zanotuj
 - Plan maszyn, IP i ról laboratorium.
+### Pytania
+- zamknięte: Który tryb sieci w VirtualBox łączy maszyny tylko ze sobą, bez dostępu do Twojego komputera i internetu?
+  - Internal Network *
+  - Host-only Adapter
+  - NAT
+  - Bridged Adapter
+  - wyjaśnienie: Host-only widzi dodatkowo Twój komputer. Bridged wpuściłby celowo dziurawe maszyny do domowej sieci.
+  - po: Blok 1
 
 ## Wt: Instalacja Windows Server i promocja do DC
 cel: Masz działający kontroler domeny.
@@ -38,6 +46,18 @@ cel: Masz działający kontroler domeny.
 - Statyczny IP na DC jest obowiązkowy.
 ### Zanotuj
 - Kroki promocji do DC i nazwa domeny.
+### Pytania
+- zamknięte: Dlaczego kontroler domeny musi mieć statyczny adres IP?
+  - Stacje pytają go o DNS, więc muszą go zawsze znaleźć *
+  - Rola AD DS nie działa w sieci z serwerem DHCP
+  - Bez tego Windows Server nie przyjmie licencji
+  - Statyczny adres włącza szyfrowanie ruchu między stacjami
+  - wyjaśnienie: Gdy adres DC się zmieni, stacje tracą DNS domeny, a z nim logowanie.
+  - po: Blok 1
+- komenda: Wyświetl w PowerShellu informacje o bieżącej domenie AD.
+  - odpowiedź: Get-ADDomain
+  - wyjaśnienie: Jeśli zwraca nazwę i kontrolery domeny, promocja serwera się udała.
+  - po: Blok 2
 
 ## Śr: Dołączenie stacji i konta testowe
 cel: Masz stację w domenie i konta do ćwiczeń.
@@ -56,6 +76,14 @@ cel: Masz stację w domenie i konta do ćwiczeń.
 - Snapshot „czysty-domena” to Twój reset po każdym ćwiczeniu ataku.
 ### Zanotuj
 - Jak dodać użytkownika i dołączyć stację; lista snapshotów.
+### Pytania
+- zamknięte: Stacja nie znajduje domeny `lab.local`, choć ping na adres IP kontrolera działa. Co sprawdzasz najpierw?
+  - Czy DNS stacji wskazuje na kontroler domeny *
+  - Czy konto jest w grupie Domain Admins
+  - Czy na kontrolerze działa serwer WWW i port 443
+  - Czy stacja ma włączony zdalny pulpit
+  - wyjaśnienie: Ping po IP nie używa DNS. Stacja szuka domeny po nazwie, więc musi pytać DNS kontrolera.
+  - po: Blok 1
 
 ## Czw: Wprowadzenie podatności do labu
 cel: Celowo konfigurujesz słabości, które potem zaatakujesz.
@@ -116,6 +144,17 @@ cel: Rozumiesz GPO i wiesz, jak bywa nadużywane.
 - Kontrola nad GPO bywa równoważna kontroli nad całą domeną.
 ### Zanotuj
 - Czym jest GPO i wektor nadużycia.
+### Pytania
+- zamknięte: Podpinasz GPO do OU „Stacje”. Kogo obejmie?
+  - Komputery i konta umieszczone w tym OU *
+  - Wszystkie komputery w całej domenie
+  - Tylko kontrolery domeny
+  - Każdą grupę o nazwie „Stacje”
+  - wyjaśnienie: GPO działa na obiekty w OU, do którego jest podpięte, oraz w OU niżej. Dlatego układ OU ma znaczenie.
+  - po: Blok 1
+- otwarte: Jak firma ogranicza ryzyko związane z GPO?
+  - odpowiedź: Prawo do edycji i podpinania GPO ma tylko kilka kont administracyjnych, a każda zmiana GPO jest logowana i sprawdzana.
+  - po: Blok 2
 
 ## Wt: Serwer z usługą i udziały
 cel: Dodajesz realistyczny serwer (IIS/SQL) i udziały z danymi.

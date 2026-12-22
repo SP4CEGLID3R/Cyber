@@ -882,6 +882,10 @@ cel: Kończysz raport, oddajesz go i domykasz formalności.
 - Dobrze oddany raport to połowa sukcesu PNPT — druga połowa to jego omówienie.
 ### Zanotuj
 - Potwierdzenie oddania raportu.
+### Pytania
+- otwarte: Co sprawdzasz w raporcie przed oddaniem?
+  - odpowiedź: Czy obca osoba go zrozumie, czy każde znalezisko ma dowód i wykonalną rekomendację, czy jest streszczenie zarządcze i informacja o użyciu AI, jeśli go używałem.
+  - po: Blok 1
 
 ## Sob: Dekompresja i refleksja
 cel: Odpoczywasz i spisujesz wnioski z egzaminu.
@@ -924,6 +928,14 @@ cel: Omawiasz raport i rozumiesz, co zdecydowało o wyniku.
 - Omówienie raportu to rozmowa jak z klientem: mów o ryzyku i naprawie, nie tylko o technice.
 ### Zanotuj
 - Analiza wyniku i plan.
+### Pytania
+- zamknięte: Od czego zaczynasz 15-minutowe omówienie raportu?
+  - Od ryzyka dla firmy i skrótu ścieżki ataku *
+  - Od listy użytych narzędzi i ich wersji
+  - Od opisu prób, które się nie udały
+  - Od odczytania raportu strona po stronie
+  - wyjaśnienie: Klient chce wiedzieć, co mu grozi i co naprawić najpierw. Szczegóły techniczne podajesz, gdy zapyta.
+  - po: Blok 1
 
 ## Wt: Pogłębienie/poprawka obszaru 1
 cel: Pracujesz nad tym, co zdecydowało (lub pogłębiasz, jeśli zdane).

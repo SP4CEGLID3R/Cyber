@@ -27,8 +27,8 @@ cel: Piszesz programy z wejściem, warunkami i pętlami.
 ### Pytania
 - zamknięte: Program robi `wiek = input()`, a potem `wiek + 1`. Użytkownik wpisał 20. Co się stanie?
   - Błąd `TypeError`, bo `input()` zwraca tekst *
-  - Wynik 21
-  - Wynik "201"
+  - Wynik 21, bo Python sam zamieni tekst na liczbę
+  - Wynik "201", bo `+` sklei oba napisy
   - Błąd `ValueError`
   - wyjaśnienie: `input()` zawsze zwraca str. Trzeba napisać `int(wiek) + 1`. `ValueError` pojawia się dopiero, gdy `int()` dostanie np. literę.
   - po: Blok 1
@@ -96,7 +96,7 @@ cel: Piszesz narzędzie, które czyta log i wykrywa adresy IP próbujące zgadyw
 ### Pytania
 - zamknięte: Co dopasuje wyrażenie `\d+\.\d+\.\d+\.\d+`?
   - Cztery grupy cyfr rozdzielone kropkami, np. adres IPv4 *
-  - Tylko poprawne adresy IPv4 (0–255)
+  - Tylko poprawne adresy IPv4, z liczbami od 0 do 255
   - Dowolny tekst z kropkami
   - Cztery dowolne znaki
   - wyjaśnienie: `\d+` = jedna lub więcej cyfr, `\.` = kropka. Uwaga: pasuje też do 999.1.1.1, bo regex nie sprawdza zakresu.
@@ -125,9 +125,9 @@ cel: Twoje skrypty przyjmują argumenty z linii poleceń, obsługują błędy i 
 ### Pytania
 - zamknięte: Dlaczego lepiej pisać `except FileNotFoundError:` niż samo `except:`?
   - Samo `except:` ukrywa także błędy, których się nie spodziewasz *
-  - Samo `except:` jest błędem składni
+  - Samo `except:` jest błędem składni w nowych wersjach Pythona
   - `FileNotFoundError` działa szybciej
-  - Samo `except:` nie łapie braku pliku
+  - Samo `except:` nie łapie braku pliku, tylko błędy sieci
   - wyjaśnienie: Łapiesz konkretny, spodziewany błąd. Reszta ma się głośno wywrócić, żebyś ją zobaczył(a).
   - po: Blok 1
 
@@ -201,7 +201,7 @@ cel: Piszesz serwer echo i klienta, rozumiesz bind, listen, accept, connect.
   - po: Blok 1
 - zamknięte: Twój klient dostaje `ConnectionRefusedError`. Co to mówi o porcie?
   - Jest zamknięty: host odpowiedział odmową *
-  - Jest filtrowany przez zaporę
+  - Jest filtrowany: zapora po cichu odrzuca pakiety
   - Host jest wyłączony
   - Port jest otwarty, ale zajęty
   - wyjaśnienie: Odmowa = przyszedł RST. Przy filtrowaniu albo braku hosta zobaczysz timeout.
@@ -268,9 +268,9 @@ cel: Piszesz skaner portów TCP z wątkami, timeoutem i odczytem banerów.
   - po: Blok 1
 - zamknięte: Dlaczego wątki tak bardzo przyspieszają skaner portów?
   - Skaner głównie czeka na odpowiedzi, a w tym czasie inne wątki mogą pytać *
-  - Wątki zwiększają prędkość procesora
+  - Wątki zwiększają prędkość procesora, więc każde połączenie trwa krócej
   - Python wykonuje obliczenia na wielu rdzeniach naraz
-  - Wątki omijają zaporę
+  - Wątki omijają zaporę, bo każdy z nich ma inny adres IP
   - wyjaśnienie: To praca „czekająca na sieć” (I/O). Przy ciężkich obliczeniach wątki w Pythonie nie pomogą tak bardzo.
   - po: Blok 1
 
@@ -295,7 +295,7 @@ cel: Piszesz skrypty, które za Ciebie wysyłają dziesiątki żądań i analizu
 ### Pytania
 - zamknięte: Znasz tekst jawny ciasteczka i jego wersję zaszyfrowaną XOR-em. Co możesz policzyć?
   - Klucz: tekst jawny XOR szyfrogram *
-  - Nic, dopóki nie znasz klucza
+  - Nic, dopóki nie zdobędziesz klucza
   - Tylko długość klucza
   - Hash klucza
   - wyjaśnienie: A ⊕ K = C, więc A ⊕ C = K. Z kluczem podrobisz dowolne ciasteczko.
@@ -330,7 +330,7 @@ cel: Łączysz HTTP, Pythona i myślenie atakującego w dłuższych zadaniach.
 - zamknięte: Strona sprawdza rozszerzenie pliku tylko w JavaScripcie. Jak wgrasz `.php`?
   - Wyślę żądanie poza przeglądarką albo zmienię je po drodze *
   - Zmienię nazwę pliku na `.jpg.`
-  - Nie da się, serwer to zablokuje
+  - Nie da się, bo serwer też zobaczy złe rozszerzenie
   - Wyłączę HTTPS
   - wyjaśnienie: Kod w przeglądarce mogę pominąć (Python, curl, Burp). Kontrola musi być na serwerze.
   - po: Blok 1
@@ -376,8 +376,8 @@ cel: Skanujesz host, rozumiesz typy skanów i zapisujesz wyniki w formacie do da
   - po: Blok 2
 - zamknięte: nmap pokazuje port jako `filtered`. Co to znaczy?
   - Coś (zwykle zapora) połyka pakiety i nmap nie wie, czy port jest otwarty *
-  - Host odpowiedział RST
-  - Port jest otwarty, ale wymaga hasła
+  - Host odpowiedział pakietem RST, więc na porcie nic nie nasłuchuje
+  - Port jest otwarty, ale usługa wymaga hasła przed podaniem wersji
   - Port obsługuje tylko UDP
   - wyjaśnienie: RST oznacza `closed`. Brak odpowiedzi albo ICMP „administratively prohibited” to `filtered`.
   - po: Blok 2
@@ -469,7 +469,7 @@ cel: Przechodzisz pierwsze maszyny HTB Starting Point, enumerując Telnet, FTP i
 - zamknięte: Co sprawdzasz jako pierwsze na znalezionej usłudze FTP, SMB lub Telnet?
   - Dostęp anonimowy i domyślne hasła *
   - Exploity typu 0-day
-  - Atak słownikowy listą rockyou
+  - Hasła z całej listy rockyou, po kolei
   - Wersję jądra systemu
   - wyjaśnienie: Najprostszy błąd zdarza się najczęściej. Zgadywanie haseł jest wolne i głośne.
   - po: Blok 2
@@ -500,7 +500,7 @@ cel: Kończysz Tier 0: Redis, RDP, odkrywanie katalogów WWW, MongoDB i rsync.
 - zamknięte: Skan znajduje port 6379 otwarty do internetu. Co to i dlaczego jest groźne?
   - Redis — często bez hasła, czyli dane do odczytu i zapisu *
   - RDP — zdalny pulpit bez szyfrowania
-  - MongoDB — wymaga zawsze hasła
+  - MongoDB — zawsze wymaga hasła, więc ryzyko jest niewielkie
   - rsync — tylko kopie zapasowe
   - wyjaśnienie: Redis = 6379, MongoDB = 27017, rsync = 873, RDP = 3389. Baza bez hasła wystawiona do sieci to wyciek.
   - po: Blok 1
@@ -537,8 +537,8 @@ cel: Znasz etapy testu maszyny i potrafisz uzyskać oraz ustabilizować reverse 
 ### Pytania
 - zamknięte: Dlaczego częściej używa się reverse shella niż bind shella?
   - Zapory zwykle przepuszczają ruch wychodzący, a blokują przychodzący *
-  - Reverse shell jest szyfrowany
-  - Bind shell działa tylko na Windowsie
+  - Reverse shell jest zawsze szyfrowany, a bind shell wysyła tekst jawny
+  - Bind shell działa tylko na Windowsie, a serwery to zwykle Linux
   - Reverse shell od razu daje roota
   - wyjaśnienie: W reverse shellu cel łączy się do Ciebie. Bind shell wymaga, żeby zapora wpuściła Cię na nowy port.
   - po: Blok 1
@@ -575,8 +575,8 @@ cel: Przechodzisz całą maszynę: skan, katalogi, obejście filtra uploadu, rev
   - po: Blok 1
 - zamknięte: `systemctl` ma ustawiony SUID roota. Dlaczego to droga do roota?
   - Możesz dodać własną usługę, a jej polecenie wykona się jako root *
-  - `systemctl` pokazuje hash hasła roota
-  - SUID wyłącza zaporę
+  - `systemctl` pokazuje w logach hash hasła roota, który da się złamać
+  - SUID wyłącza zaporę i odsłania usługi dostępne tylko lokalnie
   - `systemctl` zawsze pyta tylko o hasło użytkownika
   - wyjaśnienie: GTFOBins opisuje takie programy: normalne narzędzie, które z SUID pozwala wykonać cudze polecenie.
   - po: Blok 2
@@ -604,8 +604,8 @@ cel: Masz szablon writeupu i umiesz łamać hashe johnem i hashcatem.
 ### Pytania
 - zamknięte: Hash zaczyna się od `$2b$12$`. Co to za algorytm i co to znaczy dla łamania?
   - bcrypt — celowo wolny, słownik potrwa bardzo długo *
-  - MD5 — padnie w sekundy
-  - SHA-256 — nie da się złamać
+  - MD5 — szybki, słownik skończy się w kilka sekund
+  - SHA-256 — nie da się złamać, nawet gdy hasło jest w słowniku
   - NTLM — hash Windowsa
   - wyjaśnienie: `$2a$`/`$2b$` = bcrypt, a 12 to koszt (2^12 rund). Wolny hash + sól to właściwy sposób trzymania haseł.
   - po: Blok 2
@@ -637,8 +637,8 @@ cel: Przechodzisz maszynę przez publicznie znaną lukę w usłudze i zgadywanie
 ### Pytania
 - zamknięte: Co oznacza numer CVE, np. CVE-2017-0144?
   - Publiczny identyfikator konkretnej podatności *
-  - Nazwę gotowego exploita
-  - Ocenę ryzyka od 0 do 10
+  - Nazwę gotowego exploita w Metasploicie
+  - Ocenę ryzyka podatności w skali od 0 do 10
   - Numer łatki Microsoftu
   - wyjaśnienie: CVE nazywa lukę, CVSS ocenia jej wagę, a biuletyn MS17-010 opisuje łatkę. CVE-2017-0144 to EternalBlue z tego biuletynu.
   - po: Blok 1
@@ -673,7 +673,7 @@ cel: Przechodzisz łatwe maszyny bez patrzenia w rozwiązanie i piszesz z nich p
 ### Pytania
 - zamknięte: Writeup której maszyny możesz opublikować?
   - Wycofanej maszyny HTB lub pokoju szkoleniowego, bez flag *
-  - Aktywnej maszyny HTB, jeśli ukryjesz flagi
+  - Aktywnej maszyny HTB, jeśli ukryjesz flagi i nazwę maszyny
   - Każdej, którą samodzielnie rozwiążesz
   - Systemu klienta po usunięciu nazwy firmy
   - wyjaśnienie: Rozwiązania aktywnych maszyn łamią regulamin HTB, a raport klienta jest poufny.

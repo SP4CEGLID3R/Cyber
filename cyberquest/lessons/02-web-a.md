@@ -55,9 +55,9 @@ cel: Automatyzujesz wysyłanie wielu żądań i kodujesz/dekodujesz dane w Burpi
 ### Pytania
 - zamknięte: Intruder wysłał 500 haseł. Wszystkie odpowiedzi mają 3120 bajtów i status 200, jedna ma status 302. Co to sugeruje?
   - Ta jedna próba prawdopodobnie zalogowała się poprawnie *
-  - Serwer zablokował Twój adres
+  - Serwer zablokował Twój adres po zbyt wielu próbach
   - Ta próba była błędna, reszta się udała
-  - Nic, statusy nie mają znaczenia
+  - Nic, bo o wyniku logowania decyduje tylko długość odpowiedzi
   - wyjaśnienie: Szukasz odpowiedzi innej niż reszta. Przekierowanie po logowaniu to typowy znak sukcesu — potwierdź ręcznie.
   - po: Blok 2
 - zamknięte: Który typ ataku Intrudera sprawdza każdą kombinację dwóch list (loginy × hasła)?
@@ -119,8 +119,8 @@ cel: Znasz 10 kategorii OWASP i potrafisz przypisać do nich konkretne podatnoś
 - zamknięte: Które zdanie o OWASP Top 10 jest prawdziwe?
   - To lista kategorii najważniejszych ryzyk, a nie pełna lista testów *
   - To lista 10 najnowszych exploitów
-  - To norma prawna w UE
-  - Aplikacja bez błędów z Top 10 jest na pewno bezpieczna
+  - To norma prawna w UE, którą musi spełnić każda aplikacja
+  - To gwarancja: aplikacja bez tych dziesięciu błędów jest bezpieczna
   - wyjaśnienie: Do pełnego testu służy WSTG. Top 10 daje wspólny język do opisywania znalezisk.
 
 ## Sob: Pełne mapowanie aplikacji
@@ -149,7 +149,7 @@ cel: Przeprowadzasz systematyczny rekonesans aplikacji webowej od zera.
 ### Pytania
 - zamknięte: Gdzie w przeglądarce najszybciej znajdziesz endpointy API używane przez stronę?
   - DevTools → Network, filtr Fetch/XHR *
-  - DevTools → Elements
+  - DevTools → Elements, wyszukiwanie „api”
   - Ctrl+U (źródło strony)
   - Zakładka Storage
   - wyjaśnienie: Nowoczesne strony pobierają dane w tle. Filtr Fetch/XHR pokazuje te żądania razem z metodą i parametrami.
@@ -180,7 +180,7 @@ cel: Dostosowujesz Burpa pod siebie i korzystasz z rozszerzeń społeczności.
 ### Pytania
 - zamknięte: Do czego służy rozszerzenie Autorize?
   - Powtarza żądania z sesją innego użytkownika, żeby wykryć brak kontroli dostępu *
-  - Loguje Cię automatycznie do aplikacji
+  - Loguje Cię automatycznie do aplikacji, gdy sesja wygaśnie w trakcie skanowania
   - Łamie tokeny JWT
   - Szuka podatności XSS
   - wyjaśnienie: Klikasz jako admin, a Autorize w tle sprawdza, czy zwykłe konto dostałoby to samo.
@@ -227,8 +227,8 @@ cel: Oceniasz, jak groźna jest podatność, i opisujesz jej wpływ językiem bi
 ### Pytania
 - zamknięte: Ta sama podatność ma CVSS 9.8, ale dotyczy testowego serwera bez danych. Co wpisujesz w raporcie?
   - Wysoki wynik techniczny i osobno niski wpływ biznesowy *
-  - Tylko CVSS 9.8, kontekst nie ma znaczenia
-  - Nic — serwer testowy się nie liczy
+  - Tylko CVSS 9.8, bo kontekst nie należy do zadań testera
+  - Nic, bo serwer testowy nie wchodzi do raportu
   - CVSS 0, bo nie ma danych
   - wyjaśnienie: CVSS mierzy technikę. O priorytecie naprawy decyduje kontekst: co firma realnie traci.
   - po: Blok 1
@@ -257,7 +257,7 @@ cel: Rozwiązujesz kilka prostych labów PortSwiggera, żeby wejść w rytm.
 - zamknięte: Strona przy błędzie pokazuje pełny stack trace z wersją frameworka i ścieżkami. Co to za problem?
   - Information disclosure — ułatwia dobranie ataku *
   - SQL injection
-  - Nic, to pomoc dla użytkownika
+  - Nic, to zwykła pomoc dla użytkownika i programisty
   - Broken Access Control
   - wyjaśnienie: Samo w sobie ma zwykle niską wagę, ale daje mapę: wersje, ścieżki, nazwy tabel.
 

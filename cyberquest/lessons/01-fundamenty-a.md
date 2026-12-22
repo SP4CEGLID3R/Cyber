@@ -126,7 +126,7 @@ cel: Znajdujesz ukryte pliki, rozpoznajesz typ pliku i wyszukujesz pliki po rozm
   - wyjaśnienie: `c` w `-size 1033c` oznacza bajty, a `!` neguje następny warunek.
 - zamknięte: Co robi `2>/dev/null` na końcu komendy?
   - Wyrzuca komunikaty o błędach (stderr) do kosza *
-  - Zapisuje wynik do pliku „null”
+  - Zapisuje wynik komendy do pliku o nazwie „null”
   - Uruchamia komendę dwa razy
   - Ukrywa zwykły wynik (stdout)
   - wyjaśnienie: `2>` przekierowuje strumień 2 (błędy). Dzięki temu nie widzisz setek „Permission denied”.
@@ -443,8 +443,8 @@ cel: Widzisz, co działa w systemie, zarządzasz usługami przez systemd i szuka
 - zamknięte: Czym różni się `systemctl enable ssh` od `systemctl start ssh`?
   - `enable` włącza usługę przy starcie systemu, `start` uruchamia ją teraz *
   - `enable` uruchamia usługę teraz, `start` przy starcie systemu
-  - Niczym, to synonimy
-  - `enable` działa tylko dla roota, `start` dla każdego
+  - Niczym, to dwie nazwy tego samego polecenia
+  - `enable` działa tylko dla roota, a `start` może wpisać każdy użytkownik
   - wyjaśnienie: Jedno nie zastępuje drugiego. Oba naraz: `systemctl enable --now ssh`.
   - po: Blok 2
 - otwarte: Kiedy użyjesz `kill`, a kiedy `kill -9`?
@@ -737,7 +737,7 @@ cel: Wyciągasz informacje z gotowych nagrań ruchu sieciowego tak, jak w zadani
 ### Pytania
 - zamknięte: Dostajesz nieznany plik pcap. Od czego zaczynasz w Wiresharku?
   - Statistics → Protocol Hierarchy i Conversations *
-  - Czytania pakietów po kolei od pierwszego
+  - Czytania pakietów po kolei, od pierwszego do ostatniego
   - Eksportu wszystkich obiektów HTTP
   - Filtra `tcp.port == 80`
   - wyjaśnienie: Najpierw obraz całości: jakie protokoły i kto z kim rozmawia. Dopiero potem filtry.
@@ -775,7 +775,7 @@ cel: Czytasz surowe żądanie i odpowiedź HTTP, znasz metody i kody statusu.
 - zamknięte: Serwer odpowiada 401, a gdzie indziej 403. Jaka jest różnica?
   - 401 = musisz się zalogować, 403 = nie masz uprawnień *
   - 401 = brak uprawnień, 403 = strona nie istnieje
-  - 401 = błąd serwera, 403 = błąd klienta
+  - 401 = błąd po stronie serwera, 403 = błąd po stronie klienta
   - Oba znaczą to samo
   - wyjaśnienie: 403 jest ciekawe w testach: zasób istnieje, tylko dostęp jest ograniczony.
   - po: Blok 2
@@ -816,8 +816,8 @@ cel: Podglądasz i zmieniasz ciasteczka w przeglądarce i rozumiesz, jak strona 
   - po: Blok 2
 - zamknięte: Strona ukrywa przycisk „Usuń użytkownika” przed zwykłym kontem samym JavaScriptem. Czy to zabezpieczenie?
   - Nie — żądanie można wysłać ręcznie, liczy się kontrola na serwerze *
-  - Tak, bo użytkownik nie zobaczy przycisku
-  - Tak, jeśli kod jest zaciemniony
+  - Tak, bo zwykły użytkownik nie zobaczy przycisku ani adresu, pod który wysyła żądanie
+  - Tak, jeśli kod JavaScript jest zaciemniony i trudno go przeczytać
   - Tak, jeśli strona używa HTTPS
   - wyjaśnienie: Wszystko po stronie klienta kontroluje atakujący. Uprawnienia sprawdza serwer.
 
@@ -870,13 +870,13 @@ cel: Szukasz ukrytych informacji w HTML, JS i plikach serwera, czyli robisz pier
 - zamknięte: Aplikacja wpuszcza na stronę tylko wtedy, gdy nagłówek `Referer` wskazuje właściwy adres. Co z tym nie tak?
   - `Referer` ustawia klient, więc można wpisać dowolną wartość *
   - `Referer` działa tylko w HTTPS
-  - Serwer nie widzi nagłówka `Referer`
+  - `Referer` widzi tylko przeglądarka, więc serwer go nie dostanie
   - Nic, to poprawna kontrola dostępu
   - wyjaśnienie: Nagłówki i ciasteczka są w rękach klienta. `curl -H "Referer: …"` wystarczy, żeby to obejść.
   - po: Blok 2
 - zamknięte: `robots.txt` zawiera `Disallow: /panel-admina/`. Co to daje testerowi?
   - Wskazuje ciekawy adres — plik niczego nie blokuje *
-  - Nic, bo katalog jest zablokowany
+  - Nic, bo wpis blokuje wejście do tego katalogu
   - Hasło do panelu
   - Listę wszystkich plików na serwerze
   - wyjaśnienie: `robots.txt` to prośba do wyszukiwarek, nie zabezpieczenie. Jest publiczny.

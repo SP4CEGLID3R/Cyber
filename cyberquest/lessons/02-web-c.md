@@ -214,6 +214,17 @@ cel: Planujesz jeden porządny projekt, który pokaże Twoje umiejętności.
 - README to pierwsze (często jedyne), co przeczyta rekruter.
 ### Zanotuj
 - Zakres i struktura projektu.
+### Pytania
+- zamknięte: Masz cztery tygodnie na portfolio. Co zrobi najlepsze wrażenie?
+  - Jeden skończony projekt z README i testami *
+  - Pięć zaczętych projektów z różnych dziedzin
+  - Kopia znanego narzędzia z nową nazwą
+  - Prywatne repo z dużą ilością kodu
+  - wyjaśnienie: Skończony projekt pokazuje, że umiesz dowieźć całość. Porzucone repo mówią coś odwrotnego.
+  - po: Blok 1
+- otwarte: Co zapisujesz w zakresie projektu, zanim powstanie pierwsza linia kodu?
+  - odpowiedź: Co narzędzie robi, czego NIE robi, jak je uruchomić i jak wygląda przykładowy wynik.
+  - po: Blok 1
 
 ## Wt: Zbuduj rdzeń narzędzia
 cel: Piszesz czysty, modułowy kod głównej funkcji.
@@ -232,6 +243,18 @@ cel: Piszesz czysty, modułowy kod głównej funkcji.
 - Linter (ruff) wyłapie styl i proste błędy — uruchom przed commitem.
 ### Zanotuj
 - Zasady czystego kodu, których użyłeś.
+### Pytania
+- zamknięte: Po co skaner ma limit tempa i nagłówek, którym się przedstawia?
+  - Żeby nie przeciążyć celu i dać znać, skąd jest ruch *
+  - Żeby ominąć zaporę i nie zostawić śladów
+  - Żeby serwer odpowiadał szybciej na kolejne zapytania
+  - Żeby wynik dało się zapisać jako JSON
+  - wyjaśnienie: To zwykła uprzejmość i wymóg wielu programów: właściciel widzi, kto skanuje, a usługa dalej działa.
+  - po: Blok 2
+- komenda: Sprawdź linterem `ruff` cały bieżący katalog.
+  - odpowiedź: ruff check .
+  - akceptuj: ruff check || python -m ruff check . || python3 -m ruff check .
+  - wyjaśnienie: `ruff check` szuka błędów i złego stylu, a `ruff format` tylko układa kod.
 
 ## Śr: Testy i jakość
 cel: Dodajesz testy, żeby narzędzie było wiarygodne i łatwe do rozwijania.
@@ -250,6 +273,20 @@ cel: Dodajesz testy, żeby narzędzie było wiarygodne i łatwe do rozwijania.
 - Testuj logikę bez realnej sieci (mock), żeby testy były szybkie i powtarzalne.
 ### Zanotuj
 - Jak ustawiłeś testy i CI.
+### Pytania
+- zamknięte: Dlaczego w testach parsera podstawiasz przygotowaną odpowiedź (mock) zamiast łączyć się z prawdziwą stroną?
+  - Test jest szybki i zawsze daje ten sam wynik *
+  - Test sprawdza przy okazji prędkość łącza
+  - Bez mocka pytest nie uruchomi żadnego testu
+  - Mock sam poprawia błędy w parserze
+  - wyjaśnienie: Strona może się zmienić albo nie działać. Test logiki nie powinien od tego zależeć.
+  - po: Blok 1
+- zadanie: W jakim katalogu repozytorium GitHub szuka plików z workflow (CI)?
+  - odpowiedź: .github/workflows
+  - akceptuj: .github/workflows/ || /.github/workflows || /.github/workflows/
+  - format: ścieżka
+  - wyjaśnienie: Każdy plik `.yml` z tego katalogu to osobny workflow, np. `ci.yml` z linterem i testami.
+  - po: Blok 2
 
 ## Czw: Dokumentacja i prezentacja
 cel: Opakowujesz projekt tak, by w 30 sekund było widać, co potrafi.
@@ -268,6 +305,10 @@ cel: Opakowujesz projekt tak, by w 30 sekund było widać, co potrafi.
 - Sekcja „czego się nauczyłem” pokazuje, że myślisz, nie tylko kodujesz.
 ### Zanotuj
 - Link do dopracowanego repo (dodaj w Portfolio).
+### Pytania
+- otwarte: Rekruter ma 30 sekund na Twoje README. Co musi zobaczyć na samej górze?
+  - odpowiedź: Jedno zdanie, co robi narzędzie, zrzut albo gif z prawdziwym wynikiem i krótką instrukcję uruchomienia. Reszta (ograniczenia, licencja, etyka) może być niżej.
+  - po: Blok 1
 
 ## Sob: Audyt całego portfolio
 cel: Przeglądasz wszystko, co zbudowałeś, i podnosisz poziom całości.
@@ -289,6 +330,14 @@ cel: Przeglądasz wszystko, co zbudowałeś, i podnosisz poziom całości.
 - Nigdy nie publikuj flag ani rozwiązań aktywnych maszyn/programów.
 ### Zanotuj
 - Lista poprawek w portfolio.
+### Pytania
+- zamknięte: Co możesz spokojnie opublikować na blogu?
+  - Opis wycofanej maszyny HTB, bez flag *
+  - Opis aktywnej maszyny HTB, bez flag
+  - Listę flag z ukończonego kursu
+  - Zgłoszenie bug bounty przed zgodą firmy
+  - wyjaśnienie: Aktywne maszyny, flagi i nieujawnione zgłoszenia są zakazane w regulaminach. Złamanie zasad widać w portfolio od razu.
+  - po: Blok 2
 
 # Tydzień 24: Projekt i porządki — domknięcie etapu 2
 pojęcia: podsumowanie web, luki w wiedzy, plan na etap 3, decyzja o abonamencie TryHackMe, CV wstępne, LinkedIn, sieć kontaktów
@@ -327,6 +376,14 @@ cel: Uczciwie oceniasz, co umiesz z web, i planujesz powtórki.
 - Samoocena bez ściemy pokazuje, co naprawdę powtórzyć — unikasz złudzenia kompetencji.
 ### Zanotuj
 - Mapa ✅/🟡/❌ dla OWASP Top 10.
+### Pytania
+- zamknięte: Czytasz notatki i wszystko wydaje się jasne. Jak sprawdzisz, czy naprawdę to umiesz?
+  - Zrobisz labkę bez zaglądania do notatek *
+  - Przeczytasz te same notatki drugi raz
+  - Obejrzysz film z rozwiązaniem labki
+  - Podkreślisz w notatkach najważniejsze zdania
+  - wyjaśnienie: Rozpoznawanie znanego tekstu to nie to samo co odtworzenie z pamięci. Tak powstaje złudzenie kompetencji.
+  - po: Blok 1
 
 ## Śr: Decyzja o abonamencie i konta na etap 3
 cel: Przygotowujesz dostępy i narzędzia na infrastrukturę i AD.
@@ -363,6 +420,14 @@ cel: Masz szkic CV i profil LinkedIn, które będziesz rozwijać do etapu pracy.
 - Prawdziwe projekty i rangi na platformach > puste deklaracje.
 ### Zanotuj
 - Szkic CV i link do LinkedIn.
+### Pytania
+- zamknięte: Który wpis w CV juniora jest najmocniejszy?
+  - „Skaner nagłówków HTTP w Pythonie, testy i CI, link do repo” *
+  - „Pasjonat bezpieczeństwa, szybko się uczę, praca w zespole”
+  - „Kali Linux, Burp Suite, nmap, Metasploit, Wireshark”
+  - „Zaawansowana znajomość całego OWASP Top 10”
+  - wyjaśnienie: Rekruter może kliknąć i sprawdzić. Lista narzędzi i przymiotniki niczego nie dowodzą.
+  - po: Blok 1
 
 ## Sob: Zamknięcie etapu 2
 cel: Świętujesz pokonanie bossa „Hydra Wstrzyknięć” i wchodzisz w etap 3 z planem.

@@ -19,6 +19,14 @@ cel: Wybierasz cel i definiujesz realistyczny zakres raportu.
 - Aplikacja z LLM jako cel wyróżnia raport na tle typowych.
 ### Zanotuj
 - Cel, zakres i plan testu.
+### Pytania
+- zamknięte: Co musi być ustalone przed pierwszym testem?
+  - Zakres, zasady i czas testu *
+  - Lista znalezisk do raportu
+  - Ocena CVSS każdej podatności
+  - Data publikacji na blogu
+  - wyjaśnienie: Zakres mówi, czego wolno dotknąć. Bez niego nawet dobry test może być naruszeniem prawa.
+  - po: Blok 1
 
 ## Wt: Test — część 1 (web/API)
 cel: Przeprowadzasz testy i zbierasz dowody.
@@ -65,6 +73,14 @@ cel: Budujesz szkielet raportu i piszesz streszczenie dla zarządu.
 - Streszczenie zarządcze czyta decydent — bez żargonu, z naciskiem na ryzyko i koszt.
 ### Zanotuj
 - Streszczenie zarządcze (wersja 1).
+### Pytania
+- zamknięte: Które zdanie pasuje do streszczenia zarządczego?
+  - „Obca osoba mogła pobrać dane klientów. Naprawa zajmie ok. 2 dni.” *
+  - „Endpoint zwraca kod 200 zamiast 403 dla cudzego tokenu.”
+  - „Test wykonano w Burp Suite z domyślną konfiguracją.”
+  - „Brakuje nagłówka CSP, a ciasteczko sesji nie ma ustawionej flagi SameSite.”
+  - wyjaśnienie: Zarząd decyduje o ryzyku i koszcie. Szczegóły techniczne są w opisie znalezisk.
+  - po: Blok 1
 
 ## Sob: Znaleziska w pełnym formacie
 cel: Opisujesz wszystkie znaleziska profesjonalnie.
@@ -84,6 +100,16 @@ cel: Opisujesz wszystkie znaleziska profesjonalnie.
 - Konsekwentny format znalezisk i sortowanie po severity to znak profesjonalizmu.
 ### Zanotuj
 - Lista znalezisk w pełnym formacie.
+### Pytania
+- zadanie: Znalezisko ma ocenę CVSS 8.1. Jaki to poziom?
+  - odpowiedź: High
+  - akceptuj: Wysoki || Wysokie || Wysoka
+  - format: jedno słowo
+  - wyjaśnienie: Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0.
+  - po: Blok 1
+- otwarte: Z jakich części składa się pełny opis znaleziska?
+  - odpowiedź: Tytuł, ocena (CVSS), opis, kroki odtworzenia, dowód, wpływ, rekomendacja i odniesienie, np. do OWASP.
+  - po: Blok 1
 
 # Tydzień 78: Przykładowy raport (2) — dopracowanie
 pojęcia: rekomendacje, retest, jakość językowa, spójność, wersja publiczna (ocenzurowana), prezentacja, feedback
@@ -105,6 +131,21 @@ cel: Piszesz rekomendacje, które zespół może wdrożyć.
 - Rekomendacja warta pieniędzy jest konkretna i wykonalna, z jasnym priorytetem.
 ### Zanotuj
 - Rekomendacje + priorytety.
+### Pytania
+- zamknięte: Która rekomendacja jest najbardziej użyteczna?
+  - „W module wyszukiwania użyj zapytań parametryzowanych” *
+  - „Popraw bezpieczeństwo aplikacji i bazy danych”
+  - „Przeszkol programistów z dobrych praktyk”
+  - „Rozważ zakup lepszej zapory aplikacyjnej”
+  - wyjaśnienie: Programista od razu wie, co i gdzie zmienić. Pozostałych nie da się odhaczyć jako zrobione.
+  - po: Blok 1
+- zamknięte: Co trafia do sekcji „quick wins”?
+  - Poprawki o dużym wpływie i małym koszcie *
+  - Poprawki, które wymagają nowej architektury
+  - Znaleziska o najniższej ocenie CVSS
+  - Znaleziska, których nie udało się potwierdzić
+  - wyjaśnienie: Priorytet to wpływ razy łatwość. Duże zmiany opisujesz osobno, jako strategiczne.
+  - po: Blok 2
 
 ## Wt: Jakość językowa i spójność
 cel: Raport czyta się profesjonalnie i spójnie.
@@ -137,6 +178,14 @@ cel: Przygotowujesz ocenzurowaną wersję do portfolio.
 - Publikuj tylko raporty z własnych/testowych środowisk albo za zgodą — etyka ponad efektem.
 ### Zanotuj
 - Wersja publiczna raportu (PDF).
+### Pytania
+- zamknięte: Jak bezpiecznie ukryć hasło na zrzucie ekranu do raportu?
+  - Zakryć pełnym prostokątem i zapisać jako nowy obraz *
+  - Rozmyć lekko, żeby było widać układ ekranu
+  - Położyć czarny kształt na zrzucie w edytowalnym pliku
+  - Zmniejszyć zrzut, aż tekst będzie nieczytelny
+  - wyjaśnienie: Rozmycie bywa odwracalne, a kształt w edytowalnym pliku można po prostu zdjąć.
+  - po: Blok 1
 
 ## Czw: Prezentacja raportu
 cel: Umiesz omówić raport ustnie (jak na spotkaniu z klientem/na rozmowie).
@@ -153,6 +202,10 @@ cel: Umiesz omówić raport ustnie (jak na spotkaniu z klientem/na rozmowie).
 - Umiejętność opowiedzenia raportu bywa ważniejsza niż sam raport — ćwicz prezentację.
 ### Zanotuj
 - Scenariusz omówienia + typowe pytania.
+### Pytania
+- otwarte: Jak ułożysz 5-minutowe omówienie raportu?
+  - odpowiedź: Kontekst (co i po co było testowane), trzy najważniejsze ryzyka, co naprawić najpierw, a na końcu czas na pytania.
+  - po: Blok 1
 
 ## Sob: Publikacja i domknięcie raportu
 cel: Flagowy raport jest w portfolio i na blogu.
@@ -224,6 +277,14 @@ cel: Masz gotowe, wysokiej jakości opisy typowych podatności.
 - Biblioteka opisów to Twój kapitał — raporty piszesz szybciej i spójniej przez całą karierę.
 ### Zanotuj
 - Lista opisów w bibliotece.
+### Pytania
+- zamknięte: Wklejasz do raportu gotowy opis z biblioteki. Co musisz dopisać za każdym razem?
+  - Kroki, dowód i wpływ dla tego systemu *
+  - Tylko nazwę klienta i datę testu
+  - Nic, bo opis jest już sprawdzony
+  - Nową definicję tej podatności
+  - wyjaśnienie: Biblioteka oszczędza pisanie teorii. Klient płaci za to, co dotyczy jego systemu.
+  - po: Blok 1
 
 ## Czw: Branding i prezentacja materiałów
 cel: Twoje dokumenty wyglądają spójnie i profesjonalnie.
@@ -369,6 +430,14 @@ cel: Masz plan aplikowania i sposób śledzenia postępów.
 - Tracker utrzymuje porządek i motywację.
 ### Zanotuj
 - Tracker + pierwsze dopasowania CV.
+### Pytania
+- zamknięte: Jak dopasowujesz CV do ogłoszenia?
+  - Używasz słów z ogłoszenia tam, gdzie są prawdziwe *
+  - Wklejasz całe ogłoszenie białą czcionką
+  - Dopisujesz wszystkie wymagane technologie
+  - Wysyłasz wszędzie to samo CV, ale z innym zdjęciem
+  - wyjaśnienie: Filtr i rekruter szukają tych samych słów. Zmyślone wyjdą na rozmowie technicznej.
+  - po: Blok 2
 
 ## Wt: Pierwsze aplikacje
 cel: Wysyłasz pierwsze dopracowane aplikacje.
@@ -457,6 +526,10 @@ cel: Masz dopracowane „opowiedz o sobie” i odpowiedzi HR.
 - Metoda STAR (Sytuacja–Zadanie–Akcja–Rezultat) porządkuje odpowiedzi behawioralne.
 ### Zanotuj
 - Autoprezentacja + odpowiedzi HR.
+### Pytania
+- otwarte: Co oznacza STAR i kiedy z tego korzystasz?
+  - odpowiedź: Sytuacja, Zadanie, Akcja, Rezultat. Układam tak odpowiedź na pytania typu „opowiedz o sytuacji, gdy…”.
+  - po: Blok 1
 
 ## Wt: Pytania techniczne — web i sieci
 cel: Odpowiadasz pewnie na typowe pytania techniczne (web/sieci).
@@ -505,6 +578,14 @@ cel: Przygotowujesz się do praktycznej części rozmowy.
 - Na zadaniu praktycznym liczy się metoda i komunikacja, nie tylko wynik — mów, co i czemu robisz.
 ### Zanotuj
 - Notatki z ćwiczenia „myślenia na głos”.
+### Pytania
+- zamknięte: Zadanie na rozmowie stanęło w miejscu. Co robisz?
+  - Mówisz, co wiesz, czego nie wiesz i co sprawdzisz dalej *
+  - Pracujesz w ciszy, dopóki nie znajdziesz pełnego rozwiązania
+  - Przepraszasz i prosisz o łatwiejsze zadanie
+  - Uruchamiasz wszystkie skanery naraz
+  - wyjaśnienie: Oceniają sposób myślenia. Cisza nie daje im nic do oceny.
+  - po: Blok 1
 
 ## Sob: Mock interview pełny
 cel: Przechodzisz pełną próbną rozmowę.
@@ -525,6 +606,10 @@ cel: Przechodzisz pełną próbną rozmowę.
 - Dobre pytania do firmy pokazują zaangażowanie.
 ### Zanotuj
 - Feedback z mocka + pytania do firmy.
+### Pytania
+- otwarte: Podaj dwa pytania, które zadasz firmie na rozmowie.
+  - odpowiedź: Np. „Kto będzie mnie wprowadzał przez pierwsze miesiące?” i „Jak wygląda typowy projekt i ile czasu jest na raport?”.
+  - po: Blok 3
 
 # Tydzień 83: Aplikowanie i rozmowy (3) — intensywne aplikowanie
 cel: Zwiększasz liczbę aplikacji i utrzymujesz formę oraz kontakty.
@@ -546,6 +631,14 @@ cel: Wysyłasz kolejne dopasowane aplikacje.
 - Follow-up pokazuje zainteresowanie i czasem odblokowuje odpowiedź.
 ### Zanotuj
 - Nowe aplikacje + follow-upy.
+### Pytania
+- zamknięte: Kiedy przypominasz się po wysłaniu aplikacji?
+  - Po około tygodniu, jedną krótką wiadomością *
+  - Następnego dnia, telefonem do osoby z rekrutacji
+  - Codziennie, aż ktoś odpowie
+  - Nigdy, bo to źle wygląda
+  - wyjaśnienie: Jedno uprzejme przypomnienie pokazuje zainteresowanie. Kilka zaczyna przeszkadzać.
+  - po: Blok 2
 
 ## Wt: Nauka z rozmów/odpowiedzi
 cel: Każda interakcja Cię ulepsza.
@@ -671,16 +764,34 @@ cel: Rozumiesz podstawy ofert i negocjacji.
 ### Blok 1
 1. Poznaj widełki dla juniora (justjoin.it/No Fluff Jobs pokazują zakresy). Zrozum składniki oferty (umowa, benefity, rozwój).
 2. Przygotuj się: co jest dla Ciebie ważne poza pensją (mentoring, projekty, zdalność).
+3. Porównując umowy, pamiętaj: płatny urlop z mocy prawa daje umowa o pracę. Na B2B i zleceniu wlicz urlop i składki w stawkę.
 ### Blok 2
 1. Przećwicz grzeczną rozmowę o widełkach.
+2. Znaj swoje prawa: od 24 grudnia 2025 firma nie może pytać, ile zarabiasz teraz ani ile zarabiałeś wcześniej, i musi podać kwotę albo widełki najpóźniej przed podpisaniem umowy o pracę. O Twoje oczekiwania może zapytać.
 ### Źródła
 - strona: No Fluff Jobs (widełki) | https://nofluffjobs.com
 - strona: justjoin.it | https://justjoin.it
+- strona: Jawność wynagrodzeń w rekrutacji (Zielona Linia) | https://zielonalinia.gov.pl/nowelizacja-kodeksu-pracy-jawnosc-wynagrodzen-i-rownosc-szans/
 - film: Negocjacje junior | https://www.youtube.com/results?search_query=junior+developer+salary+negotiation
 ### Zapamiętaj
 - Dla pierwszej pracy rozwój i mentoring bywają cenniejsze niż maksymalna pensja.
 ### Zanotuj
 - Twoje priorytety w ofercie + widełki.
+### Pytania
+- zamknięte: Rekruter pyta, ile zarabiasz teraz. Co o tym mówi Kodeks pracy?
+  - Nie wolno mu o to pytać *
+  - Musisz odpowiedzieć zgodnie z prawdą
+  - Może pytać, ale tylko na piśmie
+  - Może pytać, jeśli podał widełki
+  - wyjaśnienie: Zakaz działa od 24 grudnia 2025. Możesz spokojnie przejść do swoich oczekiwań.
+  - po: Blok 2
+- zamknięte: Która umowa z mocy prawa daje płatny urlop?
+  - Umowa o pracę *
+  - Umowa zlecenie
+  - Kontrakt B2B
+  - Umowa o dzieło
+  - wyjaśnienie: Na B2B i zleceniu urlop masz tylko wtedy, gdy wpiszesz go do umowy. Porównuj oferty z tym w głowie.
+  - po: Blok 1
 
 ## Sob: Przegląd i plan
 cel: Analizujesz postęp rozmów i planujesz dalej.

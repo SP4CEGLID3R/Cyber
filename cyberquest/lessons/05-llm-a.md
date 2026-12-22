@@ -20,6 +20,17 @@ cel: Rozumiesz, jak LLM przetwarza tekst i czym jest system prompt.
 - Temperatura steruje losowością; niska = powtarzalnie, wysoka = kreatywnie.
 ### Zanotuj
 - Pojęcia: token, kontekst, system prompt, temperatura — własnymi słowami.
+### Pytania
+- zamknięte: Ustawiasz temperaturę modelu blisko zera. Co się zmieni?
+  - Odpowiedzi będą bardziej powtarzalne *
+  - Odpowiedzi będą zawsze prawdziwe
+  - Model zapamięta dłuższą rozmowę
+  - Model zacznie odpowiadać dużo szybciej
+  - wyjaśnienie: Temperatura steruje losowością, a nie prawdziwością. Model nadal może się mylić, tylko za każdym razem tak samo.
+  - po: Blok 1
+- otwarte: Czym różnią się token i kontekst?
+  - odpowiedź: Token to kawałek tekstu, na które model dzieli wejście i wyjście. Kontekst to limit tokenów, które model widzi naraz: system prompt, historia i bieżące pytanie.
+  - po: Blok 1
 
 ## Wt: API modelu i pierwszy czatbot
 cel: Wołasz model z Pythona i budujesz prosty czatbot.
@@ -38,6 +49,19 @@ cel: Wołasz model z Pythona i budujesz prosty czatbot.
 - Role (system/user/assistant) porządkują rozmowę, ale model widzi je jako jeden tekst.
 ### Zanotuj
 - Kod `chat.py` i struktura wiadomości API.
+### Pytania
+- zamknięte: Czatbot nawiązuje do Twojej wcześniejszej wiadomości. Skąd model ją zna?
+  - Aplikacja wysyła mu całą historię przy każdym żądaniu *
+  - Model dopisuje rozmowę do swoich wag po każdej odpowiedzi
+  - Serwer modelu trzyma osobną kopię modelu dla użytkownika
+  - Przeglądarka przekazuje modelowi pliki cookie
+  - wyjaśnienie: Model jest bezstanowy. „Pamięć” to lista wiadomości, którą trzyma aplikacja.
+  - po: Blok 1
+- zadanie: Która rola w wiadomościach API ustala zasady dla asystenta?
+  - odpowiedź: system
+  - format: jedno słowo
+  - wyjaśnienie: Pozostałe role to `user` (użytkownik) i `assistant` (odpowiedzi modelu).
+  - po: Blok 1
 
 ## Śr: RAG i embeddingi
 cel: Rozumiesz, jak aplikacje dołączają wiedzę do modelu (RAG).
@@ -56,6 +80,17 @@ cel: Rozumiesz, jak aplikacje dołączają wiedzę do modelu (RAG).
 - Zatruty dokument w bazie RAG to wektor ataku (indirect prompt injection).
 ### Zanotuj
 - Jak działa RAG + schemat Twojego mini-RAG.
+### Pytania
+- zamknięte: Gdzie w RAG trafiają znalezione fragmenty dokumentów?
+  - Do promptu, jako kontekst *
+  - Do wag modelu, przez trening
+  - Do historii przeglądarki
+  - Do osobnego modelu-sędziego
+  - wyjaśnienie: RAG niczego nie uczy na stałe. Dokleja tekst do pytania, więc model czyta go jak resztę promptu.
+  - po: Blok 1
+- otwarte: Co to jest embedding i do czego służy w RAG?
+  - odpowiedź: Tekst zamieniony na wektor liczb. Podobne znaczenia dają podobne wektory, więc aplikacja może znaleźć fragmenty najbliższe pytaniu.
+  - po: Blok 1
 
 ## Czw: Agenci i narzędzia (tools)
 cel: Rozumiesz, jak LLM wywołuje narzędzia i czemu to podnosi ryzyko.
@@ -74,6 +109,14 @@ cel: Rozumiesz, jak LLM wywołuje narzędzia i czemu to podnosi ryzyko.
 - Excessive agency: agent może zrobić więcej, niż powinien, jeśli ktoś przejmie jego wejście.
 ### Zanotuj
 - Czym jest agent/tool use i gdzie leży ryzyko.
+### Pytania
+- zamknięte: Czym agent różni się od zwykłego czatbota?
+  - Wywołuje narzędzia, więc wykonuje akcje *
+  - Zawsze używa większego i nowszego modelu
+  - Działa tylko bez internetu
+  - Nie potrzebuje żadnego promptu
+  - wyjaśnienie: Błąd czatbota to zła odpowiedź. Błąd agenta to wykonana akcja, np. wysłany e-mail. Dlatego dostaje tylko te uprawnienia, których potrzebuje.
+  - po: Blok 1
 
 ## Sob: Mapa architektury i pierwszy atak
 cel: Składasz wiedzę w mapę i robisz pierwszy atak (Gandalf).

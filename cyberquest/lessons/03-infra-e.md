@@ -20,6 +20,14 @@ cel: Masz powtarzalny system: dobór maszyny, limit czasu, zasady zaglądania w 
 - „Baza technik” zamienia doświadczenie w szybko przeszukiwalną wiedzę.
 ### Zanotuj
 - Twój system pracy z maszynami + start bazy technik.
+### Pytania
+- zamknięte: Mija limit czasu i dalej nie ma postępu. Jak korzystasz z cudzego writeupu?
+  - Czytasz jeden krok i wracasz do samodzielnej pracy *
+  - Czytasz całość i powtarzasz wszystkie komendy po kolei
+  - Zamykasz maszynę i nie wracasz do niej
+  - Zaczynasz od końca, czyli od ostatniej flagi
+  - wyjaśnienie: Jedna podpowiedź odblokowuje, a reszta nadal jest Twoją nauką.
+  - po: Blok 1
 
 ## Wt: Maszyna 1 (łatwa, pełny writeup)
 cel: Przechodzisz łatwą maszynę i piszesz wzorcowy writeup.
@@ -110,6 +118,10 @@ cel: Nie tracisz godzin na „rabbit holes”.
 - „Enumeruj więcej” częściej jest rozwiązaniem niż „kombinuj mocniej”.
 ### Zanotuj
 - Sygnały rabbit hole i Twoje zasady limitów.
+### Pytania
+- otwarte: Od 30 minut jeden pomysł nie daje postępu. Co robisz?
+  - odpowiedź: Zapisuję, co już sprawdziłem, odkładam ten pomysł i wracam do enumeracji. Najczęściej brakuje informacji, a nie sprytu.
+  - po: Blok 1
 
 ## Wt: Maszyna średnia (1)
 cel: Przechodzisz maszynę średnią z wieloetapowym łańcuchem.

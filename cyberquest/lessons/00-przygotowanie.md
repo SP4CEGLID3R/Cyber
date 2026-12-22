@@ -40,15 +40,15 @@ cel: Masz kopię najważniejszych plików, bezpiecznie zapisany klucz BitLocker 
 ### Pytania
 - zamknięte: Co oznacza „Protection On” w wyniku `manage-bde -status`?
   - Dysk jest zaszyfrowany BitLockerem i ochrona jest włączona *
-  - Secure Boot jest włączony
-  - Kopia zapasowa jest aktualna
+  - Secure Boot jest włączony i pilnuje programu startowego
+  - Kopia zapasowa plików jest aktualna i chroniona hasłem
   - Dysk ma tablicę partycji GPT
   - wyjaśnienie: `manage-bde` to narzędzie BitLockera. „Protection On” znaczy, że dysk jest chroniony, więc po zmianach w UEFI Windows może poprosić o klucz odzyskiwania.
   - po: Krok 2
 - zamknięte: Gdzie trzymasz klucz odzyskiwania BitLocker?
   - Poza komputerem, który jest nim zaszyfrowany (menedżer haseł + kartka albo telefon) *
-  - W pliku tekstowym na pulpicie tego komputera
-  - Na partycji C:
+  - W pliku tekstowym na pulpicie tego komputera, żeby był zawsze pod ręką
+  - Na zaszyfrowanej partycji C:, bo tam nikt obcy go nie przeczyta
   - Nigdzie — Windows pamięta go sam
   - wyjaśnienie: Klucz jest potrzebny właśnie wtedy, gdy dysk jest zablokowany. Plik zapisany na tym samym dysku będzie wtedy nieczytelny.
 - komenda: Jaką komendą (cmd jako administrator) sprawdzisz, czy dysk jest szyfrowany BitLockerem?
@@ -57,7 +57,7 @@ cel: Masz kopię najważniejszych plików, bezpiecznie zapisany klucz BitLocker 
 - zamknięte: Jak sprawdzisz, czy komputer startuje w trybie UEFI?
   - `Win + R` → `msinfo32` → „Tryb systemu BIOS” *
   - `manage-bde -status`
-  - „Zarządzanie dyskami” → właściwości C:
+  - „Zarządzanie dyskami” → właściwości C: → „Narzędzia”
   - Panel sterowania → „Opcje zasilania”
   - wyjaśnienie: `msinfo32` pokazuje tryb rozruchu i „Stan bezpiecznego rozruchu” (Secure Boot).
   - po: Krok 3
@@ -102,16 +102,16 @@ cel: Windows nie blokuje dysku przed Linuxem, masz miejsce na CachyOS i bootowal
 ### Pytania
 - zamknięte: Dlaczego przed instalacją Linuxa wyłączasz „Szybkie uruchamianie”?
   - Zostawia dysk Windowsa „zablokowany” i Linux może uszkodzić dane przy zapisie na NTFS *
-  - Spowalnia instalator Linuxa
+  - Zajmuje pamięć RAM, której instalator Linuxa potrzebuje do skopiowania plików
   - Blokuje internet w trybie live
-  - Wyłącza Secure Boot
+  - Wyłącza Secure Boot, więc pendrive z Linuxem nie wystartuje
   - wyjaśnienie: Przy szybkim uruchamianiu Windows nie zamyka czysto systemu plików, tylko go hibernuje.
   - po: Krok 1
 - zamknięte: Co robisz z miejscem odzyskanym po zmniejszeniu C:?
   - Zostawiasz je nieprzydzielone — partycje utworzy instalator Linuxa *
-  - Formatujesz je w Windowsie jako NTFS
+  - Formatujesz je w Windowsie jako NTFS i nadajesz literę dysku
   - Tworzysz na nim partycję FAT32
-  - Dołączasz je do partycji EFI
+  - Dołączasz je do partycji EFI, żeby zmieścił się drugi system
   - po: Krok 2
 - komenda: Jak w PowerShellu policzysz sumę SHA256 pliku `cachyos.iso` z bieżącego katalogu?
   - odpowiedź: Get-FileHash .\cachyos.iso -Algorithm SHA256
@@ -166,8 +166,8 @@ cel: CachyOS działa obok Windowsa, a w menu startowym wybierasz system.
   - po: Krok 2
 - zamknięte: Po instalacji Linuxa Windows prosi o klucz BitLocker. Co to znaczy?
   - To normalne po zmianach w bootowaniu — wpisujesz klucz z notatki *
-  - Dysk Windowsa jest uszkodzony
-  - Linux zaszyfrował dysk Windowsa
+  - Dysk Windowsa jest uszkodzony i trzeba go naprawić `chkdsk`
+  - Linux zaszyfrował dysk Windowsa swoim kluczem przy instalacji
   - Trzeba przeinstalować Windowsa
   - po: Krok 3
 - komenda: Jaką komendą zaktualizujesz cały system CachyOS?
@@ -208,9 +208,9 @@ cel: Steam z Protonem działa, wiesz, jak sprawdzić i poprawić gry, które nie
 ### Pytania
 - zamknięte: Czym jest Proton?
   - Warstwą zgodności opartą na Wine, która tłumaczy wywołania Windows na Linuxa *
-  - Emulatorem całego komputera z Windowsem
+  - Emulatorem całego komputera, w którym działa ukryta kopia Windowsa
   - Sterownikiem karty graficznej
-  - Osobną wersją Steama tylko na Linuxa
+  - Osobną wersją Steama z grami przepisanymi od nowa na Linuxa
   - po: Krok 1
 - zamknięte: Co sprawdzasz przed zakupem gry z anty-cheatem?
   - Raporty w ProtonDB *
@@ -258,8 +258,8 @@ cel: Masz Kali Linux w maszynie wirtualnej i snapshot, do którego wrócisz po k
   - po: Krok 1
 - zamknięte: Po co robisz snapshot „czysty”?
   - Żeby po zepsuciu Kali wrócić do działającego stanu w kilka sekund *
-  - Żeby przyspieszyć maszynę
-  - Żeby zaszyfrować dysk maszyny
+  - Żeby maszyna startowała szybciej i zajmowała mniej miejsca na dysku
+  - Żeby zaszyfrować dysk maszyny i ukryć go przed Windowsem
   - Żeby Kali aktualizowało się samo
   - po: Krok 3
 - zamknięte: VirtualBox pisze, że VT-x/AMD-V jest zajęte przez inny hiperwizor. Co to zwykle jest?
@@ -379,9 +379,9 @@ cel: Masz vault na notatki w Gicie, profil GitHub z README, plan tygodnia 1 i st
 ### Pytania
 - zamknięte: Które repozytorium ma być prywatne?
   - Repo z notatkami (`notatki-cyber`) *
-  - Repo z README profilu
+  - Repo z README Twojego profilu
   - Repo z writeupami
-  - Repo `narzedzia` ze skryptami
+  - Repo `narzedzia` z Twoimi skryptami
   - wyjaśnienie: Notatki mogą zawierać hasła z labów i szczegóły Twojego sprzętu. Writeupy i narzędzia są do pokazania.
   - po: Krok 3
 - komenda: Jak pierwszy raz wyślesz gałąź `main` na GitHub, ustawiając śledzenie?
