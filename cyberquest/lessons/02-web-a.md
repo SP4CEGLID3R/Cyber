@@ -22,6 +22,17 @@ cel: Masz Burpa z przeglądarką, przechwytujesz i modyfikujesz żądania.
 - Scope ogranicza Burpa do celów, które wolno testować — ustaw go zawsze.
 ### Zanotuj
 - Ściąga Burp: do czego służy Proxy, Repeater, Intruder, Decoder, Comparer.
+### Pytania
+- zamknięte: Chcesz wielokrotnie zmieniać jeden parametr i porównywać odpowiedzi. Którego narzędzia Burpa użyjesz?
+  - Repeater *
+  - Intercept
+  - Decoder
+  - Target
+  - wyjaśnienie: Repeater wysyła to samo żądanie tyle razy, ile chcesz, po każdej zmianie. Intercept tylko zatrzymuje ruch w locie.
+  - po: Blok 2
+- otwarte: Po co ustawiać scope w Burpie?
+  - odpowiedź: Żeby pracować tylko na celach, które wolno testować, i nie zaśmiecać historii cudzymi domenami. Chroni też przed przypadkowym wysłaniem ataku poza zakres.
+  - po: Blok 2
 
 ## Wt: Repeater, Intruder i Decoder
 cel: Automatyzujesz wysyłanie wielu żądań i kodujesz/dekodujesz dane w Burpie.
@@ -41,6 +52,21 @@ cel: Automatyzujesz wysyłanie wielu żądań i kodujesz/dekodujesz dane w Burpi
 - Różnice w długości/statusie odpowiedzi zdradzają udany atak.
 ### Zanotuj
 - Typy ataków Intrudera (Sniper, Battering ram, Pitchfork, Cluster bomb) w jednym zdaniu każdy.
+### Pytania
+- zamknięte: Intruder wysłał 500 haseł. Wszystkie odpowiedzi mają 3120 bajtów i status 200, jedna ma status 302. Co to sugeruje?
+  - Ta jedna próba prawdopodobnie zalogowała się poprawnie *
+  - Serwer zablokował Twój adres
+  - Ta próba była błędna, reszta się udała
+  - Nic, statusy nie mają znaczenia
+  - wyjaśnienie: Szukasz odpowiedzi innej niż reszta. Przekierowanie po logowaniu to typowy znak sukcesu — potwierdź ręcznie.
+  - po: Blok 2
+- zamknięte: Który typ ataku Intrudera sprawdza każdą kombinację dwóch list (loginy × hasła)?
+  - Cluster bomb *
+  - Sniper
+  - Battering ram
+  - Pitchfork
+  - wyjaśnienie: Pitchfork bierze pary „po kolei” (1. login z 1. hasłem). Cluster bomb robi pełny iloczyn list.
+  - po: Blok 2
 
 ## Śr: Skrypt — proxy i powtarzalne żądania
 cel: Łączysz Pythona z Burpem i rozumiesz, jak programowo wysyłać żądania przez proxy.
@@ -59,12 +85,17 @@ cel: Łączysz Pythona z Burpem i rozumiesz, jak programowo wysyłać żądania 
 - Zawsze dawaj przerwy między żądaniami i nagłówek identyfikujący test.
 ### Zanotuj
 - Szablon `req.py` z proxy do Burpa.
+### Pytania
+- otwarte: Po co przepuszczać własny skrypt w Pythonie przez Burpa?
+  - odpowiedź: Widzę dokładnie, co skrypt wysyła i co dostaje, mogę wysłać żądanie do Repeatera i znaleźć błąd bez zgadywania.
+  - po: Blok 1
 
 ## Czw: OWASP Top 10 — mapa terenu
 cel: Znasz 10 kategorii OWASP i potrafisz przypisać do nich konkretne podatności.
 ### Blok 1
-1. Przeczytaj [OWASP Top 10](https://owasp.org/www-project-top-ten/) — po jednym akapicie na kategorię (A01–A10).
+1. Przeczytaj [OWASP Top 10](https://owasp.org/www-project-top-ten/) — po jednym akapicie na kategorię (A01–A10). Ucz się z aktualnej listy **2025** ([lista 2025](https://owasp.org/Top10/2025/)); starsze laby i poradniki używają numeracji **2021**, więc ten sam błąd może mieć tam inny numer.
 2. Dla każdej kategorii zapisz: nazwa, jedno zdanie „na czym polega”, jeden przykład. To Twoja mapa na cały etap 2.
+3. Zapamiętaj 3 zmiany z 2025: SSRF wchłonięte do A01 (Broken Access Control), Security Misconfiguration awansowało na A02, a Injection (w tym XSS) spadło z A03 na A05. Dochodzą Software Supply Chain Failures (A03) i Mishandling of Exceptional Conditions (A10).
 ### Blok 2
 1. Otwórz Juice Shop i tablicę wyników — wyzwania są oznaczone kategoriami OWASP. Zobacz, jak teoria mapuje się na praktykę.
 2. Rozwiąż 3 wyzwania 1★ z różnych kategorii i dopisz je do swojej mapy.
@@ -73,10 +104,24 @@ cel: Znasz 10 kategorii OWASP i potrafisz przypisać do nich konkretne podatnoś
 - docs: OWASP WSTG (przewodnik testowania) | https://owasp.org/www-project-web-security-testing-guide/
 - ctf: OWASP Juice Shop | https://owasp.org/www-project-juice-shop/
 ### Zapamiętaj
-- A01 Broken Access Control i A03 Injection to najczęstsze źródła realnych zgłoszeń.
+- A01 Broken Access Control i Injection (A05 na liście 2025, wcześniej A03) to najczęstsze źródła realnych zgłoszeń.
 - OWASP Top 10 to język, którym opiszesz znaleziska w raporcie i zgłoszeniu bug bounty.
 ### Zanotuj
 - Mapa OWASP Top 10: 10 kategorii, po jednym zdaniu i przykładzie.
+### Pytania
+- zamknięte: Zmieniasz w adresie `/faktura?id=100` na `101` i widzisz cudzą fakturę. Która to kategoria OWASP Top 10?
+  - Broken Access Control (A01) *
+  - Injection
+  - Cryptographic Failures
+  - Security Misconfiguration
+  - wyjaśnienie: To IDOR — brak sprawdzenia, czy zasób należy do Ciebie. Kontrola dostępu jest na 1. miejscu listy.
+  - po: Blok 1
+- zamknięte: Które zdanie o OWASP Top 10 jest prawdziwe?
+  - To lista kategorii najważniejszych ryzyk, a nie pełna lista testów *
+  - To lista 10 najnowszych exploitów
+  - To norma prawna w UE
+  - Aplikacja bez błędów z Top 10 jest na pewno bezpieczna
+  - wyjaśnienie: Do pełnego testu służy WSTG. Top 10 daje wspólny język do opisywania znalezisk.
 
 ## Sob: Pełne mapowanie aplikacji
 cel: Przeprowadzasz systematyczny rekonesans aplikacji webowej od zera.
@@ -101,6 +146,14 @@ cel: Przeprowadzasz systematyczny rekonesans aplikacji webowej od zera.
 - Nowoczesne aplikacje to front + API — testuj jedno i drugie.
 ### Zanotuj
 - Szablon „mapy ataku” aplikacji (endpoint, metoda, parametry, rola, co sprawdzić).
+### Pytania
+- zamknięte: Gdzie w przeglądarce najszybciej znajdziesz endpointy API używane przez stronę?
+  - DevTools → Network, filtr Fetch/XHR *
+  - DevTools → Elements
+  - Ctrl+U (źródło strony)
+  - Zakładka Storage
+  - wyjaśnienie: Nowoczesne strony pobierają dane w tle. Filtr Fetch/XHR pokazuje te żądania razem z metodą i parametrami.
+  - po: Blok 2
 
 # Tydzień 10: Burp Suite i OWASP Top 10 — pogłębienie
 pojęcia: rozszerzenia Burpa, BApp Store, macro i sesje, match & replace, Logger, konfiguracja skanera, metodyka WSTG, severity i CVSS
@@ -124,6 +177,14 @@ cel: Dostosowujesz Burpa pod siebie i korzystasz z rozszerzeń społeczności.
 - Match & Replace utrzymuje spójne nagłówki w całej sesji testowej.
 ### Zanotuj
 - Lista 3 rozszerzeń, które instalujesz zawsze, i do czego służą.
+### Pytania
+- zamknięte: Do czego służy rozszerzenie Autorize?
+  - Powtarza żądania z sesją innego użytkownika, żeby wykryć brak kontroli dostępu *
+  - Loguje Cię automatycznie do aplikacji
+  - Łamie tokeny JWT
+  - Szuka podatności XSS
+  - wyjaśnienie: Klikasz jako admin, a Autorize w tle sprawdza, czy zwykłe konto dostałoby to samo.
+  - po: Blok 2
 
 ## Wt: Metodyka WSTG w praktyce
 cel: Pracujesz według przewodnika OWASP, a nie „na czuja”.
@@ -142,6 +203,9 @@ cel: Pracujesz według przewodnika OWASP, a nie „na czuja”.
 - WSTG to darmowy, kompletny spis testów dla aplikacji webowych.
 ### Zanotuj
 - Twoja skrócona checklista testowania (10–15 punktów na start).
+### Pytania
+- otwarte: Co daje praca według WSTG zamiast „na czuja”?
+  - odpowiedź: Pełną listę testów, więc niczego nie pominę, oraz dowód dla każdego z nich: co sprawdziłem, jak i z jakim wynikiem. Klient widzi też to, co jest w porządku.
 
 ## Śr: Severity, CVSS i wpływ
 cel: Oceniasz, jak groźna jest podatność, i opisujesz jej wpływ językiem biznesu.
@@ -160,6 +224,17 @@ cel: Oceniasz, jak groźna jest podatność, i opisujesz jej wpływ językiem bi
 - CVSS daje wspólną skalę, ale kontekst biznesowy bywa ważniejszy.
 ### Zanotuj
 - Szablon mini-raportu podatności.
+### Pytania
+- zamknięte: Ta sama podatność ma CVSS 9.8, ale dotyczy testowego serwera bez danych. Co wpisujesz w raporcie?
+  - Wysoki wynik techniczny i osobno niski wpływ biznesowy *
+  - Tylko CVSS 9.8, kontekst nie ma znaczenia
+  - Nic — serwer testowy się nie liczy
+  - CVSS 0, bo nie ma danych
+  - wyjaśnienie: CVSS mierzy technikę. O priorytecie naprawy decyduje kontekst: co firma realnie traci.
+  - po: Blok 1
+- otwarte: Jakie elementy ma mieć dobry opis podatności w raporcie?
+  - odpowiedź: Tytuł, waga (severity), miejsce, opis, kroki odtworzenia z żądaniami, dowód, wpływ na firmę i rekomendacja naprawy.
+  - po: Blok 2
 
 ## Czw: Praktyka — seria labów Apprentice
 cel: Rozwiązujesz kilka prostych labów PortSwiggera, żeby wejść w rytm.
@@ -178,6 +253,13 @@ cel: Rozwiązujesz kilka prostych labów PortSwiggera, żeby wejść w rytm.
 - Information disclosure (komunikaty błędów, pliki kopii) to łatwe, częste zgłoszenia.
 ### Zanotuj
 - Rozwiązania 3 labów z kategorią i obroną.
+### Pytania
+- zamknięte: Strona przy błędzie pokazuje pełny stack trace z wersją frameworka i ścieżkami. Co to za problem?
+  - Information disclosure — ułatwia dobranie ataku *
+  - SQL injection
+  - Nic, to pomoc dla użytkownika
+  - Broken Access Control
+  - wyjaśnienie: Samo w sobie ma zwykle niską wagę, ale daje mapę: wersje, ścieżki, nazwy tabel.
 
 ## Sob: Rekonesans + jedna pełna podatność
 cel: Łączysz rekonesans, znalezienie podatności i raport w jednym przejściu.
@@ -198,6 +280,9 @@ cel: Łączysz rekonesans, znalezienie podatności i raport w jednym przejściu.
 - Jeden dobrze opisany błąd wart jest więcej niż dziesięć „znalazłem, ale nie umiem opisać”.
 ### Zanotuj
 - Twój pierwszy pełny mini-raport (link w Portfolio).
+### Pytania
+- otwarte: Dlaczego jeden dobrze opisany błąd jest wart więcej niż dziesięć nieopisanych?
+  - odpowiedź: Bo zespół może go odtworzyć i naprawić. Klient płaci za raport, na podstawie którego coś zmieni, a nie za samą listę „coś tu nie działa”.
 
 # Tydzień 11: SQL injection
 pojęcia: baza SQL, zapytanie SELECT, SQLi, UNION, kolumny i typy, information_schema, komentarze SQL, error-based, instrukcje przygotowane (ochrona)
@@ -222,6 +307,16 @@ cel: Rozumiesz zapytania SQL i mechanizm wstrzyknięcia.
 - `'--` kończy napis i komentuje resztę zapytania — stąd obejście logowania.
 ### Zanotuj
 - Mechanizm SQLi własnymi słowami + 3 pierwsze payloady.
+### Pytania
+- zamknięte: Zapytanie to `… WHERE login='X' AND haslo='Y'`. Co robi wpisanie loginu `administrator'--`?
+  - Zamyka napis i zamienia resztę (sprawdzenie hasła) w komentarz *
+  - Usuwa konto administratora
+  - Zgaduje hasło administratora
+  - Powoduje błąd i nic więcej
+  - wyjaśnienie: `'` kończy napis, `--` zaczyna komentarz SQL. Zostaje samo `WHERE login='administrator'`.
+  - po: Blok 2
+- otwarte: Skąd bierze się SQL injection?
+  - odpowiedź: Z wklejania danych użytkownika do tekstu zapytania. Baza nie odróżnia wtedy danych od poleceń, więc odpowiednio dobrany tekst staje się kodem SQL.
 
 ## Wt: UNION i wyciąganie danych
 cel: Używasz ataku UNION, żeby wyciągnąć dane z innych tabel.
@@ -241,6 +336,21 @@ cel: Używasz ataku UNION, żeby wyciągnąć dane z innych tabel.
 - `information_schema` to mapa bazy: tabele i kolumny.
 ### Zanotuj
 - Procedura UNION: liczba kolumn → typy → information_schema → dane.
+### Pytania
+- zamknięte: `' ORDER BY 3--` działa, a `' ORDER BY 4--` daje błąd. Ile kolumn zwraca zapytanie?
+  - 3 *
+  - 4
+  - 7
+  - Nie da się tego określić
+  - wyjaśnienie: `ORDER BY n` sortuje po n-tej kolumnie. Błąd przy 4 = czwartej kolumny nie ma. UNION musi mieć dokładnie 3.
+  - po: Blok 1
+- zamknięte: Skąd weźmiesz nazwy tabel i kolumn w MySQL lub PostgreSQL?
+  - Z `information_schema` *
+  - Z `/etc/passwd`
+  - Z nagłówka `Server`
+  - Z `robots.txt`
+  - wyjaśnienie: `information_schema.tables` i `information_schema.columns` to spis zawartości bazy. Oracle ma `all_tables`.
+  - po: Blok 2
 
 ## Śr: Automatyzacja i sqlmap (ze zrozumieniem)
 cel: Piszesz prosty skrypt do SQLi i rozumiesz, co robi sqlmap pod spodem.
@@ -260,6 +370,12 @@ cel: Piszesz prosty skrypt do SQLi i rozumiesz, co robi sqlmap pod spodem.
 - sqlmap testuje wiele technik; `--batch` przyjmuje domyślne odpowiedzi.
 ### Zanotuj
 - Podstawowe flagi sqlmap i co robią.
+### Pytania
+- komenda: Uruchom sqlmap na celu treningowym `http://testphp.vulnweb.com/listproducts.php?cat=1`, bez pytań, i wylistuj bazy danych.
+  - odpowiedź: sqlmap -u "http://testphp.vulnweb.com/listproducts.php?cat=1" --batch --dbs
+  - akceptuj: sqlmap -u "http://testphp.vulnweb.com/listproducts.php?cat=1" --dbs --batch || sqlmap -u 'http://testphp.vulnweb.com/listproducts.php?cat=1' --batch --dbs || sqlmap -u 'http://testphp.vulnweb.com/listproducts.php?cat=1' --dbs --batch || sqlmap -u http://testphp.vulnweb.com/listproducts.php?cat=1 --batch --dbs || sqlmap -u http://testphp.vulnweb.com/listproducts.php?cat=1 --dbs --batch
+  - wyjaśnienie: `--batch` przyjmuje domyślne odpowiedzi, `--dbs` listuje bazy. Tylko na celach ze zgodą.
+  - po: Blok 2
 
 ## Czw: Blind SQL injection
 cel: Wyciągasz dane, gdy aplikacja nie pokazuje wyniku zapytania.
@@ -278,6 +394,21 @@ cel: Wyciągasz dane, gdy aplikacja nie pokazuje wyniku zapytania.
 - Time-based używasz, gdy nawet zachowanie strony się nie zmienia (tylko czas).
 ### Zanotuj
 - Skrypt do blind boolean SQLi z komentarzami.
+### Pytania
+- zamknięte: Strona zawsze wygląda tak samo, niezależnie od wyniku zapytania. Jakiej techniki SQLi użyjesz?
+  - Time-based: `SLEEP` / `WAITFOR DELAY` i pomiar czasu *
+  - UNION
+  - Error-based
+  - Boolean-based
+  - wyjaśnienie: Gdy treść się nie zmienia, zostaje czas odpowiedzi jako kanał „tak/nie”.
+  - po: Blok 2
+- zamknięte: Co sprawdza payload `' AND SUBSTRING(haslo,1,1)='a`?
+  - Czy pierwszy znak hasła to „a” *
+  - Czy hasło ma 1 znak
+  - Czy hasło zawiera „a”
+  - Zmienia pierwszy znak hasła na „a”
+  - wyjaśnienie: `SUBSTRING(tekst, od, ile)`. Strona zachowa się inaczej dla prawdy i fałszu — tak zgadujesz znak po znaku.
+  - po: Blok 1
 
 ## Sob: Obrona i pełne labki
 cel: Wiesz, jak zapobiegać SQLi, i masz komplet labów Practitioner.
@@ -299,6 +430,14 @@ cel: Wiesz, jak zapobiegać SQLi, i masz komplet labów Practitioner.
 ### Zanotuj
 - Przykład kodu podatnego vs bezpiecznego.
 - Ściąga payloadów SQLi per silnik bazy.
+### Pytania
+- zamknięte: Która obrona usuwa SQL injection u źródła?
+  - Zapytania z parametrami (prepared statements) *
+  - Blokowanie znaku apostrofu
+  - WAF przed aplikacją
+  - Ukrywanie komunikatów o błędach
+  - wyjaśnienie: Parametry idą do bazy osobno, więc nigdy nie staną się kodem. Reszta tylko utrudnia atak.
+  - po: Blok 1
 
 # Tydzień 12: SQL injection — pogłębienie i raport
 pojęcia: SQLi w różnych kontekstach, drugorzędowy SQLi (second-order), WAF i obejścia, out-of-band, raport, naprawa, odpowiedzialne zgłaszanie
@@ -322,6 +461,17 @@ cel: Znajdujesz SQLi poza oczywistym parametrem `id`.
 - Second-order: dane są bezpieczne przy zapisie, groźne przy użyciu.
 ### Zanotuj
 - Lista kontekstów SQLi do sprawdzania.
+### Pytania
+- otwarte: Czym jest SQL injection drugiego rzędu (second-order)?
+  - odpowiedź: Złośliwy tekst zostaje bezpiecznie zapisany w bazie, a wykonuje się dopiero później, gdy inna część aplikacji wklei go do kolejnego zapytania.
+  - po: Blok 2
+- zamknięte: Które miejsce może być podatne na SQLi?
+  - Każde, z którego dane trafiają do bazy: nagłówek, ciasteczko, JSON, sortowanie *
+  - Tylko parametry w adresie URL
+  - Tylko formularz logowania
+  - Tylko pola tekstowe widoczne na stronie
+  - wyjaśnienie: Aplikacje zapisują np. `User-Agent` do statystyk. Liczy się to, gdzie dane trafiają, a nie skąd przychodzą.
+  - po: Blok 1
 
 ## Wt: WAF i obejścia (koncepcyjnie)
 cel: Rozumiesz, czym jest WAF i dlaczego filtrowanie znaków to słaba obrona.
@@ -340,6 +490,14 @@ cel: Rozumiesz, czym jest WAF i dlaczego filtrowanie znaków to słaba obrona.
 - WAF kupuje czas, nie zastępuje poprawek.
 ### Zanotuj
 - 3 koncepcje obejścia filtra i wniosek dla obrońcy.
+### Pytania
+- zamknięte: Klient pyta: „Mamy WAF, więc czy SQLi trzeba poprawiać?”. Co odpowiadasz?
+  - Tak — WAF kupuje czas, ale filtr da się obejść, a błąd zostaje w kodzie *
+  - Nie, WAF blokuje wszystkie ataki
+  - Nie, jeśli WAF ma najnowsze reguły
+  - Tak, ale dopiero po udanym ataku
+  - wyjaśnienie: Czarne listy omija się wielkością liter, komentarzami i kodowaniem. Naprawa = parametryzacja.
+  - po: Blok 2
 
 ## Śr: Narzędzie — tester SQLi
 cel: Rozbudowujesz własny skrypt do wykrywania SQLi na liście parametrów.
@@ -358,6 +516,14 @@ cel: Rozbudowujesz własny skrypt do wykrywania SQLi na liście parametrów.
 - Narzędzie piszesz, żeby zrozumieć, nie żeby zastąpić sqlmap.
 ### Zanotuj
 - Kod detektora z komentarzami.
+### Pytania
+- zamknięte: Twój skrypt wysyła `' AND 1=1--` i `' AND 1=2--`. Kiedy oznacza parametr jako podejrzany?
+  - Gdy odpowiedzi różnią się od siebie, a pierwsza wygląda jak zwykła strona *
+  - Gdy obie odpowiedzi są takie same
+  - Gdy obie zwracają błąd 404
+  - Gdy druga odpowiedź jest szybsza
+  - wyjaśnienie: Prawda = strona jak zwykle, fałsz = strona inna. To znaczy, że warunek trafił do bazy.
+  - po: Blok 1
 
 ## Czw: Raportowanie SQLi
 cel: Piszesz raport, który nadaje się do zgłoszenia w programie bug bounty.
@@ -376,6 +542,14 @@ cel: Piszesz raport, który nadaje się do zgłoszenia w programie bug bounty.
 - Dobry raport pozwala zespołowi odtworzyć błąd w 5 minut.
 ### Zanotuj
 - Gotowy raport SQLi (do portfolio) i link.
+### Pytania
+- zamknięte: Znalazłeś SQLi w programie bug bounty. Jaki dowód dołączasz?
+  - Wersję bazy albo jeden rekord testowy *
+  - Pełny zrzut tabeli użytkowników
+  - Hasła administratorów
+  - Usunięcie jednej tabeli
+  - wyjaśnienie: Minimalny dowód potwierdza błąd, nie naruszając danych. Zrzut bazy łamie zasady programu i prawo.
+  - po: Blok 1
 
 ## Sob: Domknięcie SQLi
 cel: Masz komplet labów, działające narzędzie i dopracowany raport.
@@ -394,6 +568,10 @@ cel: Masz komplet labów, działające narzędzie i dopracowany raport.
 - Po tych dwóch tygodniach SQLi to Twój pierwszy „mocny” temat — wracaj do ściągi na maszynach.
 ### Zanotuj
 - Lista trudnych labów do powtórki za 2 tygodnie.
+### Pytania
+- otwarte: Kiedy użyjesz UNION, kiedy blind boolean, a kiedy time-based?
+  - odpowiedź: UNION — gdy wynik zapytania widać na stronie. Boolean — gdy wyniku nie widać, ale strona różni się dla prawdy i fałszu. Time-based — gdy nic się nie różni i zostaje tylko czas odpowiedzi.
+  - po: Blok 2
 
 # Tydzień 13: XSS
 pojęcia: XSS, reflected, stored, DOM-based, kontekst (HTML, atrybut, JS, URL), sink i source, kradzież sesji, CSP, kodowanie wyjścia (ochrona)
@@ -417,6 +595,16 @@ cel: Rozumiesz, czym jest XSS, i wstrzykujesz skrypt w różnych kontekstach HTM
 - Payload zależy od kontekstu: HTML, atrybut, JS, URL — najpierw ustal kontekst.
 ### Zanotuj
 - Trzy typy XSS i payload na każdy kontekst.
+### Pytania
+- zamknięte: Twój tekst wraca wewnątrz atrybutu: `<input value="TU">`. Który payload ma sens?
+  - `"><script>alert(1)</script>` *
+  - `<script>alert(1)</script>` bez niczego przed
+  - `' OR 1=1--`
+  - `../../etc/passwd`
+  - wyjaśnienie: Najpierw trzeba wyjść z atrybutu i znacznika (`">`), dopiero potem wstawić skrypt.
+  - po: Blok 2
+- otwarte: Czym jest XSS w jednym zdaniu i kto jest ofiarą?
+  - odpowiedź: To wykonanie JavaScriptu atakującego w przeglądarce innego użytkownika, w kontekście podatnej strony. Ofiarą jest użytkownik, a nie serwer.
 
 ## Wt: Stored i DOM-based XSS
 cel: Wstrzykujesz trwały XSS i rozumiesz XSS po stronie klienta (DOM).
@@ -435,6 +623,21 @@ cel: Wstrzykujesz trwały XSS i rozumiesz XSS po stronie klienta (DOM).
 - DOM XSS żyje w JS klienta; serwer może nawet nie widzieć payloadu.
 ### Zanotuj
 - Lista source → sink dla DOM XSS.
+### Pytania
+- zamknięte: Dlaczego stored XSS jest zwykle groźniejszy niż reflected?
+  - Trafia każdego, kto otworzy stronę, bez klikania w spreparowany link *
+  - Działa bez JavaScriptu
+  - Zawsze daje dostęp do serwera
+  - Omija HTTPS
+  - wyjaśnienie: Reflected wymaga nakłonienia ofiary do otwarcia linku. Stored czeka w komentarzu albo profilu.
+  - po: Blok 1
+- zamknięte: Kod strony: `div.innerHTML = location.hash`. Co tu jest source, a co sink?
+  - Source: `location.hash`, sink: `innerHTML` *
+  - Source: `innerHTML`, sink: `location.hash`
+  - Oba to source
+  - Oba to sink
+  - wyjaśnienie: Source = skąd przychodzą dane atakującego, sink = gdzie stają się kodem. Część po `#` nie trafia nawet do serwera.
+  - po: Blok 2
 
 ## Śr: Co można zrobić przez XSS
 cel: Rozumiesz wpływ XSS: kradzież sesji, działania w imieniu ofiary, keylogger.
@@ -453,6 +656,14 @@ cel: Rozumiesz wpływ XSS: kradzież sesji, działania w imieniu ofiary, keylogg
 - `HttpOnly` blokuje kradzież ciasteczka przez JS, ale nie wszystkie skutki XSS.
 ### Zanotuj
 - Lista możliwych skutków XSS i obrony per skutek.
+### Pytania
+- zamknięte: Ciasteczko sesji ma `HttpOnly`. Czy XSS nadal jest groźny?
+  - Tak — skrypt może wykonywać akcje jako zalogowana ofiara *
+  - Nie, `HttpOnly` blokuje XSS
+  - Nie, skrypt nie wyśle żądania
+  - Tylko w starych przeglądarkach
+  - wyjaśnienie: Ciasteczka nie ukradniesz, ale przeglądarka sama dołączy je do żądań wysłanych przez skrypt.
+  - po: Blok 2
 
 ## Czw: Filtry i obejścia
 cel: Omijasz proste filtry XSS i rozumiesz, dlaczego kodowanie wyjścia jest właściwą obroną.
@@ -471,6 +682,19 @@ cel: Omijasz proste filtry XSS i rozumiesz, dlaczego kodowanie wyjścia jest wł
 - CSP ogranicza, skąd ładują się skrypty — utrudnia wykorzystanie XSS.
 ### Zanotuj
 - 5 payloadów omijających proste filtry z opisem kontekstu.
+### Pytania
+- zamknięte: Jaka obrona przed XSS jest podstawowa?
+  - Kodowanie danych przy wyświetlaniu, dobrane do kontekstu *
+  - Usuwanie słowa „script” z wejścia
+  - Używanie HTTPS
+  - Limit długości pól
+  - wyjaśnienie: `<` staje się `&lt;` i przeglądarka pokazuje tekst zamiast go wykonać. CSP to druga warstwa.
+  - po: Blok 2
+- komenda: Tag `<script>` jest filtrowany. Wpisz krótki payload XSS z obrazkiem, który pokaże `alert(1)`.
+  - odpowiedź: <img src=x onerror=alert(1)>
+  - akceptuj: <img src="x" onerror="alert(1)"> || <img src=x onerror="alert(1)"> || <img src='x' onerror='alert(1)'> || <img src=1 onerror=alert(1)>
+  - wyjaśnienie: Obrazek `x` nie istnieje, więc odpala się zdarzenie `onerror`.
+  - po: Blok 1
 
 ## Sob: XSS do końca i mini-raport
 cel: Masz komplet labów XSS i raport jednej podatności z realnym wpływem.
@@ -492,6 +716,14 @@ cel: Masz komplet labów XSS i raport jednej podatności z realnym wpływem.
 ### Zanotuj
 - Mini-raport XSS (do portfolio).
 - Ściąga payloadów XSS per kontekst.
+### Pytania
+- zamknięte: Dlaczego jako dowód XSS używa się `alert(document.domain)`, a nie `alert(1)`?
+  - Pokazuje, w której domenie wykonał się skrypt, i nikomu nie szkodzi *
+  - `alert(1)` nie działa w nowych przeglądarkach
+  - Kradnie ciasteczka administratora
+  - Omija CSP
+  - wyjaśnienie: Domena ma znaczenie: skrypt w izolowanej subdomenie (np. z plikami użytkowników) ma dużo mniejszy wpływ.
+  - po: Blok 2
 
 # Tydzień 14: XSS — pogłębienie i polowanie
 pojęcia: XSS w bug bounty, zakres i zasady programu, polityka ujawniania, chaining (XSS + CSRF), XSS w SPA, sanityzacja (DOMPurify), raport z wpływem
@@ -515,6 +747,14 @@ cel: Zanim zaczniesz szukać na żywo, rozumiesz zasady, zakres i etykę.
 - Reputacja researchera to etyka: minimalny dowód, zero szkód, czytelne zgłoszenie.
 ### Zanotuj
 - Twoja checklista zasad przed testem (zakres, zakazy, dowód).
+### Pytania
+- zamknięte: Znajdujesz poważny błąd w subdomenie, której nie ma na liście zakresu programu. Co robisz?
+  - Nie testuję dalej i pytam program albo szukam kanału zgłoszeń dla tej domeny *
+  - Wykorzystuję błąd, żeby pokazać wpływ
+  - Zgłaszam po pobraniu danych jako dowodu
+  - Publikuję od razu, bo to poza programem
+  - wyjaśnienie: Zgoda dotyczy tylko zakresu. Poza nim testy są nielegalne, nawet w dobrej wierze.
+  - po: Blok 1
 
 ## Wt: Metodyka polowania na XSS
 cel: Masz powtarzalny proces znajdowania XSS na realnej aplikacji w zakresie.
@@ -533,6 +773,14 @@ cel: Masz powtarzalny proces znajdowania XSS na realnej aplikacji w zakresie.
 - Narzędzia (dalfox) przyspieszają, ale potwierdzenie i raport robisz sam.
 ### Zanotuj
 - Twoja metodyka XSS w 6 krokach.
+### Pytania
+- zamknięte: Po co wstrzykujesz najpierw unikatowy, nieszkodliwy znacznik (np. `cq1337`)?
+  - Żeby znaleźć, gdzie i w jakim kontekście wracają Twoje dane *
+  - Żeby ominąć WAF
+  - Żeby zalogować się na konto ofiary
+  - Żeby oznaczyć swoje żądania dla programu
+  - wyjaśnienie: Najpierw odbicie, potem kontekst, na końcu payload. Znacznik łatwo znaleźć w odpowiedzi.
+  - po: Blok 1
 
 ## Śr: Narzędzie — wykrywacz reflekcji
 cel: Piszesz skrypt, który wstrzykuje unikatowy znacznik i pokazuje, gdzie i jak wraca.
@@ -551,6 +799,14 @@ cel: Piszesz skrypt, który wstrzykuje unikatowy znacznik i pokazuje, gdzie i ja
 - Twój skrypt szuka kandydatów; człowiek potwierdza i opisuje.
 ### Zanotuj
 - Kod wykrywacza reflekcji.
+### Pytania
+- zamknięte: Wysyłasz `<"cq>`, a w źródle odpowiedzi widzisz `&lt;&quot;cq&gt;`. Co to znaczy?
+  - Strona poprawnie koduje te znaki, więc prosty XSS tu nie zadziała *
+  - Strona jest podatna na XSS
+  - Serwer zaszyfrował dane
+  - WAF zablokował żądanie
+  - wyjaśnienie: Zakodowane znaki przeglądarka wyświetla jako tekst. Szukaj miejsca, gdzie wracają dosłownie.
+  - po: Blok 2
 
 ## Czw: Chaining i XSS w aplikacjach SPA
 cel: Rozumiesz łączenie XSS z innymi błędami i specyfikę nowoczesnych frameworków.
@@ -569,6 +825,14 @@ cel: Rozumiesz łączenie XSS z innymi błędami i specyfikę nowoczesnych frame
 - Łączenie błędów (chaining) podnosi severity — pokaż pełny scenariusz w raporcie.
 ### Zanotuj
 - Furtki na XSS w popularnych frameworkach.
+### Pytania
+- zamknięte: React domyślnie koduje dane. Gdzie w takiej aplikacji szukasz XSS?
+  - W miejscach z `dangerouslySetInnerHTML` *
+  - W każdym `<div>`
+  - W plikach CSS
+  - Nigdzie, React jest odporny na XSS
+  - wyjaśnienie: W Vue to `v-html`, w Angularze `bypassSecurityTrustHtml`. Jeśli HTML jest potrzebny — czyści się go np. DOMPurify.
+  - po: Blok 1
 
 ## Sob: Pierwsza prawdziwa sesja polowania
 cel: Przeprowadzasz legalną, ograniczoną sesję na programie VDP i dokumentujesz ją.
@@ -590,3 +854,7 @@ cel: Przeprowadzasz legalną, ograniczoną sesję na programie VDP i dokumentuje
 - Zgłaszasz tylko w zakresie, z minimalnym dowodem, zgodnie z zasadami programu.
 ### Zanotuj
 - Dziennik polowania: program, zakres, co testowałeś, wynik, wnioski.
+### Pytania
+- otwarte: Sesja bug bounty kończy się bez znaleziska. Co z niej zostaje, jeśli dobrze pracujesz?
+  - odpowiedź: Dziennik: co sprawdziłem, gdzie i z jakim wynikiem, mapa aplikacji i pomysły na następny raz. Metoda jest powtarzalna, a brak znaleziska to normalny wynik.
+  - po: Blok 2

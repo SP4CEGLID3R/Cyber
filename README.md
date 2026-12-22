@@ -1,6 +1,6 @@
 # Cyber Quest
 
-Lokalna aplikacja do śledzenia planu nauki cyberbezpieczeństwa (78 tygodni + tydzień przygotowania),
+Lokalna aplikacja do śledzenia planu nauki cyberbezpieczeństwa (90 tygodni + tydzień przygotowania),
 z timerem sesji, dziennikiem, notatkami Markdown (zgodnymi z Obsidianem), statystykami i grywalizacją.
 Działa offline, dane trzyma w plikach JSON, które łatwo wersjonować w Git.
 

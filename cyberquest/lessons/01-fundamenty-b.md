@@ -24,6 +24,17 @@ cel: Piszesz programy z wejściem, warunkami i pętlami.
 ### Zanotuj
 - Tabela typów (int, float, str, bool, list, dict) z przykładem.
 - Kod `zgadnij.py`.
+### Pytania
+- zamknięte: Program robi `wiek = input()`, a potem `wiek + 1`. Użytkownik wpisał 20. Co się stanie?
+  - Błąd `TypeError`, bo `input()` zwraca tekst *
+  - Wynik 21
+  - Wynik "201"
+  - Błąd `ValueError`
+  - wyjaśnienie: `input()` zawsze zwraca str. Trzeba napisać `int(wiek) + 1`. `ValueError` pojawia się dopiero, gdy `int()` dostanie np. literę.
+  - po: Blok 1
+- otwarte: Dlaczego 7 prób wystarczy, żeby zgadnąć liczbę od 1 do 100?
+  - odpowiedź: Za każdym razem pytam o środek i odrzucam połowę możliwości: 100 → 50 → 25 → … → 1. log₂100 ≈ 7. Ten sam pomysł przyspiesza blind SQL injection.
+  - po: Blok 2
 
 ## Wt: Listy, słowniki i funkcje
 cel: Przechowujesz dane w listach i słownikach i dzielisz program na funkcje.
@@ -45,6 +56,21 @@ cel: Przechowujesz dane w listach i słownikach i dzielisz program na funkcje.
 - `Counter` to gotowy licznik wystąpień — przyda się przy logach.
 ### Zanotuj
 - Operacje na listach i słownikach z przykładami.
+### Pytania
+- zamknięte: Słownik `uslugi = {22: "ssh"}`. Jak bezpiecznie odczytać port 21, którego w nim nie ma?
+  - `uslugi.get(21, "nieznana")` *
+  - `uslugi[21]`
+  - `uslugi.find(21)`
+  - `uslugi(21)`
+  - wyjaśnienie: `[21]` rzuci `KeyError`. `.get()` zwróci wartość domyślną.
+  - po: Blok 2
+- zamknięte: Masz listę 10 000 adresów IP z logu. Czym najkrócej policzysz, które powtarzają się najczęściej?
+  - `Counter(lista).most_common(10)` *
+  - `sorted(lista)[:10]`
+  - `set(lista)`
+  - `len(lista)`
+  - wyjaśnienie: `Counter` zlicza wystąpienia. `set` usuwa duplikaty, ale gubi liczbę powtórzeń.
+  - po: Blok 2
 
 ## Śr: Projekt — parser logów logowania
 cel: Piszesz narzędzie, które czyta log i wykrywa adresy IP próbujące zgadywać hasła.
@@ -67,6 +93,16 @@ cel: Piszesz narzędzie, które czyta log i wykrywa adresy IP próbujące zgadyw
 - Obrońca liczy nieudane logowania z jednego IP — atakujący musi o tym wiedzieć (limity, blokady).
 ### Zanotuj
 - Wyrażenie regularne na IPv4 z wyjaśnieniem każdego elementu.
+### Pytania
+- zamknięte: Co dopasuje wyrażenie `\d+\.\d+\.\d+\.\d+`?
+  - Cztery grupy cyfr rozdzielone kropkami, np. adres IPv4 *
+  - Tylko poprawne adresy IPv4 (0–255)
+  - Dowolny tekst z kropkami
+  - Cztery dowolne znaki
+  - wyjaśnienie: `\d+` = jedna lub więcej cyfr, `\.` = kropka. Uwaga: pasuje też do 999.1.1.1, bo regex nie sprawdza zakresu.
+  - po: Blok 2
+- otwarte: Po czym w logu SSH poznasz, że ktoś zgaduje hasła?
+  - odpowiedź: Wiele linii „Failed password” z jednego adresu IP w krótkim czasie, często dla różnych loginów. To samo zlicza obrońca: próg nieudanych prób na IP.
 
 ## Czw: Pliki, wyjątki i argumenty programu
 cel: Twoje skrypty przyjmują argumenty z linii poleceń, obsługują błędy i działają na plikach.
@@ -86,6 +122,14 @@ cel: Twoje skrypty przyjmują argumenty z linii poleceń, obsługują błędy i 
 - Łap konkretne wyjątki (`FileNotFoundError`), nie wszystkie naraz.
 ### Zanotuj
 - Szablon skryptu z argparse, main() i `if __name__ == "__main__":`.
+### Pytania
+- zamknięte: Dlaczego lepiej pisać `except FileNotFoundError:` niż samo `except:`?
+  - Samo `except:` ukrywa także błędy, których się nie spodziewasz *
+  - Samo `except:` jest błędem składni
+  - `FileNotFoundError` działa szybciej
+  - Samo `except:` nie łapie braku pliku
+  - wyjaśnienie: Łapiesz konkretny, spodziewany błąd. Reszta ma się głośno wywrócić, żebyś ją zobaczył(a).
+  - po: Blok 1
 
 ## Sob: Python w zadaniach CTF
 cel: Używasz Pythona do rozwiązywania zagadek i automatyzacji powtarzalnych prób.
@@ -110,6 +154,17 @@ cel: Używasz Pythona do rozwiązywania zagadek i automatyzacji powtarzalnych pr
 - Łamanie hasła słownikiem = liczenie hashy kandydatów i porównywanie. Dlatego hasło z popularnej listy pada w sekundę.
 ### Zanotuj
 - Kod `hash_check.py` i wnioski o długości/złożoności haseł.
+### Pytania
+- zamknięte: Program pythonowy kończy się długim błędem (traceback). Gdzie patrzysz najpierw?
+  - Na ostatnią linię: typ błędu i opis *
+  - Na pierwszą linię
+  - Na import modułów
+  - Na linię z `Traceback (most recent call last)`
+  - wyjaśnienie: Na dole jest typ błędu i komunikat, tuż nad nim plik i numer linii.
+  - po: Blok 2
+- otwarte: Jak działa łamanie hasha słownikiem?
+  - odpowiedź: Biorę kolejne słowa z listy, liczę hash każdego i porównuję z szukanym. Hasha się nie „odszyfrowuje” — zgaduje się hasło, które go daje.
+  - po: Blok 3
 
 # Tydzień 6: Python sieci
 pojęcia: socket, klient i serwer TCP, bind/listen/accept, timeout, banner grabbing, wątki, ThreadPoolExecutor, requests, sesja HTTP, automatyzacja logowania
@@ -136,6 +191,21 @@ cel: Piszesz serwer echo i klienta, rozumiesz bind, listen, accept, connect.
 - „Connection refused” = port zamknięty, timeout = filtrowany albo host nie odpowiada.
 ### Zanotuj
 - Schemat klient–serwer z kolejnością wywołań.
+### Pytania
+- zamknięte: Jaka jest kolejność wywołań po stronie serwera TCP?
+  - socket → bind → listen → accept *
+  - socket → connect → listen → accept
+  - bind → socket → accept → listen
+  - socket → accept → bind → listen
+  - wyjaśnienie: Serwer zajmuje adres (bind), zaczyna słuchać (listen) i przyjmuje połączenie (accept). `connect` robi klient.
+  - po: Blok 1
+- zamknięte: Twój klient dostaje `ConnectionRefusedError`. Co to mówi o porcie?
+  - Jest zamknięty: host odpowiedział odmową *
+  - Jest filtrowany przez zaporę
+  - Host jest wyłączony
+  - Port jest otwarty, ale zajęty
+  - wyjaśnienie: Odmowa = przyszedł RST. Przy filtrowaniu albo braku hosta zobaczysz timeout.
+  - po: Blok 2
 
 ## Wt: HTTP i API z Pythona
 cel: Rozmawiasz z API w JSON i automatyzujesz formularze logowania.
@@ -155,6 +225,17 @@ cel: Rozmawiasz z API w JSON i automatyzujesz formularze logowania.
 - Wstrzykiwanie komend (command injection) powstaje, gdy wejście użytkownika trafia do powłoki.
 ### Zanotuj
 - Odwrócona funkcja z Natas 8 jako kod.
+### Pytania
+- zamknięte: Strona wkleja tekst z formularza do polecenia `grep … plik.txt`. Jak nazywa się ta podatność?
+  - Command injection *
+  - SQL injection
+  - XSS
+  - Path traversal
+  - wyjaśnienie: Dane użytkownika trafiają do powłoki. Obrona: nie wywoływać powłoki, przekazywać argumenty jako listę.
+  - po: Blok 2
+- otwarte: Co robi `auth=("user", "pass")` w `requests` i czym jest Basic Auth?
+  - odpowiedź: Dodaje nagłówek `Authorization: Basic` z loginem i hasłem zakodowanym w base64. To tylko kodowanie, nie szyfrowanie — bez HTTPS hasło widać w ruchu.
+  - po: Blok 1
 
 ## Śr: Wielowątkowy skaner portów
 cel: Piszesz skaner portów TCP z wątkami, timeoutem i odczytem banerów.
@@ -177,6 +258,21 @@ cel: Piszesz skaner portów TCP z wątkami, timeoutem i odczytem banerów.
 - Skanowanie bez zgody jest nielegalne — używaj scanme.nmap.org, swoich maszyn i labów.
 ### Zanotuj
 - Kod skanera i porównanie wyników z nmapem.
+### Pytania
+- zamknięte: Co znaczy, że `s.connect_ex((host, 80))` zwróciło 0?
+  - Port jest otwarty *
+  - Port jest zamknięty
+  - Upłynął limit czasu
+  - Wysłano 0 bajtów
+  - wyjaśnienie: `connect_ex` zwraca kod błędu, a 0 oznacza brak błędu, czyli udane połączenie.
+  - po: Blok 1
+- zamknięte: Dlaczego wątki tak bardzo przyspieszają skaner portów?
+  - Skaner głównie czeka na odpowiedzi, a w tym czasie inne wątki mogą pytać *
+  - Wątki zwiększają prędkość procesora
+  - Python wykonuje obliczenia na wielu rdzeniach naraz
+  - Wątki omijają zaporę
+  - wyjaśnienie: To praca „czekająca na sieć” (I/O). Przy ciężkich obliczeniach wątki w Pythonie nie pomogą tak bardzo.
+  - po: Blok 1
 
 ## Czw: Automatyzacja zadań webowych
 cel: Piszesz skrypty, które za Ciebie wysyłają dziesiątki żądań i analizują odpowiedzi.
@@ -196,6 +292,16 @@ cel: Piszesz skrypty, które za Ciebie wysyłają dziesiątki żądań i analizu
 - Ciasteczko bez podpisu to ciasteczko, które użytkownik może zmienić.
 ### Zanotuj
 - Rozwiązanie Natas 11 krok po kroku jako skrypt.
+### Pytania
+- zamknięte: Znasz tekst jawny ciasteczka i jego wersję zaszyfrowaną XOR-em. Co możesz policzyć?
+  - Klucz: tekst jawny XOR szyfrogram *
+  - Nic, dopóki nie znasz klucza
+  - Tylko długość klucza
+  - Hash klucza
+  - wyjaśnienie: A ⊕ K = C, więc A ⊕ C = K. Z kluczem podrobisz dowolne ciasteczko.
+  - po: Blok 2
+- otwarte: Czego brakuje ciasteczku, które jest zaszyfrowane, ale da się je podrobić?
+  - odpowiedź: Integralności, czyli podpisu (np. HMAC). Szyfrowanie ukrywa treść, ale nie dowodzi, że nikt jej nie zmienił.
 
 ## Sob: Natas — upload i wstrzyknięcia
 cel: Łączysz HTTP, Pythona i myślenie atakującego w dłuższych zadaniach.
@@ -220,6 +326,21 @@ cel: Łączysz HTTP, Pythona i myślenie atakującego w dłuższych zadaniach.
 - Blind SQLi = zadawanie tysięcy pytań tak/nie. Bez skryptu ani rusz.
 ### Zanotuj
 - Skrypt do blind SQLi z Natas 15 z komentarzami.
+### Pytania
+- zamknięte: Strona sprawdza rozszerzenie pliku tylko w JavaScripcie. Jak wgrasz `.php`?
+  - Wyślę żądanie poza przeglądarką albo zmienię je po drodze *
+  - Zmienię nazwę pliku na `.jpg.`
+  - Nie da się, serwer to zablokuje
+  - Wyłączę HTTPS
+  - wyjaśnienie: Kod w przeglądarce mogę pominąć (Python, curl, Burp). Kontrola musi być na serwerze.
+  - po: Blok 1
+- zamknięte: Strona odpowiada tylko „użytkownik istnieje” albo „nie istnieje”. Czy da się wyciągnąć hasło z bazy?
+  - Tak, zgadując znak po znaku pytaniami tak/nie *
+  - Nie, bo strona nie pokazuje danych
+  - Tak, ale tylko z hasłem administratora
+  - Nie, do tego potrzebny jest błąd SQL na ekranie
+  - wyjaśnienie: To blind SQL injection. Każda odpowiedź to 1 bit informacji, więc potrzebny jest skrypt.
+  - po: Blok 3
 
 # Tydzień 7: nmap i Bash
 pojęcia: host discovery, skan SYN vs connect, UDP, -sV, -sC, NSE, -p-, -oA, timing -T, enumeracja usług, FTP anonymous, SMB, gobuster/ffuf
@@ -247,6 +368,22 @@ cel: Skanujesz host, rozumiesz typy skanów i zapisujesz wyniki w formacie do da
 - `filtered` = firewall nie odpowiada, `closed` = host odpowiada RST.
 ### Zanotuj
 - Ściąga nmap: 10 przełączników z opisem.
+### Pytania
+- komenda: Przeskanuj wszystkie porty TCP hosta `10.10.10.5`, wysyłając co najmniej 1000 pakietów na sekundę.
+  - odpowiedź: nmap -p- --min-rate 1000 10.10.10.5
+  - akceptuj: nmap --min-rate 1000 -p- 10.10.10.5 || nmap --min-rate=1000 -p- 10.10.10.5 || nmap -p- --min-rate=1000 10.10.10.5 || sudo nmap -p- --min-rate 1000 10.10.10.5 || nmap -p- 10.10.10.5 --min-rate 1000
+  - wyjaśnienie: `-p-` = porty 1–65535. Domyślnie nmap sprawdza tylko 1000 najpopularniejszych.
+  - po: Blok 2
+- zamknięte: nmap pokazuje port jako `filtered`. Co to znaczy?
+  - Coś (zwykle zapora) połyka pakiety i nmap nie wie, czy port jest otwarty *
+  - Host odpowiedział RST
+  - Port jest otwarty, ale wymaga hasła
+  - Port obsługuje tylko UDP
+  - wyjaśnienie: RST oznacza `closed`. Brak odpowiedzi albo ICMP „administratively prohibited” to `filtered`.
+  - po: Blok 2
+- otwarte: Czym różni się skan SYN (`-sS`) od pełnego połączenia (`-sT`)?
+  - odpowiedź: `-sS` wysyła SYN i po SYN/ACK zrywa — nie kończy handshake, jest szybszy, ale wymaga roota (surowe pakiety). `-sT` zestawia pełne połączenie, działa bez roota i zostawia wpis w logach usługi.
+  - po: Blok 1
 
 ## Wt: Skrypty NSE i interpretacja wyników
 cel: Używasz skryptów NSE i wyciągasz z wyniku skanu plan dalszego ataku.
@@ -266,6 +403,18 @@ cel: Używasz skryptów NSE i wyciągasz z wyniku skanu plan dalszego ataku.
 - `searchsploit` szuka exploitów lokalnie w kopii Exploit-DB.
 ### Zanotuj
 - Szablon „port → usługa → wersja → co dalej”.
+### Pytania
+- komenda: Wyszukaj w lokalnej kopii Exploit-DB exploity na `openssh 6.6`.
+  - odpowiedź: searchsploit openssh 6.6
+  - akceptuj: searchsploit "openssh 6.6"
+  - wyjaśnienie: To trop, nie gwarancja: sprawdź wersję, warunki i czy cel jest naprawdę podatny.
+  - po: Blok 2
+- zamknięte: Skan pokazał `Apache 2.4.49`. Jaki jest następny krok?
+  - Sprawdzić znane podatności tej wersji i stronę, którą serwuje *
+  - Od razu uruchomić wszystkie skrypty z kategorii `exploit`
+  - Pominąć, bo WWW to nie infrastruktura
+  - Przeskanować jeszcze raz wolniej
+  - wyjaśnienie: Wersja to kierunek. Apache 2.4.49 ma znaną lukę path traversal (CVE-2021-41773).
 
 ## Śr: Skrypt recon.sh
 cel: Automatyzujesz pierwszy etap pracy z maszyną: katalogi, skany, podsumowanie.
@@ -287,6 +436,10 @@ cel: Automatyzujesz pierwszy etap pracy z maszyną: katalogi, skany, podsumowani
 - `grep -oP` z regexem wyciąga dokładnie te fragmenty, których potrzebujesz.
 ### Zanotuj
 - Kod `recon.sh` i przykładowe uruchomienie.
+### Pytania
+- otwarte: Dlaczego `recon.sh` skanuje w dwóch krokach (najpierw `-p-`, potem `-sC -sV`)?
+  - odpowiedź: Pierwszy skan szybko znajduje otwarte porty, drugi (wolny i dokładny) sprawdza tylko je. Uruchomienie `-sC -sV` na wszystkich 65 535 portach trwałoby bardzo długo.
+  - po: Blok 1
 
 ## Czw: Enumeracja usług — Starting Point
 cel: Przechodzisz pierwsze maszyny HTB Starting Point, enumerując Telnet, FTP i SMB.
@@ -307,6 +460,19 @@ cel: Przechodzisz pierwsze maszyny HTB Starting Point, enumerując Telnet, FTP i
 ### Zanotuj
 - Writeup Meow, Fawn, Dancing (metoda, bez flag).
 - Komendy FTP i smbclient.
+### Pytania
+- komenda: Wylistuj udziały SMB hosta `10.10.10.5` bez podawania hasła.
+  - odpowiedź: smbclient -L //10.10.10.5 -N
+  - akceptuj: smbclient -N -L //10.10.10.5 || smbclient -L 10.10.10.5 -N || smbclient -N -L 10.10.10.5 || smbclient -L //10.10.10.5/ -N
+  - wyjaśnienie: `-L` = lista udziałów, `-N` = bez hasła.
+  - po: Blok 2
+- zamknięte: Co sprawdzasz jako pierwsze na znalezionej usłudze FTP, SMB lub Telnet?
+  - Dostęp anonimowy i domyślne hasła *
+  - Exploity typu 0-day
+  - Atak słownikowy listą rockyou
+  - Wersję jądra systemu
+  - wyjaśnienie: Najprostszy błąd zdarza się najczęściej. Zgadywanie haseł jest wolne i głośne.
+  - po: Blok 2
 
 ## Sob: Starting Point Tier 0 do końca
 cel: Kończysz Tier 0: Redis, RDP, odkrywanie katalogów WWW, MongoDB i rsync.
@@ -330,6 +496,19 @@ cel: Kończysz Tier 0: Redis, RDP, odkrywanie katalogów WWW, MongoDB i rsync.
 - Odkrywanie katalogów (gobuster/ffuf) to obowiązkowy krok przy każdej stronie.
 ### Zanotuj
 - Tabela usług z bloku 4.
+### Pytania
+- zamknięte: Skan znajduje port 6379 otwarty do internetu. Co to i dlaczego jest groźne?
+  - Redis — często bez hasła, czyli dane do odczytu i zapisu *
+  - RDP — zdalny pulpit bez szyfrowania
+  - MongoDB — wymaga zawsze hasła
+  - rsync — tylko kopie zapasowe
+  - wyjaśnienie: Redis = 6379, MongoDB = 27017, rsync = 873, RDP = 3389. Baza bez hasła wystawiona do sieci to wyciek.
+  - po: Blok 1
+- komenda: Znajdź katalogi na `http://10.10.10.5` gobusterem, używając listy `/usr/share/wordlists/dirb/common.txt`.
+  - odpowiedź: gobuster dir -u http://10.10.10.5 -w /usr/share/wordlists/dirb/common.txt
+  - akceptuj: gobuster dir -w /usr/share/wordlists/dirb/common.txt -u http://10.10.10.5 || gobuster dir -u http://10.10.10.5/ -w /usr/share/wordlists/dirb/common.txt
+  - wyjaśnienie: `dir` = tryb katalogów, `-u` = adres, `-w` = lista słów.
+  - po: Blok 2
 
 # Tydzień 8: Pierwsze maszyny
 pojęcia: metodologia (rekonesans, enumeracja, dostęp, eskalacja), reverse shell, bind shell, stabilizacja powłoki, upload webshella, łamanie hashy (john, hashcat), hydra, writeup
@@ -355,6 +534,17 @@ cel: Znasz etapy testu maszyny i potrafisz uzyskać oraz ustabilizować reverse 
 - Bez stabilizacji Ctrl+C zabije powłokę, a sudo i edytory nie zadziałają.
 ### Zanotuj
 - Metodologia w 6 krokach i 3 warianty reverse shella.
+### Pytania
+- zamknięte: Dlaczego częściej używa się reverse shella niż bind shella?
+  - Zapory zwykle przepuszczają ruch wychodzący, a blokują przychodzący *
+  - Reverse shell jest szyfrowany
+  - Bind shell działa tylko na Windowsie
+  - Reverse shell od razu daje roota
+  - wyjaśnienie: W reverse shellu cel łączy się do Ciebie. Bind shell wymaga, żeby zapora wpuściła Cię na nowy port.
+  - po: Blok 1
+- otwarte: Po co stabilizuje się złapaną powłokę?
+  - odpowiedź: Żeby działały Ctrl+C, strzałki, Tab, `sudo` i edytory, i żeby Ctrl+C nie zabił połączenia. Zwykle: `pty.spawn` w Pythonie, Ctrl+Z, `stty raw -echo; fg`, `export TERM=xterm`.
+  - po: Blok 2
 
 ## Wt: Vulnversity — upload i SUID
 cel: Przechodzisz całą maszynę: skan, katalogi, obejście filtra uploadu, reverse shell, eskalacja przez SUID.
@@ -375,6 +565,21 @@ cel: Przechodzisz całą maszynę: skan, katalogi, obejście filtra uploadu, rev
 - Pierwsza rzecz po wejściu: `id`, `sudo -l`, SUID, cron.
 ### Zanotuj
 - Łańcuch ataku Vulnversity w 5 punktach.
+### Pytania
+- zamknięte: Formularz blokuje pliki `.php`. Co próbujesz najpierw?
+  - Innych rozszerzeń wykonywanych przez PHP, np. `.phtml`, `.php5` *
+  - Wgrania pliku większego niż 1 GB
+  - Zmiany hasła administratora
+  - Skanu UDP
+  - wyjaśnienie: Czarna lista prawie zawsze coś pomija. Bezpieczna jest lista dozwolonych rozszerzeń.
+  - po: Blok 1
+- zamknięte: `systemctl` ma ustawiony SUID roota. Dlaczego to droga do roota?
+  - Możesz dodać własną usługę, a jej polecenie wykona się jako root *
+  - `systemctl` pokazuje hash hasła roota
+  - SUID wyłącza zaporę
+  - `systemctl` zawsze pyta tylko o hasło użytkownika
+  - wyjaśnienie: GTFOBins opisuje takie programy: normalne narzędzie, które z SUID pozwala wykonać cudze polecenie.
+  - po: Blok 2
 
 ## Śr: Szablon notatek i łamanie hashy
 cel: Masz szablon writeupu i umiesz łamać hashe johnem i hashcatem.
@@ -396,6 +601,19 @@ cel: Masz szablon writeupu i umiesz łamać hashe johnem i hashcatem.
 ### Zanotuj
 - Tabela: typ hasha → długość/prefiks → tryb john/hashcat.
 - Twój szablon writeupu.
+### Pytania
+- zamknięte: Hash zaczyna się od `$2b$12$`. Co to za algorytm i co to znaczy dla łamania?
+  - bcrypt — celowo wolny, słownik potrwa bardzo długo *
+  - MD5 — padnie w sekundy
+  - SHA-256 — nie da się złamać
+  - NTLM — hash Windowsa
+  - wyjaśnienie: `$2a$`/`$2b$` = bcrypt, a 12 to koszt (2^12 rund). Wolny hash + sól to właściwy sposób trzymania haseł.
+  - po: Blok 2
+- zadanie: Ile znaków szesnastkowych ma hash MD5?
+  - odpowiedź: 32
+  - format: sama liczba
+  - wyjaśnienie: MD5 = 128 bitów = 32 znaki hex. SHA-1 ma 40, SHA-256 ma 64.
+  - po: Blok 2
 
 ## Czw: Blue — znany podatny serwis i słabe hasła
 cel: Przechodzisz maszynę przez publicznie znaną lukę w usłudze i zgadywanie haseł narzędziem hydra.
@@ -416,6 +634,17 @@ cel: Przechodzisz maszynę przez publicznie znaną lukę w usłudze i zgadywanie
 ### Zanotuj
 - Co to CVE i jak z numeru CVE dojść do opisu i łatki.
 - Kroki modułu Metasploit własnymi słowami.
+### Pytania
+- zamknięte: Co oznacza numer CVE, np. CVE-2017-0144?
+  - Publiczny identyfikator konkretnej podatności *
+  - Nazwę gotowego exploita
+  - Ocenę ryzyka od 0 do 10
+  - Numer łatki Microsoftu
+  - wyjaśnienie: CVE nazywa lukę, CVSS ocenia jej wagę, a biuletyn MS17-010 opisuje łatkę. CVE-2017-0144 to EternalBlue z tego biuletynu.
+  - po: Blok 1
+- otwarte: Kiedy wolno Ci użyć hydry albo innego narzędzia do zgadywania haseł?
+  - odpowiedź: Tylko na własnych systemach, w labach i tam, gdzie mam pisemną zgodę w ustalonym zakresie. Bez zgody to przestępstwo, a do tego może zablokować konta użytkowników.
+  - po: Blok 2
 
 ## Sob: Trzy maszyny samodzielnie i writeupy
 cel: Przechodzisz łatwe maszyny bez patrzenia w rozwiązanie i piszesz z nich pełne writeupy.
@@ -441,3 +670,10 @@ cel: Przechodzisz łatwe maszyny bez patrzenia w rozwiązanie i piszesz z nich p
 ### Zanotuj
 - Lista „czego mi brakowało” z każdej maszyny — to Twój plan powtórek.
 - Linki do opublikowanych writeupów (dodaj je też w zakładce Portfolio).
+### Pytania
+- zamknięte: Writeup której maszyny możesz opublikować?
+  - Wycofanej maszyny HTB lub pokoju szkoleniowego, bez flag *
+  - Aktywnej maszyny HTB, jeśli ukryjesz flagi
+  - Każdej, którą samodzielnie rozwiążesz
+  - Systemu klienta po usunięciu nazwy firmy
+  - wyjaśnienie: Rozwiązania aktywnych maszyn łamią regulamin HTB, a raport klienta jest poufny.

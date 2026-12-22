@@ -392,6 +392,25 @@ cel: Czytasz uprawnienia z `ls -l`, zmieniasz je `chmod` (literowo i ósemkowo) 
 ### Zanotuj
 - Tabela ósemkowa rwx (0–7) i 4 typowe zestawy uprawnień z zastosowaniem.
 - Rozbiór linii z `/etc/passwd`.
+### Pytania
+- komenda: Ustaw plikowi `test.txt` uprawnienia: właściciel czyta i pisze, grupa tylko czyta, inni nic (zapis ósemkowy).
+  - odpowiedź: chmod 640 test.txt
+  - akceptuj: chmod 0640 test.txt
+  - wyjaśnienie: 6 = rw- (4+2), 4 = r--, 0 = brak dostępu.
+  - po: Blok 1
+- zamknięte: Katalog ma uprawnienia `600`. Dlaczego jego właściciel nie może zrobić do niego `cd`?
+  - Brakuje `x`, czyli prawa wejścia do katalogu *
+  - Brakuje `r`, czyli prawa listowania
+  - Do `cd` zawsze potrzebny jest root
+  - Katalog musi mieć ustawiony bit SUID
+  - wyjaśnienie: Na katalogu `x` oznacza wejście, a `r` listowanie zawartości. `600` daje rw-, bez `x`.
+  - po: Blok 2
+- zamknięte: Gdzie Linux trzyma hashe haseł użytkowników?
+  - W `/etc/shadow`, czytelnym tylko dla roota *
+  - W `/etc/passwd`, czytelnym dla wszystkich
+  - W `/etc/group`
+  - W `~/.ssh/authorized_keys`
+  - wyjaśnienie: `/etc/passwd` opisuje konta i jest czytelny dla każdego, dlatego hashe przeniesiono do `/etc/shadow`.
 
 ## Wt: Procesy, usługi i logi
 cel: Widzisz, co działa w systemie, zarządzasz usługami przez systemd i szukasz zdarzeń w logach.
@@ -415,6 +434,22 @@ cel: Widzisz, co działa w systemie, zarządzasz usługami przez systemd i szuka
 ### Zanotuj
 - Ściąga: ps, top, kill, systemctl (status/start/enable), journalctl, ss.
 - Lista portów nasłuchujących na Twoim Kali i co je otworzyło.
+### Pytania
+- komenda: Pokaż porty nasłuchujące (TCP i UDP) razem z procesami, bez zamiany numerów na nazwy.
+  - odpowiedź: ss -tulpn
+  - akceptuj: ss -tulnp || ss -lntup || ss -plunt || sudo ss -tulpn || sudo ss -tulnp
+  - wyjaśnienie: t = TCP, u = UDP, l = nasłuch, p = proces, n = numery zamiast nazw.
+  - po: Blok 2
+- zamknięte: Czym różni się `systemctl enable ssh` od `systemctl start ssh`?
+  - `enable` włącza usługę przy starcie systemu, `start` uruchamia ją teraz *
+  - `enable` uruchamia usługę teraz, `start` przy starcie systemu
+  - Niczym, to synonimy
+  - `enable` działa tylko dla roota, `start` dla każdego
+  - wyjaśnienie: Jedno nie zastępuje drugiego. Oba naraz: `systemctl enable --now ssh`.
+  - po: Blok 2
+- otwarte: Kiedy użyjesz `kill`, a kiedy `kill -9`?
+  - odpowiedź: `kill` (SIGTERM) prosi proces o zakończenie i pozwala mu posprzątać. `kill -9` (SIGKILL) ubija go natychmiast — tylko gdy nie reaguje na SIGTERM.
+  - po: Blok 1
 
 ## Śr: Skrypt szukający niebezpiecznych uprawnień
 cel: Piszesz skrypt, który znajduje pliki SUID i katalogi zapisywalne dla wszystkich — prototyp narzędzia do eskalacji uprawnień.
@@ -437,6 +472,12 @@ cel: Piszesz skrypt, który znajduje pliki SUID i katalogi zapisywalne dla wszys
 - `tee` pokazuje wynik na ekranie i jednocześnie zapisuje go do pliku.
 ### Zanotuj
 - Kod skryptu z komentarzami w notatce i link do repo.
+### Pytania
+- komenda: Znajdź w całym systemie zwykłe pliki z bitem SUID i ukryj komunikaty o błędach.
+  - odpowiedź: find / -perm -4000 -type f 2>/dev/null
+  - akceptuj: find / -type f -perm -4000 2>/dev/null || find / -perm -u=s -type f 2>/dev/null || find / -type f -perm -u=s 2>/dev/null
+  - wyjaśnienie: `-perm -4000` = ustawiony bit SUID, `2>/dev/null` wyrzuca „Permission denied”.
+  - po: Blok 1
 
 ## Czw: SUID, sudo i połączenia sieciowe w Bandit
 cel: Rozumiesz SUID i sudo, łączysz się z usługami przez netcat i openssl.
@@ -460,6 +501,21 @@ cel: Rozumiesz SUID i sudo, łączysz się z usługami przez netcat i openssl.
 ### Zanotuj
 - Różnica SUID vs sudo własnymi słowami.
 - Komendy nc i openssl s_client z przykładami.
+### Pytania
+- zamknięte: Plik `/usr/bin/passwd` ma bit SUID i należy do roota. Z czyimi uprawnieniami działa, gdy uruchomi go zwykły użytkownik?
+  - Z uprawnieniami roota, bo root jest właścicielem pliku *
+  - Z uprawnieniami użytkownika, który go uruchomił
+  - Z uprawnieniami grupy użytkownika
+  - Z uprawnieniami konta `nobody`
+  - wyjaśnienie: SUID znaczy: „działaj jako właściciel pliku”. Dlatego błąd w programie SUID roota bywa drogą do przejęcia systemu.
+  - po: Blok 1
+- komenda: Otwórz „ręczne” połączenie z usługą TLS na porcie 30001 hosta `localhost`.
+  - odpowiedź: openssl s_client -connect localhost:30001
+  - akceptuj: openssl s_client localhost:30001 || ncat --ssl localhost 30001
+  - wyjaśnienie: Zwykły `nc` nie umie TLS — `openssl s_client` zestawia szyfrowane połączenie i oddaje Ci klawiaturę.
+  - po: Blok 1
+- otwarte: Czym różni się SUID od sudo?
+  - odpowiedź: SUID to cecha pliku: każdy, kto go uruchomi, działa jako właściciel pliku. sudo to reguły w `/etc/sudoers`: określone osoby mogą uruchamiać określone polecenia jako inny użytkownik.
 
 ## Sob: SUID w praktyce, nasłuch i cron
 cel: Wykorzystujesz plik SUID, uruchamiasz nasłuch netcat i czytasz zadania cron — trzy klasyczne techniki eskalacji.
@@ -489,6 +545,19 @@ cel: Wykorzystujesz plik SUID, uruchamiasz nasłuch netcat i czytasz zadania cro
 ### Zanotuj
 - Writeup Bandit 19–24: problem, komenda, dlaczego działa.
 - Ściąga tmux (5 skrótów).
+### Pytania
+- zamknięte: Cron roota co minutę uruchamia `/opt/backup.sh`, a Ty możesz pisać do tego pliku. Co to oznacza?
+  - Dopisane przez Ciebie polecenie wykona się jako root *
+  - Polecenie wykona się z Twoimi uprawnieniami
+  - Cron odmówi uruchomienia zmienionego pliku
+  - Nic, dopóki nie znasz hasła roota
+  - wyjaśnienie: Proces crona działa jako właściciel zadania. Zapisywalny skrypt w cronie roota to klasyczna eskalacja uprawnień.
+  - po: Blok 4
+- komenda: Uruchom netcat w trybie nasłuchu na porcie 4444 (gadatliwie, bez DNS).
+  - odpowiedź: nc -lvnp 4444
+  - akceptuj: nc -nlvp 4444 || nc -nvlp 4444 || nc -lnvp 4444
+  - wyjaśnienie: l = nasłuch, v = więcej informacji, n = bez DNS, p = port. Tak samo odbierzesz reverse shella.
+  - po: Blok 2
 
 # Tydzień 3: Sieci TCP/IP i DNS
 pojęcia: model OSI i TCP/IP, adres IP, maska i CIDR, brama, port, TCP vs UDP, three-way handshake, flagi TCP, DNS i typy rekordów, Wireshark
@@ -516,6 +585,26 @@ cel: Tłumaczysz warstwy modelu, liczysz podsieć z zapisu CIDR i znasz najważn
 ### Zanotuj
 - Diagram warstw z przykładami protokołów.
 - Tabela portów i jak policzyć liczbę hostów z CIDR (wzór 2^(32−n) − 2).
+### Pytania
+- zadanie: Ile adresów dla hostów ma podsieć `/26`?
+  - odpowiedź: 62
+  - format: sama liczba
+  - wyjaśnienie: 2^(32−26) = 64 adresy, minus adres sieci i broadcast = 62.
+  - po: Blok 1
+- zamknięte: Który adres jest prywatny (niewidoczny w internecie)?
+  - `172.20.5.4` *
+  - `172.40.5.4`
+  - `11.0.0.7`
+  - `193.168.1.10`
+  - wyjaśnienie: Zakresy prywatne: 10.0.0.0/8, 172.16.0.0/12 (czyli 172.16–172.31) i 192.168.0.0/16.
+  - po: Blok 2
+- zamknięte: Skan pokazuje otwarte porty 139 i 445. Jaka to usługa?
+  - SMB — udziały plików Windows *
+  - RDP — zdalny pulpit
+  - MySQL — baza danych
+  - IMAP — poczta
+  - wyjaśnienie: 445 to SMB, 139 to jego starszy wariant przez NetBIOS. RDP działa na 3389, MySQL na 3306.
+  - po: Blok 2
 
 ## Wt: TCP, UDP i handshake w Wiresharku
 cel: Widzisz na własne oczy three-way handshake i rozumiesz różnicę między TCP a UDP.
@@ -540,6 +629,20 @@ cel: Widzisz na własne oczy three-way handshake i rozumiesz różnicę między 
 ### Zanotuj
 - Zrzut handshake z opisem flag.
 - 5 filtrów Wiresharka: `ip.addr ==`, `tcp.port ==`, `http`, `dns`, `tcp.flags.syn == 1`.
+### Pytania
+- zamknięte: Jaka jest kolejność pakietów w three-way handshake?
+  - SYN → SYN/ACK → ACK *
+  - SYN → ACK → SYN/ACK
+  - ACK → SYN → FIN
+  - SYN/ACK → SYN → ACK
+  - wyjaśnienie: Klient zaczyna SYN, serwer potwierdza i zaczyna swoją stronę (SYN/ACK), klient potwierdza (ACK).
+  - po: Blok 1
+- zamknięte: Wysyłasz SYN na port i dostajesz RST. Co to znaczy?
+  - Port jest zamknięty *
+  - Port jest otwarty
+  - Zapora po cichu odrzuciła pakiet
+  - Host nie istnieje
+  - wyjaśnienie: RST = host odpowiada, ale nic tam nie nasłuchuje. Cisza oznacza zwykle filtrowanie.
 
 ## Śr: Kalkulator podsieci w Pythonie
 cel: Piszesz pierwszy przydatny program w Pythonie z modułem `ipaddress`.
@@ -562,6 +665,14 @@ cel: Piszesz pierwszy przydatny program w Pythonie z modułem `ipaddress`.
 - `try/except` chroni program przed błędnym wejściem.
 ### Zanotuj
 - Kod programu i przykładowy wynik.
+### Pytania
+- zamknięte: Co zwróci `ipaddress.ip_address("192.168.1.70") in ipaddress.ip_network("192.168.1.0/26")`?
+  - `False`, bo /26 kończy się na .63 *
+  - `True`, bo zgadzają się trzy pierwsze oktety
+  - Błąd `ValueError`
+  - `True`, bo /26 obejmuje cały zakres .0–.255
+  - wyjaśnienie: `/26` to 64 adresy: od .0 do .63. Adres .70 należy już do następnej podsieci.
+  - po: Blok 1
 
 ## Czw: DNS w szczegółach
 cel: Wiesz, jak działa rozwiązywanie nazw, znasz typy rekordów i odpytujesz DNS przez `dig`.
@@ -584,6 +695,19 @@ cel: Wiesz, jak działa rozwiązywanie nazw, znasz typy rekordów i odpytujesz D
 ### Zanotuj
 - Tabela typów rekordów z przykładem z `dig`.
 - Diagram rozwiązywania nazwy.
+### Pytania
+- komenda: Zapytaj serwer DNS `1.1.1.1` o rekordy MX domeny `example.com`.
+  - odpowiedź: dig @1.1.1.1 example.com MX
+  - akceptuj: dig example.com MX @1.1.1.1 || dig MX example.com @1.1.1.1 || dig @1.1.1.1 MX example.com
+  - wyjaśnienie: `@adres` wybiera serwer, `MX` to serwery poczty domeny.
+  - po: Blok 2
+- zamknięte: Który rekord DNS najczęściej zdradza, z jakich usług zewnętrznych korzysta firma?
+  - TXT *
+  - PTR
+  - A
+  - SOA
+  - wyjaśnienie: W TXT siedzą SPF i kody weryfikacji usług (Google, Microsoft, narzędzia marketingowe) — darmowy rekonesans.
+  - po: Blok 2
 
 ## Sob: Analiza ruchu — zagadki z plików pcap
 cel: Wyciągasz informacje z gotowych nagrań ruchu sieciowego tak, jak w zadaniach CTF i analizie incydentów.
@@ -610,6 +734,17 @@ cel: Wyciągasz informacje z gotowych nagrań ruchu sieciowego tak, jak w zadani
 ### Zanotuj
 - Metoda analizy pcap w 5 krokach.
 - Rozwiązania zadań picoCTF (bez flag) w writeupie.
+### Pytania
+- zamknięte: Dostajesz nieznany plik pcap. Od czego zaczynasz w Wiresharku?
+  - Statistics → Protocol Hierarchy i Conversations *
+  - Czytania pakietów po kolei od pierwszego
+  - Eksportu wszystkich obiektów HTTP
+  - Filtra `tcp.port == 80`
+  - wyjaśnienie: Najpierw obraz całości: jakie protokoły i kto z kim rozmawia. Dopiero potem filtry.
+  - po: Blok 1
+- otwarte: Dlaczego FTP i Telnet uznaje się za niebezpieczne?
+  - odpowiedź: Przesyłają login, hasło i dane otwartym tekstem, więc każdy, kto podsłuchuje ruch, przeczyta je np. w Follow TCP Stream. Zamienniki: SFTP i SSH.
+  - po: Blok 3
 
 # Tydzień 4: HTTP i strony WWW
 pojęcia: żądanie i odpowiedź HTTP, metody GET/POST, kody statusu, nagłówki, ciasteczka, sesja, HTML/JS, DevTools, robots.txt, curl
@@ -636,6 +771,21 @@ cel: Czytasz surowe żądanie i odpowiedź HTTP, znasz metody i kody statusu.
 ### Zanotuj
 - Rozpisane żądanie i odpowiedź z `curl -v` z opisem każdej linii.
 - Tabela kodów statusu, które warto znać.
+### Pytania
+- zamknięte: Serwer odpowiada 401, a gdzie indziej 403. Jaka jest różnica?
+  - 401 = musisz się zalogować, 403 = nie masz uprawnień *
+  - 401 = brak uprawnień, 403 = strona nie istnieje
+  - 401 = błąd serwera, 403 = błąd klienta
+  - Oba znaczą to samo
+  - wyjaśnienie: 403 jest ciekawe w testach: zasób istnieje, tylko dostęp jest ograniczony.
+  - po: Blok 2
+- komenda: Pobierz tylko nagłówki odpowiedzi strony `https://example.com` (metoda HEAD).
+  - odpowiedź: curl -I https://example.com
+  - akceptuj: curl --head https://example.com || curl -I https://example.com/
+  - wyjaśnienie: `-I` wysyła HEAD. `-i` to co innego: zwykłe GET z nagłówkami i treścią.
+  - po: Blok 2
+- otwarte: HTTP jest bezstanowy. Skąd więc serwer wie, że jesteś zalogowany?
+  - odpowiedź: Po zalogowaniu serwer ustawia ciasteczko z identyfikatorem sesji, a przeglądarka dołącza je do każdego kolejnego żądania. Serwer rozpoznaje Cię po tym identyfikatorze.
 
 ## Wt: Ciasteczka, sesje i narzędzia deweloperskie
 cel: Podglądasz i zmieniasz ciasteczka w przeglądarce i rozumiesz, jak strona pamięta zalogowanego użytkownika.
@@ -656,6 +806,20 @@ cel: Podglądasz i zmieniasz ciasteczka w przeglądarce i rozumiesz, jak strona 
 ### Zanotuj
 - Flagi ciasteczek i przed czym chronią.
 - Rozwiązanie zadań picoCTF (metoda, bez flag).
+### Pytania
+- zamknięte: Która flaga ciasteczka utrudnia kradzież sesji przez XSS?
+  - `HttpOnly` *
+  - `Secure`
+  - `SameSite`
+  - `Path`
+  - wyjaśnienie: `HttpOnly` ukrywa ciasteczko przed JavaScriptem. `Secure` wymusza HTTPS, `SameSite` ogranicza wysyłanie z innych stron (CSRF).
+  - po: Blok 2
+- zamknięte: Strona ukrywa przycisk „Usuń użytkownika” przed zwykłym kontem samym JavaScriptem. Czy to zabezpieczenie?
+  - Nie — żądanie można wysłać ręcznie, liczy się kontrola na serwerze *
+  - Tak, bo użytkownik nie zobaczy przycisku
+  - Tak, jeśli kod jest zaciemniony
+  - Tak, jeśli strona używa HTTPS
+  - wyjaśnienie: Wszystko po stronie klienta kontroluje atakujący. Uprawnienia sprawdza serwer.
 
 ## Śr: Python requests — automatyzacja HTTP
 cel: Wysyłasz żądania HTTP z Pythona, utrzymujesz sesję i logujesz się do strony testowej skryptem.
@@ -676,6 +840,10 @@ cel: Wysyłasz żądania HTTP z Pythona, utrzymujesz sesję i logujesz się do s
 - `r.text` to treść, `r.json()` sparsowany JSON, `r.headers` słownik nagłówków.
 ### Zanotuj
 - Szablon skryptu z sesją i logowaniem.
+### Pytania
+- otwarte: Po co w `requests` używać `Session()` zamiast zwykłych `requests.get()`?
+  - odpowiedź: Sesja pamięta ciasteczka (i nagłówki) między żądaniami, więc po zalogowaniu kolejne żądania są zalogowane — jak w przeglądarce.
+  - po: Blok 2
 
 ## Czw: Źródło strony, robots.txt i pierwsze poziomy Natas
 cel: Szukasz ukrytych informacji w HTML, JS i plikach serwera, czyli robisz pierwszy rekonesans aplikacji webowej.
@@ -698,6 +866,21 @@ cel: Szukasz ukrytych informacji w HTML, JS i plikach serwera, czyli robisz pier
 ### Zanotuj
 - Checklista „pierwsze 5 minut na stronie”.
 - Writeup Natas 0–5 (bez haseł).
+### Pytania
+- zamknięte: Aplikacja wpuszcza na stronę tylko wtedy, gdy nagłówek `Referer` wskazuje właściwy adres. Co z tym nie tak?
+  - `Referer` ustawia klient, więc można wpisać dowolną wartość *
+  - `Referer` działa tylko w HTTPS
+  - Serwer nie widzi nagłówka `Referer`
+  - Nic, to poprawna kontrola dostępu
+  - wyjaśnienie: Nagłówki i ciasteczka są w rękach klienta. `curl -H "Referer: …"` wystarczy, żeby to obejść.
+  - po: Blok 2
+- zamknięte: `robots.txt` zawiera `Disallow: /panel-admina/`. Co to daje testerowi?
+  - Wskazuje ciekawy adres — plik niczego nie blokuje *
+  - Nic, bo katalog jest zablokowany
+  - Hasło do panelu
+  - Listę wszystkich plików na serwerze
+  - wyjaśnienie: `robots.txt` to prośba do wyszukiwarek, nie zabezpieczenie. Jest publiczny.
+  - po: Blok 2
 
 ## Sob: OWASP Juice Shop i zadania web
 cel: Uruchamiasz lokalną, celowo podatną aplikację i rozwiązujesz pierwsze wyzwania.
@@ -724,3 +907,9 @@ cel: Uruchamiasz lokalną, celowo podatną aplikację i rozwiązujesz pierwsze w
 ### Zanotuj
 - Komendy Dockera: run, ps, stop, rm.
 - Rozwiązane wyzwania Juice Shop z kategorią OWASP.
+### Pytania
+- komenda: Uruchom w tle kontener `bkimminich/juice-shop` z portem 3000 wystawionym na Twój port 3000.
+  - odpowiedź: docker run -d -p 3000:3000 bkimminich/juice-shop
+  - akceptuj: docker run -p 3000:3000 -d bkimminich/juice-shop || sudo docker run -d -p 3000:3000 bkimminich/juice-shop
+  - wyjaśnienie: `-d` = w tle, `-p port_u_Ciebie:port_w_kontenerze`.
+  - po: Blok 1
