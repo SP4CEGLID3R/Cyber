@@ -45,13 +45,55 @@ AREAS = [
 CERTS = [
     {"id": "secplus", "name": "CompTIA Security+ (SY0-801)", "week": 30,
      "why": "Po sieciach, Linuksie i etapie web (tyg. 1–24) znasz już większość zakresu egzaminu; "
-            "Security+ pomaga przejść filtr HR na stanowiska SOC i juniora. Egzamin jest po angielsku. "
-            "Przygotowanie: darmowy kurs Professor Messer (SY0-801) i 2 tygodnie powtórek z pytań testowych w piątkowych blokach."},
+            "Security+ pomaga przejść filtr ogłoszeń na stanowiska SOC i juniora. Egzamin jest po angielsku. "
+            "Przygotowanie: w piątki od tygodnia 17 kurs Professora Messera, a przed egzaminem 2 tygodnie powtórek z pytań testowych."},
     {"id": "pnpt", "name": "PNPT (TCM Security)", "week": 64,
      "why": "Po eskalacji uprawnień, Active Directory i maszynach (tyg. 25–58): egzamin praktyczny — "
             "pentest sieci z domeną AD i raport, czyli to, co robi junior pentester."},
 ]
 CERT_IDS = {c["id"] for c in CERTS}
+
+# Meta rynku pracy (Kurs → Meta). Każde „why” opiera się na źródłach z listy na dole. Aktualizacja: raz na pół roku.
+META = {
+    "checked": "2026-12", "next_check": "2027-06",
+    "plan": [
+        "Do tygodnia 30: fundamenty, web i Security+.",
+        "Od tygodnia 31: jedna aplikacja tygodniowo, na SOC L1 i na junior pentestera.",
+        "Tygodnie 53–64: tylko PNPT.",
+    ],
+    "why_two": "Junior to ok. 4,5% nowych ofert cyber w Polsce (59 z 1306 w październiku 2026). Wśród 22 przeczytanych ofert "
+               "juniorskich ok. 6 dotyczyło SOC, a jedna była typowo dla pentestera. Sam pentest to za wąskie wejście.",
+    "tiers": [
+        {"id": "S", "label": "Fundament: bez tego nie ma rozmowy", "items": [
+            {"name": "Linux, sieci, Windows", "why": "Wracają w ofertach SOC i pentestu.", "where": "tyg. 1–8, 25–31"},
+            {"name": "Web i API", "why": "Trzon pracy pentestera i najdłuższy etap praktyki w planie przed Security+.", "where": "tyg. 9–24"},
+            {"name": "Active Directory", "why": "Potrzebne i w SOC, i w pentestach sieci firmowych.", "where": "od tyg. 32"},
+            {"name": "Raport", "why": "Automaty przejmują proste skanowanie. Zostaje ocena, łączenie błędów i jasny opis.", "where": "od tyg. 10, tyg. 77–80"},
+        ]},
+        {"id": "A", "label": "Wyróżnia juniora", "items": [
+            {"name": "Logi i SIEM", "why": "Podstawa pracy w SOC. W 22 przeczytanych ofertach juniorskich SOC było ok. 6 razy, typowy pentest raz.", "where": "piątki, tyg. 5–16"},
+            {"name": "Security+", "why": "Dobry sprawdzian podstaw. W polskich ofertach pada rzadko (poza pierwszą piątką certyfikatów), więc sam egzamin jest opcjonalny.", "where": "piątki, tyg. 17–30"},
+            {"name": "Chmura i Entra ID", "why": "Chmura jest wśród najbardziej brakujących umiejętności (31% w badaniu ISC2 2026).", "where": "piątki, tyg. 31–44"},
+            {"name": "PNPT", "why": "Praktyczny egzamin z raportem. Nazwa jest mniej znana niż OSCP, więc pokazuj też raport.", "where": "tyg. 53–64"},
+        ]},
+        {"id": "B", "label": "Bonus: przewaga, ale nie wymóg", "items": [
+            {"name": "Bezpieczeństwo AI i LLM", "why": "Najbardziej brakująca umiejętność w badaniu ISC2 (41%), ale oferty juniorskie jeszcze jej prawie nie wymagają.", "where": "tyg. 65–76"},
+            {"name": "NIS2, KSC, ISO 27001", "why": "Nowa ustawa obowiązuje od 3 kwietnia 2026. Wystarczy wiedzieć, o co chodzi.", "where": "przeczytaj raz przed rozmową"},
+            {"name": "Bug bounty", "why": "Dowód praktyki do portfolio, nie źródło dochodu.", "where": "od tyg. 21"},
+        ]},
+        {"id": "C", "label": "Nie teraz", "items": [
+            {"name": "OSCP, CPTS", "why": "OSCP jest najbardziej rozpoznawalny, ale kosztuje ok. 1700 USD. Szkolenia finansuje 31% ofert, więc lepiej zrobić go już w pracy.", "where": "po pierwszej pracy"},
+            {"name": "CISSP, CISM", "why": "CISSP to najczęstszy certyfikat w ofertach (4,6%), ale jest dla osób z kilkuletnim stażem.", "where": "za kilka lat"},
+        ]},
+    ],
+    "sources": [
+        {"title": "Oferty: security, junior (justjoin.it)", "url": "https://justjoin.it/job-offers/all-locations/security?experience-levels=junior"},
+        {"title": "Rynek cyber w Polsce, październik 2026", "url": "https://aniamalenko.substack.com/p/rynek-pracy-w-cybersecurity-podsumowanie"},
+        {"title": "Badanie ISC2 2026", "url": "https://www.isc2.org/Insights/2026/12/2026-ISC2-Cybersecurity-Workforce-Study"},
+        {"title": "Ustawa o KSC: najważniejsze terminy", "url": "https://samorzad.gov.pl/web/gov/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---najwazniejsze-terminy"},
+        {"title": "PNPT (TCM Security)", "url": "https://certifications.tcm-sec.com/pnpt/"},
+    ],
+}
 
 DEFAULT_DAILY_GOAL = 60
 PACE_DAYS = 28            # tempo liczone z ostatnich 4 tygodni

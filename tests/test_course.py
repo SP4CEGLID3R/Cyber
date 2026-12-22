@@ -145,3 +145,42 @@ def test_day_with_only_reviews_counts_as_active(client, clock):
     assert client.get("/api/today").json()["summary"]["streak"]["this_week_days"] == 0
     client.post("/api/answers", json={"day_id": "t0-d1", "qid": closed["id"], "grade": "ok"})
     assert client.get("/api/today").json()["summary"]["streak"]["this_week_days"] == 1
+
+
+def test_market_meta_visible_and_wired_into_plan(client):
+    """Meta rynku jest w API kursu, a jej obietnice (piątki, aplikowanie) naprawdę są w lekcjach."""
+    from cyberquest import lessons
+    m = client.get("/api/course").json()["market"]
+    assert [t["id"] for t in m["tiers"]] == ["S", "A", "B", "C"] and m["checked"] < m["next_check"]
+    assert all(i["name"] and i["why"] and i["where"] for t in m["tiers"] for i in t["items"])
+    plan = client.get("/api/plan").json()["plan"]
+    weeks = {w["num"]: w for s in plan["stages"] for w in s["weeks"]}
+
+    def steps(num, wd):
+        d = next(x for x in weeks[num]["days"] if x["weekday"] == wd)
+        les = lessons.lesson_for_day(d, weeks[num])
+        return " ".join(i for v in lessons.match_sections(les, d["steps"]).values() for i in v)   # tylko to, co widać w krokach
+
+    assert "kc7cyber.com" in steps(5, "pt") and "kc7cyber.com" in steps(16, "pt")
+    assert "professormesser.com" in steps(17, "pt") and "professormesser.com" in steps(30, "pt")
+    assert "identity-access" in steps(31, "pt") and "rynek pracy" not in steps(53, "pt") + steps(4, "pt")
+    assert "CV" in steps(30, "ndz")
+    assert "Wyślij jedną aplikację" in steps(31, "ndz") and "Wyślij jedną aplikację" in steps(80, "ndz")
+    assert "Wyślij jedną aplikację" not in steps(29, "ndz") + steps(53, "ndz") + steps(64, "ndz") + steps(81, "ndz")
+
+
+def test_no_lesson_section_is_invisible(client):
+    """Każda sekcja lekcji trafia do jakiegoś kroku — inaczej treść jest w pliku, ale nie w aplikacji."""
+    from cyberquest import lessons
+    plan = client.get("/api/plan").json()["plan"]
+    lost = []
+    for s in plan["stages"]:
+        for w in s["weeks"]:
+            for d in w["days"]:
+                les = lessons.lesson_for_day(d, w)
+                if not les:
+                    continue
+                shown = {i for v in lessons.match_sections(les, d["steps"]).values() for i in v}
+                lost += [(d["id"], sec["label"]) for sec in les["sections"] if not set(sec["items"]) <= shown
+                         and not (sec["label"] == "Rozgrzewka" and d["weekday"] == "pt")]   # piątek celowo bez rozgrzewki
+    assert not lost, lost[:20]

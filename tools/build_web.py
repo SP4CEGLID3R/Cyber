@@ -58,7 +58,7 @@ def constants_json() -> dict:
         "LOOT_TABLE": logic.LOOT_TABLE, "LOOT_CHANCE": logic.LOOT_CHANCE, "NO_LOOT_STEPS": sorted(logic.NO_LOOT_STEPS),
         "BADGES": logic.BADGES, "LEVEL_TITLES": logic.LEVEL_TITLES,
         "DEFAULT_SETTINGS": logic.default_settings(), "DEFAULT_PORTFOLIO": logic.default_portfolio(),
-        "AREAS": course.AREAS, "CERTS": course.CERTS,
+        "AREAS": course.AREAS, "CERTS": course.CERTS, "META": course.META,
         "TEMPLATES": vault.TEMPLATES, "STANDARD_FOLDERS": vault.STANDARD_FOLDERS,
         "URL_RENAMES": migrations.URL_RENAMES,
     }

@@ -133,8 +133,25 @@ function mapView(c, mastery) {
     })));
 }
 
+// Meta: co dziś daje największą szansę na pracę — krótko, z miejscem w planie i datą sprawdzenia.
+function marketView(m) {
+  const old = new Date().toISOString().slice(0, 7) >= m.next_check;
+  return h('div', { class: 'mk' },
+    h('section', { class: 'mk-plan' }, h('h2', {}, 'Co robić'),
+      h('ol', {}, m.plan.map((x) => h('li', {}, x))),
+      h('details', {}, h('summary', {}, 'Dlaczego dwa kierunki naraz?'), h('p', { class: 'small muted' }, m.why_two))),
+    m.tiers.map((t) => h('section', { class: `mk-tier t-${t.id}` },
+      h('div', { class: 'mk-badge', 'aria-hidden': 'true' }, t.id),
+      h('div', { class: 'mk-body' }, h('h2', {}, h('span', { class: 'sr-only' }, `Poziom ${t.id}: `), t.label),
+        h('ul', {}, t.items.map((i) => h('li', {}, h('b', {}, i.name), h('span', { class: 'mk-where mono' }, i.where), h('p', { class: 'small muted' }, i.why))))))),
+    h('details', { class: 'mk-src' }, h('summary', {}, 'Źródła'),
+      h('ul', {}, m.sources.map((s) => h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.title))))),
+    h('p', { class: `small ${old ? 'mk-old' : 'muted'}` }, old ? `Sprawdzone: ${monthLabel(`${m.checked}-01`)}. Pora odświeżyć: rynek mógł się zmienić.`
+      : `Sprawdzone: ${monthLabel(`${m.checked}-01`)}. Następny przegląd: ${monthLabel(`${m.next_check}-01`)}.`));
+}
+
 export async function render(root, params) {
-  const view = params.get('view') === 'mapa' ? 'mapa' : 'lista';
+  const view = ['mapa', 'meta'].includes(params.get('view')) ? params.get('view') : 'lista';
   const [c, mastery] = await Promise.all([GET('/api/course'), view === 'mapa' ? GET('/api/mastery').catch(() => null) : null]);
   const todayId = state.summary.today_id;
   const p = c.pace;
@@ -147,10 +164,11 @@ export async function render(root, params) {
     h('div', { class: 'toolbar cs-toolbar' },
       h('div', { class: 'seg', role: 'tablist', 'aria-label': 'Widok kursu' },
         h('a', { class: view === 'lista' ? 'on' : '', role: 'tab', 'aria-selected': String(view === 'lista'), href: '#/kurs' }, 'Lekcje'),
-        h('a', { class: view === 'mapa' ? 'on' : '', role: 'tab', 'aria-selected': String(view === 'mapa'), href: '#/kurs?view=mapa' }, 'Mapa umiejętności')),
+        h('a', { class: view === 'mapa' ? 'on' : '', role: 'tab', 'aria-selected': String(view === 'mapa'), href: '#/kurs?view=mapa' }, 'Mapa umiejętności'),
+        h('a', { class: view === 'meta' ? 'on' : '', role: 'tab', 'aria-selected': String(view === 'meta'), href: '#/kurs?view=meta', title: 'Co się opłaca umieć na rynku pracy' }, 'Meta')),
       h('span', { class: 'spacer' }),
       h('a', { class: 'btn ghost small', href: '#/plan', title: 'Edytor planu: etapy, tygodnie, dni, kroki i treść lekcji' }, '✏️ Edytuj plan')),
-    view === 'mapa' ? mapView(c, mastery) : listView(c, todayId));
+    view === 'mapa' ? mapView(c, mastery) : view === 'meta' ? marketView(c.market) : listView(c, todayId));
   if (view === 'lista') {
     const now = root.querySelector('.cs-lesson.is-today');
     if (now) setTimeout(() => now.scrollIntoView({ block: 'center' }), 0);

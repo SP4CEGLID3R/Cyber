@@ -108,7 +108,7 @@ export async function render(root) {
     if (!n && !step) return h('span');
     return h('p', { class: 'low-energy small muted' }, h('span', { 'aria-hidden': 'true' }, '🪫 '), 'Słaby dzień? ',
       n ? h('a', { href: `#/powtorka?limit=${n}` }, `Zrób tylko ${n} ${plural(n, 'pytanie', 'pytania', 'pytań')}`)
-        : h('a', { href: lessonHref(t.day.id) }, 'Zrób tylko pierwszy krok lekcji'),
+        : h('a', { href: lessonHref(t.day.id) }, 'Zrób tylko jeden krok lekcji'),
       ' i koniec. Taki dzień też liczy się do serii.');
   }
 

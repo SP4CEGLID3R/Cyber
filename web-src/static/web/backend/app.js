@@ -277,6 +277,7 @@ export class Backend {
       const p = courseMod.pace(A.plan, A.progress, A.now().date());
       out.pace = p;
       out.certs = courseMod.certs(A.plan, A.progress, A.settings, A.now().date(), p);
+      out.market = D.C.META;
       return out;
     });
     add('GET', '/api/day/{day_id}', ([id]) => { const f = findDay(id); if (!f) throw E404('Nie ma takiego dnia'); return A.dayPayload(...f); });

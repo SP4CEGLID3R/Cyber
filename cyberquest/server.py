@@ -273,6 +273,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             p = course_mod.pace(A.plan, A.progress, A.now().date())
             out["pace"] = p
             out["certs"] = course_mod.certs(A.plan, A.progress, A.settings, A.now().date(), p)
+            out["market"] = course_mod.META
             return out
 
     @api.get("/api/day/{day_id}")

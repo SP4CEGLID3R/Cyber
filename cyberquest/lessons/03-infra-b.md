@@ -118,7 +118,7 @@ cel: Masz powtarzalny proces i robisz notatki w trakcie, nie po.
 ### Zapamiętaj
 - Notatki na żywo zamieniają writeup w formalność i ratują na egzaminie (dowody są gotowe).
 - Jedna, powtarzalna metodyka = mniej chaosu i pominięć.
-- To okolice kamienia milowego Security+ (tydz. 30). Jeśli go zdajesz: od ok. tygodnia 28 w piątkowych blokach „Film / luźna nauka” oglądaj Professor Messera i rób pytania próbne. Egzamin jest po angielsku i ma formę testu — liczy się objętość przerobionych pytań.
+- Kamień milowy Security+ wypada w tym tygodniu. Kurs oglądasz w piątki od tygodnia 17, a ostatnie 2 tygodnie przed egzaminem to pytania próbne zamiast filmu.
 ### Zanotuj
 - Twoja metodyka i szablon notatek na żywo.
 - Plan pod Security+ (jeśli podchodzisz): które domeny egzaminu umiesz z kursu, a które dorobić w piątki.

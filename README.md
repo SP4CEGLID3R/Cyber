@@ -264,6 +264,8 @@ w nowe miejsca, więc zakładki w przeglądarce działają dalej.
 - **Kurs** — akordeon etapów i tygodni. Każda lekcja: status (ikona + tekst), typ dnia, czas, pasek kroków,
   a pod nią wcięte „Utrwalenie” ze statusem. Przełącznik **Mapa umiejętności** (sieci, Linux, Windows, web,
   kryptografia, AD, obrona, AI/LLM — przypisanie po tytule tygodnia i treści lekcji, `cyberquest/course.py`).
+  Zakładka **Meta**: co się dziś opłaca umieć na rynku pracy (S/A/B/C), gdzie to jest w planie, źródła i data
+  sprawdzenia. Dane: `META` w `cyberquest/course.py`, do odświeżenia co pół roku.
   Kamienie milowe certyfikatów (Security+ ok. tyg. 30, PNPT ok. tyg. 64) są wpięte między tygodnie.
   „Edytuj plan” otwiera dotychczasowy edytor.
 - **Postęp** — zakładki Przegląd, Czas nauki (wpisy z ręczną korektą), Odznaki (odznaki, poziomy i „Skąd XP”),

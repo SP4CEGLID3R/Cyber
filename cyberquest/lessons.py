@@ -266,6 +266,18 @@ def load_library() -> dict:
 
 # ------------------------------------------------------------------ szablony piątku i niedzieli ----
 
+# Piątkowe 20 minut pod rynek pracy: (od tygodnia, do tygodnia, co robisz, źródło). Jeden zasób naraz, bez dodatkowego czasu.
+FRIDAY_TRACKS = [
+    (5, 16, "logi i SIEM, czyli codzienność analityka SOC. KC7 to gra: szukasz śladów włamania w logach prostymi zapytaniami (KQL)",
+     {"kind": "lab", "title": "KC7 — gra na logach (KQL)", "paid": False, "url": "https://kc7cyber.com/modules"}),
+    (17, 30, "Security+. Oglądasz kolejne krótkie filmy kursu od miejsca, w którym skończyłeś",
+     {"kind": "kurs", "title": "Professor Messer — Security+ SY0-801", "paid": False, "url": "https://www.professormesser.com/sy0-801-certification-course/"}),
+    (31, 44, "tożsamość w chmurze (Microsoft Entra ID). To dalszy ciąg Active Directory, które właśnie poznajesz",
+     {"kind": "kurs", "title": "Microsoft Learn — wprowadzenie do Entra (po polsku)", "paid": False,
+      "url": "https://learn.microsoft.com/pl-pl/training/paths/describe-capabilities-of-microsoft-identity-access/"}),
+]
+
+
 def _friday(week: dict) -> dict:
     concepts = ", ".join(week.get("concepts") or []) or week.get("title", "")
     film = week.get("film")
@@ -279,6 +291,7 @@ def _friday(week: dict) -> dict:
             "Dodaj tagi (np. `#linux`, `#web`) i powiąż notatki z dniami planu, żeby quiz je znalazł.",
         ]},
         {"label": "Quiz", "items": [
+            "Zacznij od „Powtórka tygodnia” (Kurs → ten piątek): pytania z całego tygodnia w aplikacji, od razu widzisz wynik. Jeśli to zajmie cały blok, na dziś wystarczy.",
             "Kliknij „🧠 Quiz” na górze, wklej skopiowany prompt do czatu z AI i odpowiadaj na pytania po jednym, bez zaglądania do notatek.",
             "Przy każdej błędnej albo niepewnej odpowiedzi dopisz do notatki sekcję „❓ Do powtórki” z poprawną odpowiedzią.",
             "Na koniec poproś AI: „Podsumuj moje braki w 3 punktach”. Te 3 punkty wpisz do dziennika.",
@@ -290,6 +303,13 @@ def _friday(week: dict) -> dict:
         ]},
         {"label": "Dziennik", "items": list(DEFAULT_JOURNAL)},
     ]
+    track = next((t for t in FRIDAY_TRACKS if t[0] <= int(week.get("num") or 0) <= t[1]), None)
+    if track:
+        res = track[3]
+        items = d["sections"][2]["items"]
+        items[0] = f"Wolisz dziś film o temacie tygodnia? Też dobrze. {items[0]}"
+        items.insert(0, f"**20 minut pod rynek pracy:** {track[2]}. Otwórz [{res['title']}]({res['url']}) i przerwij, gdy minie czas.")
+        d["resources"].append(dict(res))
     if film:
         d["resources"].append(dict(film))
     d["resources"] += [
@@ -301,6 +321,9 @@ def _friday(week: dict) -> dict:
     d["notes"] = ["Sekcja „❓ Do powtórki” z pytaniami z quizu, na które nie znałeś odpowiedzi.",
                   "3 nowe rzeczy z filmu."]
     return d
+
+
+APPLY_WEEKS = {*range(31, 53), *range(65, 81)}   # jedna aplikacja w niedzielę; 53–64 to tylko PNPT, od 81 są osobne lekcje
 
 
 def _sunday(week: dict, next_week: dict | None) -> dict:
@@ -332,6 +355,11 @@ def _sunday(week: dict, next_week: dict | None) -> dict:
             "Wpisz do kalendarza godziny 7 sesji na przyszły tydzień.",
         ]},
     ]
+    num = int(week.get("num") or 0)
+    if num == 30:
+        d["sections"][5]["items"].insert(0, "Za tydzień zaczynasz aplikować. Zapisz w notatce szkic CV na jedną stronę: 5 umiejętności, 3 linki z portfolio, certyfikat (także „w trakcie”).")
+    elif num in APPLY_WEEKS:
+        d["sections"][5]["items"].insert(0, "Wyślij jedną aplikację: SOC L1 albo junior pentester. Nic nie pasuje? Zapisz jedno wymaganie, które powtarza się w ogłoszeniach. Oferty: Kurs → Meta.")
     d["resources"] = [
         {"kind": "docs", "title": "Markdown na GitHubie", "paid": False,
          "url": "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"},
@@ -392,9 +420,16 @@ def default_lesson(week_num: int, week_title: str, weekday: str) -> dict | None:
     return _fill_defaults(lesson)
 
 
+SPILL_NOTE = "**Dalsza część.** Masz siłę? Idź dalej. Jeśli nie, na dziś wystarczy, a resztę dokończ w sobotę."
+
+
 def match_sections(lesson: dict, steps: list[dict]) -> dict[str, list[str]]:
-    """Przypisuje sekcje lekcji do kroków dnia. Zwraca {id_kroku: [punkty]}."""
+    """Przypisuje sekcje lekcji do kroków dnia. Zwraca {id_kroku: [punkty]}.
+
+    Blok bez własnego kroku (np. „Blok 3” w dniu z dwoma blokami) trafia na koniec ostatniego bloku."""
     out: dict[str, list[str]] = {}
+    last_block = None
+    spilled = False
     for sec in lesson.get("sections", []):
         label = _norm(sec["label"])
         target = None
@@ -412,6 +447,13 @@ def match_sections(lesson: dict, steps: list[dict]) -> dict[str, list[str]]:
                     break
         if target is not None:
             out.setdefault(target["id"], []).extend(sec["items"])
+            if label.startswith("blok"):
+                last_block = target["id"]
+        elif label.startswith("blok") and last_block is not None:
+            if not spilled:
+                out[last_block].append(SPILL_NOTE)
+                spilled = True
+            out[last_block].extend(sec["items"])
     return out
 
 

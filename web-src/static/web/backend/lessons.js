@@ -121,8 +121,12 @@ export function defaultLesson(weekNum, weekTitle, weekday) {
   return day ? deepcopy(day) : null;
 }
 
+const SPILL_NOTE = '**Dalsza część.** Masz siłę? Idź dalej. Jeśli nie, na dziś wystarczy, a resztę dokończ w sobotę.';
+
+// Blok bez własnego kroku (np. „Blok 3” w dniu z dwoma blokami) trafia na koniec ostatniego bloku.
 export function matchSections(lesson, steps) {
   const out = {};
+  let lastBlock = null, spilled = false;
   for (const sec of lesson.sections || []) {
     const label = norm(sec.label);
     let target = null;
@@ -136,7 +140,13 @@ export function matchSections(lesson, steps) {
         if (norm(st.text || '').startsWith(label)) { target = st; break; }
       }
     }
-    if (target !== null) (out[target.id] = out[target.id] || []).push(...sec.items);
+    if (target !== null) {
+      (out[target.id] = out[target.id] || []).push(...sec.items);
+      if (label.startsWith('blok')) lastBlock = target.id;
+    } else if (label.startsWith('blok') && lastBlock !== null) {
+      if (!spilled) { out[lastBlock].push(SPILL_NOTE); spilled = true; }
+      out[lastBlock].push(...sec.items);
+    }
   }
   return out;
 }

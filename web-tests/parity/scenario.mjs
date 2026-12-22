@@ -9,7 +9,7 @@ const N = (path, content) => ({ note: path, content });
 const read = [
   G('/api/ping'), G('/api/summary'), G('/api/meta'), G('/api/today'), G('/api/course'),
   G('/api/day/t0-d1', { a0: 'day.steps.0.id', a1: 'day.steps.1.id', a2: 'day.steps.2.id', a3: 'day.steps.3.id', a4: 'day.steps.4.id', a5: 'day.steps.5.id' }),
-  G('/api/day/t1-pon'), G('/api/day/t5-sob'), G('/api/day/t30-pt'), G('/api/day/ai66-ndz'), G('/api/day/nope'),
+  G('/api/day/t1-pon'), G('/api/day/t5-sob'), G('/api/day/t30-pt'), G('/api/day/t30-wt'), G('/api/day/t30-ndz'), G('/api/day/t31-ndz'), G('/api/day/t5-pt'), G('/api/day/t17-pt'), G('/api/day/ai66-ndz'), G('/api/day/nope'),
   G('/api/plan'), G('/api/hints?day_type=lab&topic=Linux%20nawigacja%20i%20pliki'), G('/api/hints?day_type=notatki&topic=x'),
   { ...G('/api/plan/template-week?num=99&topic=Nowy'), normIds: true }, { ...G('/api/plan/template-day?weekday=sob&type=maszyna&topic=AD'), normIds: true },
   G('/api/plan/template-day?type=zly'),
@@ -92,6 +92,9 @@ const mutate = [
   P('/api/import/json', { data: '{"num": 4, "title": "J", "days": [{"weekday": "wtorek", "steps": ["Blok 1 (20 min)", {"text": "Dziennik", "minutes": "5", "done": true}]}]}', apply: true }),
   P('/api/import/json', { data: '{zly' }), P('/api/import/json', { data: [] }), P('/api/import/json', { data: { weeks: [{ title: 'bez num' }] } }),
   G('/api/day/t3-pon'), G('/api/course'), G('/api/summary'), G('/api/export/markdown'),
+  // powrót po przerwie: powitanie, potem runda 15 ocen → główną kartą przestają być powtórki, choć zaległe zostały
+  T('2027-02-20T18:00:00+01:00'), G('/api/today'), G('/api/reviews'),
+  ...Array.from({ length: 15 }, () => P('/api/reviews/{q0}', { rating: 3 })), G('/api/today'), G('/api/summary'),
   P('/api/import/json', { data: { stages: [{ id: 'e0', num: 0, title: 'Mini', weeks: [{ id: 'w1', num: 1, title: 'Linux nawigacja i pliki', days: [{ id: 'd1', weekday: 'pon', type: 'lab', steps: [{ id: 's1', text: 'Blok 1', minutes: '7.0' }] }] }] }] }, apply: false }),
   P('/api/import/json', { data: { stages: [{ id: 'e0', num: 0, title: 'Mini', weeks: [{ id: 'w1', num: 1, title: 'Linux nawigacja i pliki', days: [{ id: 'd1', weekday: 'pon', type: 'lab', steps: [{ id: 's1', text: 'Blok 1', minutes: 7 }, { text: 'bez id' }] }] }] }] }, apply: true }),
   G('/api/summary'), G('/api/today'), G('/api/course'), G('/api/mastery'), G('/api/stats'), G('/api/plan'), G('/api/export/json'),
