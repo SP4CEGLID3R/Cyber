@@ -302,6 +302,14 @@ cel: Panujesz nad wieloma shellami, tunelami i poświadczeniami naraz.
 - Chaos shelli zabija więcej czasu niż trudność techniczna — porządek to przewaga.
 ### Zanotuj
 - Twój system zarządzania wieloma dostępami.
+### Pytania
+- zamknięte: Masz otwarte dostępy do pięciu hostów naraz. Co najbardziej oszczędza czas?
+  - Jedno nazwane okno `tmux` na host i jeden plik z danymi *
+  - Jedno wspólne okno, żeby widzieć wszystko naraz
+  - Zapamiętanie, który terminal należy do którego hosta
+  - Zamykanie dostępu po każdej wykonanej komendzie
+  - wyjaśnienie: Porządek zmniejsza liczbę rzeczy, które trzymasz w głowie. Te same zapiski trafią potem do raportu.
+  - po: Blok 1
 
 ## Wt: Trudna maszyna/sieć (1)
 cel: Przechodzisz trudniejszy cel, trenując cierpliwość i metodę.

@@ -209,6 +209,14 @@ cel: Tworzysz pełny model zagrożeń dla swojego czatbota/RAG/agenta.
 - Model zagrożeń kieruje testami: wiesz, czego szukać, zanim zaczniesz atakować.
 ### Zanotuj
 - Model zagrożeń Twojej aplikacji + rekomendacje.
+### Pytania
+- zamknięte: Kiedy robisz model zagrożeń aplikacji?
+  - Przed testem, żeby wiedzieć, czego szukać *
+  - Po teście, żeby uporządkować znaleziska
+  - Po wdrożeniu poprawek, dla dokumentacji
+  - Tylko wtedy, gdy klient zapłaci dodatkowo
+  - wyjaśnienie: Model pokazuje, które ryzyka są realne przy tej konfiguracji. Bez niego testujesz na oślep.
+  - po: Blok 1
 
 ## Sob: Gandalf dalej + synteza
 cel: Postępujesz w Gandalfie i spinasz tydzień w notatkę.

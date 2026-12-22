@@ -341,6 +341,14 @@ cel: Przeglądasz wszystko i wybierasz najlepsze prace.
 - Rekruter patrzy 30 sekund — pokaż 6 najlepszych rzeczy, nie wszystko.
 ### Zanotuj
 - Twoje „top 6” prac.
+### Pytania
+- zamknięte: Masz 20 rzeczy w portfolio. Ile pokazujesz rekruterowi na początku?
+  - Około sześciu najlepszych *
+  - Wszystkie, od najnowszej do najstarszej
+  - Jedną, żeby nie rozpraszać uwagi
+  - Wszystkie, pogrupowane według użytych narzędzi
+  - wyjaśnienie: Rekruter patrzy kilkadziesiąt sekund. Słaby element obniża ocenę całości.
+  - po: Blok 1
 
 ## Wt: Strona-wizytówka
 cel: Masz jedną stronę zbierającą kim jesteś i co potrafisz.
@@ -504,6 +512,10 @@ cel: Analizujesz skuteczność i poprawiasz podejście.
 - Aplikowanie to proces iteracyjny — analizuj odpowiedzi i poprawiaj materiały.
 ### Zanotuj
 - Wnioski z tygodnia aplikacji.
+### Pytania
+- otwarte: Dziesięć wysłanych aplikacji i zero odpowiedzi. Co sprawdzasz?
+  - odpowiedź: Czy CV pasuje do tych ofert, czy najważniejsze rzeczy są na górze i czy linki działają. Zmieniam jedną rzecz naraz i porównuję wyniki w trackerze.
+  - po: Blok 1
 
 # Tydzień 82: Aplikowanie i rozmowy (2) — przygotowanie do rozmów
 pojęcia: rodzaje rozmów (HR, techniczna, praktyczna), typowe pytania, STAR, pytania techniczne, zadania praktyczne, autoprezentacja
@@ -727,6 +739,10 @@ cel: Przygotowujesz się pod konkretne firmy.
 - Research firmy pokazuje zaangażowanie i pozwala dopasować przekaz.
 ### Zanotuj
 - Notatki o firmach + pytania.
+### Pytania
+- otwarte: Czego dowiadujesz się o firmie przed rozmową?
+  - odpowiedź: Czym się zajmuje i komu to sprzedaje, jakiej technologii używa, co się u niej ostatnio działo i który mój projekt najlepiej do tego pasuje.
+  - po: Blok 1
 
 ## Wt: Rozmowa techniczna — powtórka celowana
 cel: Szlifujesz tematy pod konkretną rozmowę.
@@ -936,6 +952,14 @@ cel: Oceniasz oferty racjonalnie.
 - Oceniaj ofertę całościowo — pierwsza praca ma uczyć i otwierać drzwi.
 ### Zanotuj
 - Analiza ofert lub plan dalszego aplikowania.
+### Pytania
+- zamknięte: Masz dwie oferty juniorskie: A płaci 10% więcej, B daje opiekuna i różne projekty. Co zwykle lepiej wybrać na start?
+  - B, bo szybciej się nauczysz *
+  - A, bo pierwsza pensja decyduje o następnych
+  - A, bo opiekuna i tak nie da się sprawdzić
+  - Żadną, dopóki obie firmy nie podniosą stawek
+  - wyjaśnienie: Po roku nauki pod okiem doświadczonej osoby łatwiej o podwyżkę niż po roku bez wsparcia. Twoje priorytety mogą być inne, byle świadome.
+  - po: Blok 1
 
 ## Śr: Przygotowanie do pracy / forma
 cel: Przygotowujesz się do onboardingu albo utrzymujesz pęd.
@@ -968,6 +992,10 @@ cel: Masz plan rozwoju na nową rolę albo dalszą naukę.
 - Nauka nie kończy się na pierwszej pracy — plan rozwoju utrzymuje kierunek.
 ### Zanotuj
 - Plan 90 dni / rozwoju.
+### Pytania
+- otwarte: Co planujesz na pierwsze 90 dni w nowej pracy?
+  - odpowiedź: Najpierw poznać ludzi, systemy i zasady, potem samodzielnie dowieźć jedną małą rzecz, a na koniec poprosić o informację zwrotną i ustalić dalsze cele.
+  - po: Blok 1
 
 ## Sob: Przegląd i kontynuacja
 cel: Podsumowujesz i planujesz dalej.
@@ -1041,6 +1069,14 @@ cel: Masz mapę certyfikatów po PNPT.
 - Po pierwszej pracy certy często finansuje pracodawca — planuj z tym.
 ### Zanotuj
 - Plan certyfikatów.
+### Pytania
+- zamknięte: Kiedy najlepiej podejść do drogiego certyfikatu, np. OSCP?
+  - Po pierwszej pracy, gdy może zapłacić firma *
+  - Przed pierwszą aplikacją, bo bez niego nikt nie odpisze
+  - Zaraz po PNPT, zanim cokolwiek zapomnisz
+  - Nigdy, bo certyfikaty nie mają znaczenia
+  - wyjaśnienie: Wiele firm finansuje szkolenia. Zapytaj o budżet szkoleniowy już na rozmowie o ofercie.
+  - po: Blok 2
 
 ## Czw: Mentoring i społeczność
 cel: Dajesz i bierzesz od społeczności.

@@ -389,6 +389,14 @@ cel: Ułatwiasz sobie resetowanie i konfigurowanie labu.
 - BadBlood/GOAD szybko zapełniają domenę realistycznymi obiektami.
 ### Zanotuj
 - Skrypty konfiguracyjne labu.
+### Pytania
+- zamknięte: Dlaczego konfigurujesz lab skryptem, skoro masz snapshoty?
+  - Skrypt odtworzy lab także na innym komputerze *
+  - Snapshot działa tylko przez 30 dni
+  - Skrypt szyfruje hasła kont w laboratorium
+  - Snapshot nie obejmuje ustawień kontrolera domeny
+  - wyjaśnienie: Snapshot żyje razem z plikami maszyny. Skrypt w repo przetrwa awarię dysku i pokazuje, co dokładnie jest w labie.
+  - po: Blok 1
 
 ## Sob: Scenariusz zaawansowany end-to-end
 cel: Przechodzisz trudny scenariusz na własnym labie i piszesz raport.
@@ -606,6 +614,10 @@ cel: Lab jest gotowy, udokumentowany i zarchiwizowany.
 - Zarchiwizowany, odtwarzalny lab to trwała inwestycja — wrócisz do niego, ucząc się nowych technik.
 ### Zanotuj
 - Gdzie jest backup labu i jak go odtworzyć.
+### Pytania
+- otwarte: Skąd wiesz, że backup laboratorium naprawdę działa?
+  - odpowiedź: Bo go odtworzyłem: postawiłem lab z kopii albo ze skryptów i sprawdziłem logowanie do domeny. Kopia, której nikt nie odtworzył, to tylko nadzieja.
+  - po: Blok 1
 
 ## Wt: Kompletne portfolio AD
 cel: Masz spójny zestaw materiałów AD gotowy do pokazania.

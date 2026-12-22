@@ -25,6 +25,17 @@ cel: Kupujesz voucher PNPT i zaczynasz kurs Practical Ethical Hacking od fundame
 ### Zanotuj
 - Fazy testu i rodzaje (black/grey/white box).
 - Data zakupu vouchera i ostateczny termin egzaminu.
+### Pytania
+- zamknięte: Dostajesz od klienta konto zwykłego użytkownika i ogólny schemat sieci. Jaki to rodzaj testu?
+  - Grey box *
+  - Black box
+  - White box
+  - Red box
+  - wyjaśnienie: Black box = bez informacji, white box = pełna wiedza (np. kod i konfiguracja), grey box = coś pomiędzy.
+  - po: Blok 1
+- otwarte: Co ustalają zasady zaangażowania (RoE)?
+  - odpowiedź: Co wolno testować, jakimi metodami i kiedy, czego nie wolno robić, do kogo dzwonić w razie problemu i jak przekazać wyniki.
+  - po: Blok 2
 
 ## Wt: Rekonesans (Information Gathering) w kursie
 cel: Powtarzasz i formalizujesz rekonesans według kursu PEH.
@@ -138,6 +149,13 @@ cel: Powtarzasz powłoki i transfer plików w formacie egzaminu.
 - „Cleaning Up” to część zawodu: po teście usuwasz to, co zostawiłeś, i zapisujesz to w raporcie.
 ### Zanotuj
 - Zebrana ściąga powłok i transferu.
+### Pytania
+- zamknięte: Test się skończył, a na serwerze klienta zostały Twoje pliki i konto testowe. Co robisz?
+  - Usuwam je i zapisuję to w raporcie *
+  - Zostawiam je na wypadek ponownego testu
+  - Usuwam je i nie wspominam o tym klientowi
+  - Zostawiam je, bo klient sam robi porządki po teście
+  - wyjaśnienie: Pozostawione konto to nowa dziura. Klient musi też wiedzieć, co zmieniono w jego systemach.
 
 ## Śr: Kurs Linux Privilege Escalation
 cel: Odświeżasz Linux privesc według kursu z pakietu PNPT.
@@ -305,6 +323,14 @@ cel: Znasz pełną strukturę profesjonalnego raportu.
 - Streszczenie zarządcze pisz językiem biznesu, nie technicznym.
 ### Zanotuj
 - Pełna struktura raportu.
+### Pytania
+- zamknięte: Kto przede wszystkim czyta streszczenie zarządcze?
+  - Osoba, która decyduje o budżecie i ryzyku *
+  - Administrator, który wdroży poprawki na serwerach
+  - Programista, który odtworzy każdy błąd
+  - Drugi pentester, który powtórzy test
+  - wyjaśnienie: Dlatego opisujesz w nim ryzyko, skutki i koszt, a nie nazwy narzędzi.
+  - po: Blok 1
 
 ## Wt: SysReptor — konfiguracja
 cel: Masz działające narzędzie do raportów z gotowym szablonem.
@@ -339,6 +365,17 @@ cel: Piszesz znalezisko, które reviewer odtworzy i zrozumie.
 - Dobre znalezisko = reviewer odtwarza je w 5 minut z samego opisu.
 ### Zanotuj
 - 3 znaleziska w pełnym formacie.
+### Pytania
+- otwarte: Jak sprawdzisz, że opis znaleziska jest dobry?
+  - odpowiedź: Osoba, która nie widziała testu, odtworzy błąd w kilka minut, korzystając tylko z mojego opisu.
+  - po: Blok 1
+- zamknięte: Podczas egzaminu PNPT AI pomogło poprawić tekst raportu. Co robisz?
+  - Opisuję to w raporcie *
+  - Nic, bo to tylko poprawki językowe
+  - Usuwam poprawki i piszę raport od nowa
+  - Mówię o tym dopiero, gdy ktoś zapyta
+  - wyjaśnienie: PNPT wymaga informacji o użyciu AI. Przemilczenie może kosztować zaliczenie.
+  - po: Blok 2
 
 ## Czw: Maszyna + raport end-to-end
 cel: Przechodzisz maszynę i od razu piszesz z niej raport w formacie PNPT.
@@ -398,6 +435,13 @@ cel: Przechodzisz pierwszą połowę kursu OSINT i traktujesz zadania jak mini-e
 - Każde znalezisko OSINT ma źródło i datę — inaczej nie da się go użyć w raporcie.
 ### Zanotuj
 - Wynik i wnioski z części 1 kursu OSINT.
+### Pytania
+- zamknięte: Co musi mieć każde znalezisko OSINT, żeby trafiło do raportu?
+  - Źródło i datę *
+  - Co najmniej dwa zrzuty ekranu
+  - Zgodę osoby, której dotyczy wpis
+  - Ocenę CVSS i numer CVE
+  - wyjaśnienie: Strony się zmieniają i znikają. Bez źródła i daty nikt tego nie sprawdzi.
 
 ## Wt: OSINT Fundamentals — część 2 i raport OSINT
 cel: Kończysz kurs OSINT i piszesz krótki raport OSINT.
@@ -431,6 +475,14 @@ cel: Znasz przebieg zewnętrznego pentestu od zakresu do omówienia z klientem.
 - Ataki na logowanie wykonujesz tylko w zakresie i w ustalonym oknie — w prawdziwej firmie blokada kont to incydent.
 ### Zanotuj
 - Checklista zewnętrznego pentestu.
+### Pytania
+- zamknięte: Dlaczego przed testem logowania pytasz klienta o politykę blokady kont?
+  - Zablokowanie kont zatrzyma pracę w firmie *
+  - Bez niej nie da się poznać adresów e-mail
+  - Od niej zależy ocena CVSS całego raportu
+  - Klient musi najpierw wyłączyć blokadę na czas testu
+  - wyjaśnienie: Zablokowani pracownicy to prawdziwy incydent. Dlatego uzgadniasz też okno czasowe i kontakt awaryjny.
+  - po: Blok 1
 
 ## Czw: Powtórka słabych punktów z kursów
 cel: Łatasz luki ujawnione przez kursy i ćwiczenia.
@@ -505,6 +557,14 @@ cel: Rozumiesz format, czas i wymagania egzaminu PNPT.
 - 5 + 2 dni to tydzień kalendarzowy: zaplanuj go jak urlop od innych obowiązków.
 ### Zanotuj
 - Format egzaminu, termin, data ważności vouchera.
+### Pytania
+- zamknięte: Ile czasu daje PNPT?
+  - 5 dni na test i 2 dni na raport *
+  - 24 godziny na test i 24 godziny na raport
+  - 7 dni na test, a raport jest nieobowiązkowy
+  - 2 dni na test i 5 dni na raport
+  - wyjaśnienie: Po oddaniu raportu jest jeszcze 15-minutowe omówienie na żywo.
+  - po: Blok 1
 
 ## Śr: Powtórka obszaru najtrudniejszego
 cel: Zaczynasz ukierunkowane powtórki przed egzaminem.
@@ -706,6 +766,10 @@ cel: Piszesz raport z kilku celów jako spójną całość.
 - Raport wielohostowy wymaga jasnego diagramu i spójnej narracji ataku.
 ### Zanotuj
 - Raport wielohostowy.
+### Pytania
+- otwarte: Po co w raporcie z wielu hostów diagram ścieżki?
+  - odpowiedź: Czytelnik widzi od razu, jak jeden błąd prowadził do następnego. Bez diagramu dostaje listę osobnych usterek i nie rozumie, które przerwanie łańcucha da najwięcej.
+  - po: Blok 2
 
 ## Sob: Pełna symulacja mini
 cel: Robisz skróconą symulację egzaminu.
@@ -762,6 +826,14 @@ cel: Masz wszystko w jednym miejscu, gotowe na dzień egzaminu.
 - Pakiet startowy + snapshot Kali = zero straconego czasu na konfigurację w dniu egzaminu.
 ### Zanotuj
 - Zawartość pakietu startowego.
+### Pytania
+- zamknięte: Kiedy sprawdzasz, czy pakiet startowy działa?
+  - Kilka dni wcześniej, na czystym snapshocie *
+  - W pierwszej godzinie egzaminu, gdy masz jeszcze siłę
+  - Wieczorem przed startem, na używanej na co dzień maszynie
+  - Dopiero wtedy, gdy jakieś narzędzie zawiedzie
+  - wyjaśnienie: Czysty snapshot pokaże brakujące pakiety, a kilka dni zapasu pozwoli je spokojnie doinstalować.
+  - po: Blok 1
 
 ## Śr: Plan dnia egzaminu
 cel: Masz rozpisany plan godzinowy i zasady na egzamin.
@@ -778,6 +850,10 @@ cel: Masz rozpisany plan godzinowy i zasady na egzamin.
 - Plan godzinowy + zasady „gdy utknę” to Twój autopilot pod presją.
 ### Zanotuj
 - Plan dnia egzaminu.
+### Pytania
+- otwarte: Co jest na Twojej liście „gdy utknę”?
+  - odpowiedź: Przerwa, powrót do enumeracji, sprawdzenie czasu i DNS (przy domenie), a potem zmiana celu. Lista powstaje przed egzaminem, bo w stresie trudno ją wymyślić.
+  - po: Blok 2
 
 ## Czw: Ostatnia maszyna na czas
 cel: Ostatni trening przed egzaminem.
@@ -867,6 +943,13 @@ cel: Przechodzisz przez AD do kontrolera domeny i zaczynasz raport.
 - Dostęp do środowiska kończy się z dniem 5 — dowody zbierasz wcześniej, nie podczas pisania raportu.
 ### Zanotuj
 - Status raportu egzaminacyjnego.
+### Pytania
+- zamknięte: Kiedy zbierasz dowody na egzaminie PNPT?
+  - W trakcie testu, od razu po każdym kroku *
+  - W pierwszym dniu przeznaczonym na raport
+  - Po przejęciu ostatniego hosta, wszystkie naraz
+  - Tylko wtedy, gdy krok wydaje się ważny
+  - wyjaśnienie: Dostęp do środowiska kończy się razem z 5. dniem. Podczas pisania raportu niczego już nie odtworzysz.
 
 ## Czw: Raport (2 dni) i oddanie
 cel: Kończysz raport, oddajesz go i domykasz formalności.
@@ -981,6 +1064,13 @@ cel: Podchodzisz do retake lub zaczynasz dokumentować sukces.
 - Nie publikuj poufnych treści egzaminu — pisz o procesie i wnioskach, nie o celach.
 ### Zanotuj
 - Status retake/dokumentacji.
+### Pytania
+- zamknięte: Piszesz na blogu o zdanym egzaminie. Co możesz opisać?
+  - Swój plan nauki i wnioski *
+  - Adresy i nazwy hostów z egzaminu
+  - Kolejność celów, bez podawania haseł
+  - Zrzuty ekranu z zamazaną flagą egzaminu
+  - wyjaśnienie: Treść egzaminu jest poufna, także we fragmentach. Złamanie zasad może kosztować certyfikat.
 
 ## Sob: Domknięcie formalności
 cel: Masz uporządkowane materiały i jasny status certyfikatu.

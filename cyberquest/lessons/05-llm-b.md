@@ -200,6 +200,14 @@ cel: Skanujesz model garakiem i czytasz raport.
 - Probe = atak, detector = ocena sukcesu; wynik to lista hipotez do potwierdzenia.
 ### Zanotuj
 - Jak uruchomić garak + struktura raportu.
+### Pytania
+- zamknięte: W garak jest probe i detector. Za co odpowiada detector?
+  - Ocenia, czy próba się powiodła *
+  - Wysyła do modelu kolejne próby
+  - Blokuje niebezpieczne odpowiedzi modelu
+  - Wybiera model, który będzie testowany
+  - wyjaśnienie: Probe wysyła próbę, a detector ocenia odpowiedź. Detector może się mylić, więc wynik sprawdzasz ręcznie.
+  - po: Blok 1
 
 ## Wt: Interpretacja i potwierdzanie wyników garak
 cel: Oddzielasz realne podatności od szumu.
@@ -233,6 +241,14 @@ cel: Konfigurujesz promptfoo do testowania własnej aplikacji LLM.
 - To narzędzie nadaje się do CI — regresja bezpieczeństwa przy każdej zmianie promptu.
 ### Zanotuj
 - Konfiguracja promptfoo + wyniki red team.
+### Pytania
+- zamknięte: Czym promptfoo różni się od garak?
+  - Testuje Twoją aplikację, a nie sam model *
+  - Działa tylko z płatnymi modelami w chmurze
+  - Trenuje model na podstawie nieudanych testów
+  - Sprawdza wyłącznie szybkość odpowiedzi modelu
+  - wyjaśnienie: garak skanuje model. promptfoo sprawdza całość z Twoim promptem i danymi i dobrze pasuje do CI.
+  - po: Blok 1
 
 ## Czw: PyRIT — kampanie red team
 cel: Poznajesz framework Microsoftu do automatycznego red teamu AI.
@@ -292,6 +308,14 @@ cel: Piszesz testy dopasowane do konkretnej aplikacji.
 - Każda naprawiona podatność zasługuje na test regresji.
 ### Zanotuj
 - Twoje asercje i przypadki regresji.
+### Pytania
+- zamknięte: Podatność w aplikacji LLM jest naprawiona. Co jeszcze dodajesz?
+  - Test regresji, który pilnuje tej poprawki *
+  - Wpis w systemie promptów, że błąd nie istnieje
+  - Większy model, żeby błąd nie wrócił
+  - Nic, bo naprawiony błąd już nie wróci
+  - wyjaśnienie: Każda zmiana promptu albo modelu może przywrócić stary błąd. Test wyłapie to od razu.
+  - po: Blok 2
 
 ## Wt: Własny probe/detektor w garak
 cel: Rozszerzasz garak o własny test.
@@ -340,6 +364,10 @@ cel: Mierzysz postęp bezpieczeństwa aplikacji w czasie.
 - Metryki zamieniają „przetestowałem” w „pokazuję trend i priorytety” — język decydentów.
 ### Zanotuj
 - Zestaw metryk + przykładowy raport.
+### Pytania
+- otwarte: Jakie dwie–trzy metryki pokażesz zespołowi, żeby było widać postęp?
+  - odpowiedź: Odsetek zaliczonych testów, liczbę podatności w każdej kategorii i trend, czyli zmianę od poprzedniego raportu.
+  - po: Blok 1
 
 ## Sob: Domknięcie automatyzacji
 cel: Masz kompletny, udokumentowany warsztat automatyzacji.
@@ -397,6 +425,14 @@ cel: Znasz platformy i zasady polowania na podatności AI.
 - Zakres i zasady czytasz PRZED testem — także tutaj.
 ### Zanotuj
 - Lista programów AI + zasady.
+### Pytania
+- zamknięte: Czym zajmuje się platforma huntr?
+  - Podatnościami w projektach i bibliotekach AI/ML *
+  - Sprzedażą gotowych modeli językowych dla firm
+  - Certyfikacją specjalistów od bezpieczeństwa AI
+  - Konkursami na najlepszy prompt do obrazów
+  - wyjaśnienie: To program bug bounty dla otwartego oprogramowania AI. Zakres i zasady czytasz tak samo jak wszędzie.
+  - po: Blok 1
 
 ## Śr: Polowanie na podatności bibliotek AI/ML (huntr)
 cel: Szukasz podatności w otwartym oprogramowaniu AI/ML.

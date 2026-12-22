@@ -20,6 +20,21 @@ cel: Zbierasz informacje o celu bez wysyłania do niego ruchu (pasywnie).
 - Zakres programu to granica prawna: poza nim nie wysyłasz ani jednego żądania.
 ### Zanotuj
 - Lista źródeł pasywnego recon.
+### Pytania
+- zamknięte: Zakres programu to `*.example.com`. Znajdujesz ciekawy host `example-sklep.com` tej samej firmy. Co robisz?
+  - Nie wysyłam tam żadnego żądania *
+  - Testuję, bo to ta sama firma
+  - Testuję tylko lekkim skanem portów
+  - Testuję i dopisuję to w zgłoszeniu
+  - wyjaśnienie: Zgoda obejmuje wyłącznie zakres. Ten sam właściciel jej nie rozszerza. Możesz najwyżej zapytać program.
+  - po: Blok 1
+- zamknięte: Które źródło nie wysyła żadnego ruchu do celu?
+  - Logi certyfikatów w `crt.sh` *
+  - Skan portów programem nmap
+  - Wejście na stronę celu w przeglądarce
+  - Pobranie `robots.txt` z serwera celu
+  - wyjaśnienie: `crt.sh` pyta publiczną bazę certyfikatów. Pozostałe trzy zostawiają ślad w logach celu, więc są aktywne.
+  - po: Blok 2
 
 ## Wt: Enumeracja subdomen i żywych hostów
 cel: Budujesz listę subdomen w zakresie i sprawdzasz, które żyją.
@@ -56,6 +71,13 @@ cel: Automatyzujesz cały rekonesans w jeden powtarzalny skrypt.
 - Zawsze ograniczaj tempo i trzymaj się zakresu, żeby nie zrobić nieumyślnego DoS.
 ### Zanotuj
 - Kod `recon-web.sh` i schemat pipeline.
+### Pytania
+- zamknięte: Po co skrypt rekonesansu ma ograniczenie tempa?
+  - Żeby nie przeciążyć serwerów celu *
+  - Żeby wyniki były posortowane alfabetycznie
+  - Żeby nie płacić za ruch w chmurze programu
+  - Żeby ominąć konieczność czytania zakresu
+  - wyjaśnienie: Zbyt szybki skan może wyłączyć usługę. Większość programów wprost zabrania takich skutków.
 
 ## Czw: Fingerprinting i szukanie znanych podatności
 cel: Rozpoznajesz technologie i wersje oraz łączysz je ze znanymi lukami.
@@ -74,6 +96,14 @@ cel: Rozpoznajesz technologie i wersje oraz łączysz je ze znanymi lukami.
 - Wynik nuclei to lista hipotez — potwierdzasz ręcznie, nie zgłaszasz na ślepo.
 ### Zanotuj
 - Jak przejść od wersji oprogramowania do CVE i PoC.
+### Pytania
+- zamknięte: Skaner szablonów pokazuje „critical”. Co robisz przed zgłoszeniem?
+  - Potwierdzam ręcznie, że problem istnieje *
+  - Zgłaszam od razu, żeby wyprzedzić innych
+  - Uruchamiam ten sam skan jeszcze trzy razy
+  - Wklejam wynik skanera i proszę firmę o sprawdzenie
+  - wyjaśnienie: Wynik skanera to hipoteza. Niepotwierdzone zgłoszenia są zamykane i psują reputację na platformie.
+  - po: Blok 2
 
 ## Sob: Sesja polowania z pełnym recon
 cel: Łączysz recon i testowanie w jednej realnej, legalnej sesji.
@@ -153,6 +183,14 @@ cel: Ustawiasz monitoring celu, by łapać zmiany (nowe subdomeny, nowe pliki).
 - Automatyzacja musi szanować tempo i zakres programu.
 ### Zanotuj
 - Schemat monitoringu z porównaniem diff.
+### Pytania
+- zamknięte: Monitoring pokazuje subdomenę, której wczoraj nie było. Dlaczego to cenna informacja?
+  - Mało kto zdążył ją sprawdzić *
+  - Nowe subdomeny są zawsze poza zakresem
+  - Nowe subdomeny nie mają jeszcze certyfikatu
+  - Program płaci za samo znalezienie nowej subdomeny
+  - wyjaśnienie: Przewaga jest czasowa. Nadal sprawdzasz, czy host mieści się w zakresie.
+  - po: Blok 1
 
 ## Czw: Triaging, duplikaty i jakość zgłoszeń
 cel: Rozumiesz, jak programy oceniają zgłoszenia i jak unikać odrzuceń.
@@ -171,6 +209,17 @@ cel: Rozumiesz, jak programy oceniają zgłoszenia i jak unikać odrzuceń.
 - Duplikaty są normą na popularnych celach — głębszy recon daje unikalne znaleziska.
 ### Zanotuj
 - Checklista jakości zgłoszenia.
+### Pytania
+- otwarte: Z czego składa się dobre zgłoszenie?
+  - odpowiedź: Jasny tytuł, kroki odtworzenia, dowód wpływu i nic ponadto. Osoba po drugiej stronie ma to powtórzyć bez dopytywania.
+  - po: Blok 1
+- zamknięte: Zgłoszenie wraca ze statusem „duplicate”. Co to znaczy?
+  - Ktoś zgłosił ten sam błąd wcześniej *
+  - Zgłoszenie zostało wysłane dwa razy przez pomyłkę
+  - Błąd nie jest problemem bezpieczeństwa
+  - Firma już naprawiła błąd i zamyka cały program
+  - wyjaśnienie: To normalne na popularnych celach. Brak wpływu na bezpieczeństwo ma inny status: „informational”.
+  - po: Blok 2
 
 ## Sob: Pierwsze zgłoszenie albo pełny writeup
 cel: Składasz wszystko: recon, znalezisko i profesjonalne zgłoszenie.
