@@ -97,7 +97,7 @@ async function check(user) {
 async function start(user) {
   gate(who(user), h('p', { role: 'status' }, 'Wczytuję dane z konta…'));
   const store = createStore(fs, db, user.uid);
-  const sync = createSync(fs, db, user.uid, store, { onStatus: showSync, onExternalChange: externalChange });
+  const sync = createSync(fs, db, user.uid, store, { onStatus: showSync, onRemote: remoteChange });
   let loaded;
   try {
     const [{ loadData }, data] = await Promise.all([import('./backend/data.js'), sync.load()]);
@@ -108,9 +108,10 @@ async function start(user) {
   const notes = new NotesFS(sync.notesSink);
   notes.maxChars = NOTE_MAX_CHARS;
   notes.load(loaded.notes, loaded.dirs);
-  globalThis.CQ_BACKEND = new Backend({ files: loaded.files, notes, persist: sync.persistFile, platform: 'web' });
+  const backend = new Backend({ files: loaded.files, notes, persist: sync.persistFile, platform: 'web' });
+  globalThis.CQ_BACKEND = backend;
   globalThis.CQ_WEB = { user, emulator: EMULATOR, logout: () => fullLogout(sync), sync };
-  sync.watch();
+  sync.watch({ text: (n) => backend.text(n), replace: (n, d) => backend.replace(n, d), notes });
   // Zamykanie / chowanie karty: wyślij od razu to, co czeka na zapis (trafia do lokalnej kopii Firestore).
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync.flush(); });
   window.addEventListener('pagehide', () => sync.flush());
@@ -147,14 +148,11 @@ function showSync(st) {
   syncEl.dataset.state = st.state;
 }
 
-let externalShown = false;
-function externalChange() {
-  if (externalShown) return;
-  externalShown = true;
-  const bar = h('div', { class: 'external-change', role: 'alert' },
-    h('span', {}, 'Dane zmieniono w innej karcie lub na innym urządzeniu. Odśwież, żeby nie nadpisać tamtych zmian.'),
-    h('button', { class: 'btn small', type: 'button', onClick: () => location.reload() }, '↻ Odśwież'));
-  document.body.append(bar);
+// Inna karta lub urządzenie coś zapisało: dane są już scalone, aplikacja odświeża tylko widok.
+let remoteTimer = null;
+function remoteChange(name) {
+  clearTimeout(remoteTimer);
+  remoteTimer = setTimeout(() => window.dispatchEvent(new CustomEvent('cq:remote', { detail: { name } })), 150);
 }
 
 onUser((user) => {

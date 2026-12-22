@@ -13,9 +13,8 @@ export const EMULATOR = ['localhost', '127.0.0.1'].includes(location.hostname)
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = EMULATOR
-  ? fs.getFirestore(app)
-  : fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
+// Ta sama trwała kopia lokalna w emulatorze i na produkcji — inaczej testy nie sprawdzałyby pracy offline.
+export const db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
 
 if (EMULATOR) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });

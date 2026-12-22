@@ -121,6 +121,14 @@ export class NotesFS {
     return mtime;
   }
   remove(p) { if (this.files.delete(p)) this.sink?.remove(p); }
+  /** Wersja z konta (inna karta lub urządzenie): podmienia notatkę bez ponownego zapisu. true, gdy coś się zmieniło. */
+  applyRemote(p, content, mtime) {
+    const have = this.files.get(p);
+    if (content === null) return this.files.delete(p);
+    if (typeof content !== 'string' || (have && (have.content === content || have.mtime > mtime))) return false;
+    this.files.set(p, { content, mtime: mtime || 0 });
+    return true;
+  }
   /** Przenosi plik albo folder (z zawartością). */
   move(src, dst) {
     if (this.isFile(src)) {

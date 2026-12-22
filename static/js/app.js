@@ -140,6 +140,23 @@ async function init() {
   if ('serviceWorker' in navigator && !isWeb()) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
+// Wersja web: inna karta albo urządzenie zmieniło dane (są już scalone). Odświeżamy widok, ale nie w trakcie
+// pisania, okna dialogowego, lekcji i sesji pytań — tam wystarczy nowy stan przy następnym przejściu.
+const LIVE_VIEWS = new Set(['dzis', 'kurs', 'plan', 'notatki', 'postep', 'powtorki']);
+let remoteRetry = null;
+async function onRemoteChange() {
+  clearTimeout(remoteRetry);
+  try { setSummary(await GET('/api/summary')); } catch (_) { /* odświeży się przy następnej akcji */ }
+  const el = document.activeElement;
+  const busy = document.querySelector('.modal-back') || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && document.visibilityState === 'visible');
+  if (!LIVE_VIEWS.has(current.name)) return;
+  if (busy) { remoteRetry = setTimeout(onRemoteChange, 2000); return; }
+  const y = window.scrollY;
+  await route();
+  window.scrollTo(0, y);
+}
+window.addEventListener('cq:remote', onRemoteChange);
+
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.cqInstallPrompt = e; window.dispatchEvent(new CustomEvent('cq:installable')); });
 
 init();

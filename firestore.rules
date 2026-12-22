@@ -11,8 +11,23 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false;
     }
-    match /users/{uid}/{doc=**} {
-      allow read, write: if allowed() && request.auth.uid == uid;
+    match /users/{uid} {
+      function owner() { return allowed() && request.auth.uid == uid; }
+      match /files/{name} {
+        allow read, create, delete: if owner();
+        // Zapis musi opierać się na bieżącej wersji pliku — nieaktualna karta nie nadpisze nowszych danych.
+        allow update: if owner()
+          && (!('id' in resource.data) || request.resource.data.base == resource.data.id);
+        match /parts/{i} {
+          allow read, write: if owner();
+        }
+      }
+      match /notes/{note} {
+        allow read, write: if owner();
+      }
+      match /dirs/{dir} {
+        allow read, write: if owner();
+      }
     }
   }
 }

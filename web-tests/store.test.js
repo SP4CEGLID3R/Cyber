@@ -57,3 +57,28 @@ test('części z innej wersji nie są sklejane (odczyt spójny albo błąd)', as
   await env.withSecurityRulesDisabled((ctx) => fs.setDoc(fs.doc(ctx.firestore(), 'users/alice/files/y.json/parts/1'), { d: 'zz', rev: 999 }));
   await assert.rejects(s.read('y.json'), /spójnie/);
 });
+
+test('nieaktualna karta nie nadpisze nowszych danych (reguła `base`)', async () => {
+  const a = store(), b = store();
+  await a.write('progress.json', { v: 0 });
+  await a.readText('progress.json'); await b.readText('progress.json');
+  await a.writeTextLocal('progress.json', '{"v":"a"}').done;
+  await assert.rejects(b.writeTextLocal('progress.json', '{"v":"b"}').done, (e) => e.code === 'permission-denied');
+  assert.deepEqual(await store().read('progress.json'), { v: 'a' });
+  // po przyjęciu bieżącej wersji zapis znów przechodzi
+  b.adopt('progress.json', (await b.peek('progress.json')).ver);
+  await b.writeTextLocal('progress.json', '{"v":"ab"}').done;
+  assert.deepEqual(await store().read('progress.json'), { v: 'ab' });
+});
+
+test('plik zapisany starszą wersją aplikacji (bez id) da się czytać i zapisać', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await fs.setDoc(fs.doc(ctx.firestore(), 'users/alice/files/old.json/parts/0'), { d: '{"old":1}', rev: 7 });
+    await fs.setDoc(fs.doc(ctx.firestore(), 'users/alice/files/old.json'), { parts: 1, size: 9, rev: 7, updated: 1 });
+  });
+  const s = store();
+  assert.deepEqual(await s.read('old.json'), { old: 1 });
+  await s.writeTextLocal('old.json', '{"old":2}').done;
+  assert.deepEqual(await store().read('old.json'), { old: 2 });
+  assert.equal(s.known('old.json').rev, 8);
+});

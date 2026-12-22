@@ -100,6 +100,16 @@ export class Backend {
     logic.ensureSettings(this.settings);
   }
 
+  /** Bieżący stan pliku jako tekst (dla synchronizacji konta). */
+  text(name) { return JSON.stringify(this[KEY_OF[name]]); }
+
+  /** Podmiana danych po scaleniu ze zmianami z innej karty lub urządzenia. */
+  replace(name, data) {
+    this[KEY_OF[name]] = deepcopy(data);
+    this.normalize();
+    this.saved[name] = this.text(name);
+  }
+
   rollback() {
     for (const n of FILES) if (this.saved[n] !== null) this[KEY_OF[n]] = JSON.parse(this.saved[n]);
     this.normalize();
