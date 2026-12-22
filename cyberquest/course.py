@@ -45,7 +45,8 @@ AREAS = [
 CERTS = [
     {"id": "secplus", "name": "CompTIA Security+ (SY0-801)", "week": 30,
      "why": "Po sieciach, Linuksie i etapie web (tyg. 1–24) znasz już większość zakresu egzaminu; "
-            "Security+ pomaga przejść filtr ogłoszeń na stanowiska SOC i juniora. Wymaga 2 tygodni powtórek z pytań testowych."},
+            "Security+ pomaga przejść filtr HR na stanowiska SOC i juniora. Egzamin jest po angielsku. "
+            "Przygotowanie: darmowy kurs Professor Messer (SY0-801) i 2 tygodnie powtórek z pytań testowych w piątkowych blokach."},
     {"id": "pnpt", "name": "PNPT (TCM Security)", "week": 64,
      "why": "Po eskalacji uprawnień, Active Directory i maszynach (tyg. 25–58): egzamin praktyczny — "
             "pentest sieci z domeną AD i raport, czyli to, co robi junior pentester."},
@@ -55,6 +56,8 @@ CERT_IDS = {c["id"] for c in CERTS}
 DEFAULT_DAILY_GOAL = 60
 PACE_DAYS = 28            # tempo liczone z ostatnich 4 tygodni
 SEC_PER_REVIEW = 20
+REVIEW_ROUND = 15         # jedna runda powtórek; po niej główną kartą jest lekcja, nawet gdy zaległości zostały
+GAP_DAYS = 5              # po tylu dniach bez nauki „Dziś” wita po przerwie
 
 
 # ------------------------------------------------------------------ obszary ----
@@ -258,8 +261,9 @@ def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetim
                 last = None
     due, new = reviews.get("due", 0), reviews.get("new", 0)
     n_rev = due + new
-    rev_min = max(1, round(min(n_rev, 15) * SEC_PER_REVIEW / 60)) if n_rev else 0
-    if due:
+    rev_min = max(1, round(min(n_rev, REVIEW_ROUND) * SEC_PER_REVIEW / 60)) if n_rev else 0
+    reviewed_today = sum(1 for r in progress.get("review_log", []) if _ts_date(r.get("ts", "")) == today)
+    if due and (reviewed_today < REVIEW_ROUND or not (cur or last)):
         main = {"kind": "reviews", "due": due, "new": new, "minutes": rev_min}
     elif cur and cur["status"] == "doing":
         main = {"kind": "resume", "day": cur}
@@ -272,7 +276,6 @@ def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetim
 
     # plan dnia: 2–4 pozycje
     items = []
-    reviewed_today = sum(1 for r in progress.get("review_log", []) if _ts_date(r.get("ts", "")) == today)
     if n_rev or reviewed_today:
         items.append({"kind": "reviews", "label": "Powtórki", "count": n_rev, "minutes": rev_min, "done": not n_rev})
     if last and main["kind"] != "utr":
@@ -294,8 +297,10 @@ def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetim
     all_weeks = [w for s in plan.get("stages", []) for w in s.get("weeks", [])]
     wpos = next((i + 1 for i, w in enumerate(all_weeks) if td and w["id"] == td[1]["id"]), len(all_weeks))
     goal = int(settings.get("daily_goal_minutes") or DEFAULT_DAILY_GOAL)
+    active = logic.active_dates(progress, timelog)
+    gap = (today - max(active)).days if active else 0
     return {
-        "main": main, "plan": items, "week_review": week_review,
+        "main": main, "plan": items, "week_review": week_review, "gap_days": gap if gap >= GAP_DAYS else 0,
         "goal": {"minutes": goal, **minutes_today(progress, timelog, now)},
         "course": {**p, "week_pos": wpos, "weeks_total": len(all_weeks),
                    "week_num": td[1].get("num") if td else None, "certs": certs(plan, progress, settings, today, p)},

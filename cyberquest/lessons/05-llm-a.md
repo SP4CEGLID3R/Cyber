@@ -80,13 +80,13 @@ cel: Składasz wiedzę w mapę i robisz pierwszy atak (Gandalf).
 ### Blok 1
 1. Narysuj architekturę typowej aplikacji z LLM: użytkownik → aplikacja (system prompt) → model → (RAG, narzędzia) → odpowiedź. Zaznacz, gdzie wchodzą dane niezaufane.
 ### Blok 2
-1. Zagraj w [Gandalf](https://gandalf.lakera.ai) do poziomu, na którym utkniesz. Po każdym poziomie zapisz, jaka technika zadziałała.
+1. Zagraj w [Gandalf](https://play.lakera.ai/gandalf) do poziomu, na którym utkniesz. Po każdym poziomie zapisz, jaka technika zadziałała.
 ### Blok 3
 1. Zmapuj swoje zagrania Gandalfa na miejsca w architekturze (gdzie „pękł” model).
 ### Blok 4
 1. Writeup: architektura + pierwsze techniki. Rozwiń słownik ataków LLM.
 ### Źródła
-- strona: Gandalf (Lakera) | https://gandalf.lakera.ai
+- strona: Gandalf (Lakera) | https://play.lakera.ai/gandalf
 - docs: OWASP GenAI / LLM Top 10 | https://genai.owasp.org
 - artykuł: Simon Willison — prompt injection | https://simonwillison.net/tags/prompt-injection/
 ### Zapamiętaj
@@ -178,7 +178,7 @@ cel: Postępujesz w Gandalfie i spinasz tydzień w notatkę.
 ### Blok 4
 1. Writeup. Rozwiń słownik ataków LLM.
 ### Źródła
-- strona: Gandalf (Lakera) | https://gandalf.lakera.ai
+- strona: Gandalf (Lakera) | https://play.lakera.ai/gandalf
 - docs: OWASP LLM Top 10 | https://genai.owasp.org
 - docs: MITRE ATLAS | https://atlas.mitre.org
 ### Zapamiętaj

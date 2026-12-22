@@ -73,8 +73,8 @@ export async function render(root) {
       const first = Math.min(n, 15);
       return h('section', { class: 'today-card main-reviews' },
         h('div', { class: 'tc-meta' }, 'Najpierw powtórki', m.new ? ` · ${m.due} do powtórzenia, ${m.new} ${plural(m.new, 'nowe', 'nowe', 'nowych')}` : ''),
-        h('h1', { class: 'tc-title' }, `Powtórki na dziś: ${n}`),
-        h('p', { class: 'tc-goal' }, n > 15 ? `Zacznijmy od ${first} (~${m.minutes} min). Resztę zrobisz później — nic nie przepada.`
+        h('h1', { class: 'tc-title' }, `Powtórki: ${first} ${plural(first, 'pytanie', 'pytania', 'pytań')}`),
+        h('p', { class: 'tc-goal' }, n > 15 ? `~${m.minutes} min i na dziś wystarczy — potem lekcja. W kolejce czeka ${n}, ale rozłożą się na kolejne dni. Nic nie przepada.`
           : `~${m.minutes} min. Krótka runda przed nauką nowego — pytania wracają wtedy, gdy zaczynasz je zapominać.`),
         t ? h('div', { class: 'tc-now' }, h('span', { class: 'muted' }, 'Potem: '), (t.lesson && t.lesson.title) || t.day.title) : null,
         h('div', { class: 'tc-actions' },
@@ -99,6 +99,17 @@ export async function render(root) {
         h('div', { class: 'tc-actions' }, h('a', { class: 'btn solid', href: '#/plan' }, 'Edytuj plan')));
     }
     return lessonCard(t, m.kind === 'resume');
+  }
+
+  // Słaby dzień: najmniejsza wersja, która nadal liczy się jako dzień nauki.
+  function lowEnergy(home, t) {
+    const n = Math.min(5, state.summary.reviews.due + state.summary.reviews.new);
+    const step = t && t.day.steps.find((x) => !x.done);
+    if (!n && !step) return h('span');
+    return h('p', { class: 'low-energy small muted' }, h('span', { 'aria-hidden': 'true' }, '🪫 '), 'Słaby dzień? ',
+      n ? h('a', { href: `#/powtorka?limit=${n}` }, `Zrób tylko ${n} ${plural(n, 'pytanie', 'pytania', 'pytań')}`)
+        : h('a', { href: lessonHref(t.day.id) }, 'Zrób tylko pierwszy krok lekcji'),
+      ' i koniec. Taki dzień też liczy się do serii.');
   }
 
   // ------------------------------------------------------------ plan dnia
@@ -192,10 +203,15 @@ export async function render(root) {
         h('div', { style: { flex: 1 } }, h('b', {}, 'Pauza (urlop). '), 'Seria jest zamrożona — odpoczywaj bez wyrzutów.'),
         h('button', { class: 'btn small', onClick: async () => { await POST('/api/pause', { on: false }); toast('Witaj z powrotem!', { icon: '⚡' }); load(); } }, 'Wracam do nauki')));
     }
+    if (home.gap_days && !s.paused) {
+      wrap.append(h('div', { class: 'banner next' }, h('span', { 'aria-hidden': 'true' }, '👋'),
+        h('div', {}, h('b', {}, 'Dobrze, że jesteś. '), 'Nic nie przepadło: plan czeka tam, gdzie go zostawiłeś, i nie masz zaległych dni. Na dziś wystarczy jedna mała rzecz.')));
+    }
     if (s.next_step) wrap.append(h('div', { class: 'banner next' }, h('span', { 'aria-hidden': 'true' }, '➡️'), h('div', {}, h('b', {}, 'Z dziennika, na dziś: '), s.next_step)));
     wrap.append(swBox);
     drawStopwatch();
     wrap.append(mainCard(home, t));
+    if (t || home.main.kind === 'reviews') wrap.append(lowEnergy(home, t));
 
     if (home.plan.length) {
       wrap.append(h('section', { class: 'day-plan' }, h('h2', { class: 'fx-h2' }, 'Plan na dziś'),

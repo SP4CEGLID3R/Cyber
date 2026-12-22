@@ -1,13 +1,15 @@
 // Port cyberquest/course.py — kurs, ekran „Dziś”, tempo, certyfikaty, mapa umiejętności.
 import { D } from './data.js';
 import { lessonForDay } from './lessons.js';
-import { entryMinutes, findDay, iterDays, todayDay } from './logic.js';
+import { activeDates, entryMinutes, findDay, iterDays, todayDay } from './logic.js';
 import { DT, dateAdd, dateDiff, isValidDate, pyRegex, pyRound, toDate } from './py.js';
 import { build } from './questions.js';
 
 export const DEFAULT_DAILY_GOAL = 60;
 const PACE_DAYS = 28;
 export const SEC_PER_REVIEW = 20;
+const REVIEW_ROUND = 15;  // jedna runda powtórek; po niej główną kartą jest lekcja, nawet gdy zaległości zostały
+const GAP_DAYS = 5;       // po tylu dniach bez nauki „Dziś” wita po przerwie
 
 let areaRe = null;
 function areas() {
@@ -193,16 +195,16 @@ export function home(plan, progress, timelog, settings, now, reviews) {
   }
   const due = reviews.due || 0, nw = reviews.new || 0;
   const nRev = due + nw;
-  const revMin = nRev ? Math.max(1, pyRound(Math.min(nRev, 15) * SEC_PER_REVIEW / 60)) : 0;
+  const revMin = nRev ? Math.max(1, pyRound(Math.min(nRev, REVIEW_ROUND) * SEC_PER_REVIEW / 60)) : 0;
+  const reviewedToday = (progress.review_log || []).filter((r) => tsDate(r.ts ?? '') === today).length;
   let main;
-  if (due) main = { kind: 'reviews', due, new: nw, minutes: revMin };
+  if (due && (reviewedToday < REVIEW_ROUND || !(cur || last))) main = { kind: 'reviews', due, new: nw, minutes: revMin };
   else if (cur && cur.status === 'doing') main = { kind: 'resume', day: cur };
   else if (last) main = { kind: 'utr', day: last };
   else if (cur) main = { kind: 'lesson', day: cur };
   else main = { kind: 'finished' };
 
   let items = [];
-  const reviewedToday = (progress.review_log || []).filter((r) => tsDate(r.ts ?? '') === today).length;
   if (nRev || reviewedToday) items.push({ kind: 'reviews', label: 'Powtórki', count: nRev, minutes: revMin, done: !nRev });
   if (last && main.kind !== 'utr') {
     const left = last.utr.total - last.utr.answered;
@@ -224,8 +226,10 @@ export function home(plan, progress, timelog, settings, now, reviews) {
   const wi = td ? allWeeks.findIndex((w) => w.id === td[1].id) : -1;
   const wpos = wi >= 0 ? wi + 1 : allWeeks.length;
   const goal = Math.trunc(Number(settings.daily_goal_minutes || DEFAULT_DAILY_GOAL));
+  const active = [...activeDates(progress, timelog)].sort();
+  const gap = active.length ? dateDiff(today, active[active.length - 1]) : 0;
   return {
-    main, plan: items, week_review: weekReview,
+    main, plan: items, week_review: weekReview, gap_days: gap >= GAP_DAYS ? gap : 0,
     goal: { minutes: goal, ...minutesToday(progress, timelog, now) },
     course: { ...p, week_pos: wpos, weeks_total: allWeeks.length, week_num: td ? (td[1].num ?? null) : null,
       certs: certs(plan, progress, settings, today, p) },

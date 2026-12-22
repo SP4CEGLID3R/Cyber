@@ -1055,7 +1055,7 @@ cel: Utrzymujesz formę i planujesz LLM pentesting.
 ### Źródła
 - lab: HTB | https://app.hackthebox.com
 - lab: PortSwigger — Web LLM attacks | https://portswigger.net/web-security/llm-attacks
-- strona: Gandalf (Lakera) | https://gandalf.lakera.ai
+- strona: Gandalf (Lakera) | https://play.lakera.ai/gandalf
 ### Zapamiętaj
 - Utrzymanie nawyku maszyn w tle etapu 5 chroni formę przed rozmowami o pracę.
 ### Zanotuj
@@ -1072,7 +1072,7 @@ cel: Zamykasz etap 4 i wchodzisz w LLM pentesting.
 ### Blok 4
 1. Dziennik + commit. Przeczytaj cele tygodnia 65.
 ### Źródła
-- strona: Gandalf (Lakera) | https://gandalf.lakera.ai
+- strona: Gandalf (Lakera) | https://play.lakera.ai/gandalf
 - lab: PortSwigger — Web LLM attacks | https://portswigger.net/web-security/llm-attacks
 - docs: OWASP GenAI | https://genai.owasp.org
 ### Zapamiętaj

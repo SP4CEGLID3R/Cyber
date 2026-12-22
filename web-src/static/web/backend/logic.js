@@ -203,6 +203,9 @@ export function activeDates(progress, timelog) {
   for (const ts of Object.values(progress.steps_done || {})) out.add(toDate(ts));
   for (const ts of Object.values(progress.days_done || {})) out.add(toDate(ts));
   for (const j of progress.journal || []) if (j.date) out.add(toDate(j.date));
+  for (const key of ['review_log', 'answers']) { // dzień z samymi powtórkami też jest dniem nauki
+    for (const r of progress[key] || []) if (r.ts) out.add(toDate(r.ts));
+  }
   return out;
 }
 

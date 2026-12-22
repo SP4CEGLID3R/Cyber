@@ -344,6 +344,7 @@ cel: Masz konta na platformach do nauki, zabezpieczone 2FA, i wiesz, gdzie pyta�
 cel: Masz vault na notatki w Gicie, profil GitHub z README, plan tygodnia 1 i stały przelew na egzamin.
 ### Krok 1
 1. Zainstaluj Obsidian: `sudo pacman -S obsidian` (albo Flatpak przez Discover).
+2. Używasz Cyber Quest w przeglądarce, z logowaniem przez Google? Kroki 1–3 możesz odhaczyć bez robienia: notatki są już na Twoim koncie, a kopię pobierzesz w „Notatki” jako ZIP.
 ### Krok 2
 1. W Obsidianie „Otwórz folder jako vault” i wskaż folder `vault` z katalogu Cyber Quest (albo w Cyber Quest → Ustawienia wpisz ścieżkę do swojego vaulta).
 2. Sprawdź, że widzisz foldery 00-Dziennik, 10-Pojecia, 20-Sciagi, 30-Writeupy, 40-Bug-bounty. Brakujące utwórz.
@@ -360,10 +361,24 @@ cel: Masz vault na notatki w Gicie, profil GitHub z README, plan tygodnia 1 i st
 ### Krok 6
 1. W banku ustaw zlecenie stałe ~170 zł miesięcznie na osobne subkonto „Egzamin”. Do tygodnia 53 uzbierasz ok. 500 USD na voucher PNPT (egzamin + 12 miesięcy kursów TCM) bez jednorazowego wydatku z bieżącego budżetu.
 2. Cenę sprawdź na stronie certyfikatu — TCM daje 20% zniżki m.in. studentom, więc jeśli studiujesz, odkładana kwota może być mniejsza.
+### Meta rynku (co się opłaca umieć — 2026/2027)
+1. Cel nr 1 zostaje: junior pentester. Trzon planu (web + API, Active Directory, raport, PNPT) pokrywa prawdziwe oferty juniorskie, więc go nie zmieniamy. To jest Twoja „meta”.
+2. Ofert czysto juniorskich pentesterskich jest mało (ok. 4–5% rynku). Dlatego od ok. tygodnia 31 (po Security+) aplikujesz DWUTOROWO: na junior pentester ORAZ na SOC analityk / detection. SOC to dziś najszersze wejście do zawodu i te same oferty wracają co miesiąc.
+3. Dlatego w tle, w piątkowym bloku „Film / luźna nauka”, dokładamy małe dawki pod SOC (nie zabierają czasu z trzonu): SIEM i proste zapytania (Splunk SPL, Microsoft Sentinel / KQL), czytanie logów Windows (np. 4625 — nieudane logowanie), MITRE ATT&CK jako wspólny język, analiza phishingu.
+4. Chmura i tożsamość rosną najszybciej (AWS/Azure, Microsoft Entra ID, logowanie OAuth/OIDC/SAML, Conditional Access). Zrób darmowe podstawy — dużo ofert tego wymaga, a mało kandydatów to ma.
+5. AI to narzędzie, nie zagrożenie dla juniora: automaty przejmują proste skanowanie, więc liczy się łączenie błędów, logika biznesowa, raport i SPRAWDZANIE tego, co wypluwa AI. Umiejętność „używam AI i weryfikuję wynik” wpisz do CV.
+6. Kontekst prawny PL/UE, który pojawia się w ogłoszeniach: dyrektywa NIS2 i polska ustawa o KSC (zgłoszenia incydentów 24 h / 72 h, podmioty kluczowe i ważne). Wystarczy rozumieć, o co chodzi — to przewaga na rozmowie.
+7. Certyfikaty wg realnego zwrotu: Security+ (filtr HR, tydz. 30) → PNPT (praktyka pentestu, tydz. 64) → dopiero później, najlepiej z budżetu pracodawcy, OSCP albo CPTS. CISSP/CISM to certy dla seniorów — nie teraz.
+8. Raz na kwartał wróć do tej listy i sprawdź, czy coś się przesunęło (nowe wymagania w ogłoszeniach, nowe narzędzia). Rynek to żywa meta.
 ### Źródła
 - narzędzie: Obsidian | https://obsidian.md
 - docs: README profilu GitHub | https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme
 - docs: Pro Git (darmowa książka) | https://git-scm.com/book/pl/v2
+- strona: justjoin.it — oferty „security”, poziom junior (sprawdzaj realne wymagania) | https://justjoin.it/job-offers/all-locations/security?experience-level=junior
+- docs: CompTIA Security+ SY0-801 — zakres egzaminu | https://www.comptia.org/en-us/certifications/security/v8/
+- docs: Microsoft Entra ID — podstawy tożsamości w chmurze | https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra
+- docs: MITRE ATT&CK — wspólny język technik ataku | https://attack.mitre.org/
+- strona: NIS2 / ustawa o KSC — po co to w ogłoszeniach | https://www.gov.pl/web/cyfryzacja/nowelizacja-ustawy-o-krajowym-systemie-cyberbezpieczenstwa-ksc---najwazniejsze-terminy
 ### Zapamiętaj
 - Notatki w Gicie = historia nauki i backup. Repo z notatkami jest prywatne, repo z writeupami publiczne.
 - Plan w kalendarzu działa lepiej niż „jak znajdę czas”.

@@ -788,3 +788,4 @@ a.cs-utitle { color: var(--accent-text); }
 .hbar { grid-template-columns: minmax(8rem, 12rem) 1fr 4.5rem; font-size: var(--fs-sm); }
 .sk-row { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: var(--s2); align-items: center; }
 .sk-row .cs-bar { width: 100%; }
+.low-energy { text-align: center; margin: .8rem 0 0; }

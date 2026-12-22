@@ -20,7 +20,17 @@ export function setSummary(s) {
   for (const fn of state.listeners) { try { fn(s); } catch (e) { console.error(e); } }
 }
 
+// Wersja web nie ma gita: „Dziennik + commit” to po prostu „Dziennik”, a notatki zapisują się same.
+const WEB_TEXTS = [['Dziennik + commit', 'Dziennik'], ['Kliknij „Commit”, żeby zapisać notatki w Git.', 'Gotowe. Notatki i postęp zapisują się same na Twoim koncie.']];
+function webTexts(url, data) {
+  if (!/^\/api\/(day\/|today)/.test(url)) return data;
+  let s = JSON.stringify(data);
+  for (const [a, b] of WEB_TEXTS) s = s.replaceAll(a, b);
+  return JSON.parse(s);
+}
+
 export function setTimer(t) {
+  if (t && t.step && isWeb()) t.step.text = t.step.text.replace(...WEB_TEXTS[0]);
   state.timer = t;
   state.timerAt = performance.now();
 }
@@ -43,7 +53,7 @@ function applyData(data) {
 
 export async function api(method, url, body) {
   const be = backend();
-  if (be) return applyData(await be.handle(method, url, body === undefined ? undefined : JSON.parse(JSON.stringify(body))));
+  if (be) return applyData(webTexts(url, await be.handle(method, url, body === undefined ? undefined : JSON.parse(JSON.stringify(body)))));
   const opts = { method, headers: {} };
   if (body !== undefined) {
     opts.headers['Content-Type'] = 'application/json';

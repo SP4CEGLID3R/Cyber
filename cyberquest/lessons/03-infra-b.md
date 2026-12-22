@@ -113,11 +113,15 @@ cel: Masz powtarzalny proces i robisz notatki w trakcie, nie po.
 - film: IppSec — note taking | https://ippsec.rocks
 - narzędzie: Obsidian / CherryTree | https://obsidian.md
 - docs: HackTricks — metodologia | https://book.hacktricks.wiki/en/generic-methodologies-and-resources/pentesting-methodology.html
+- kurs: Professor Messer — darmowy kurs Security+ SY0-801 (na piątkowe bloki) | https://www.professormesser.com/sy0-801-certification-course/
+- docs: CompTIA Security+ SY0-801 — zakres egzaminu | https://www.comptia.org/en-us/certifications/security/v8/
 ### Zapamiętaj
 - Notatki na żywo zamieniają writeup w formalność i ratują na egzaminie (dowody są gotowe).
 - Jedna, powtarzalna metodyka = mniej chaosu i pominięć.
+- To okolice kamienia milowego Security+ (tydz. 30). Jeśli go zdajesz: od ok. tygodnia 28 w piątkowych blokach „Film / luźna nauka” oglądaj Professor Messera i rób pytania próbne. Egzamin jest po angielsku i ma formę testu — liczy się objętość przerobionych pytań.
 ### Zanotuj
 - Twoja metodyka i szablon notatek na żywo.
+- Plan pod Security+ (jeśli podchodzisz): które domeny egzaminu umiesz z kursu, a które dorobić w piątki.
 
 ## Wt: Maszyna z pełnym łańcuchem (1)
 cel: Przechodzisz maszynę średnią, trenując dyscyplinę metodyki.

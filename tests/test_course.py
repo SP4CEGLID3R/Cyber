@@ -118,3 +118,30 @@ def test_stopwatch_keeps_user_topic_with_day(client):
     client.post("/api/timer/stop")
     r = client.post("/api/timer/start", json={"mode": "free", "day_id": "t1-pon"}).json()
     assert r["timer"]["active"]["topic"] == "Linux nawigacja i pliki"
+
+
+
+def test_backlog_after_break_does_not_block_lesson(client, clock):
+    """Po przerwie: powitanie, jedna runda powtórek, a potem główną kartą jest lekcja — nawet gdy kolejka jest długa."""
+    ids = [d["id"] for s in client.get("/api/plan").json()["plan"]["stages"] for w in s["weeks"] for d in w["days"]]
+    for i in ids[:21]:
+        client.post(f"/api/days/{i}", json={"done": True})
+        for q in client.get(f"/api/questions/{i}").json()["questions"]:
+            client.post("/api/answers", json={"day_id": i, "qid": q["id"], "grade": "note" if q["kind"] == "note" else "ok",
+                                              "text": "moja odpowiedź własnymi słowami"})
+    clock.tick(days=60)
+    h = _home(client)
+    assert h["gap_days"] == 60 and h["main"]["kind"] == "reviews" and h["main"]["due"] > 30
+    for r in client.get("/api/reviews?limit=15").json()["items"]:
+        client.post(f"/api/reviews/{r['id']}", json={"rating": 3})
+    h = _home(client)
+    assert h["main"]["kind"] == "lesson" and h["gap_days"] == 0
+    assert h["plan"][0]["kind"] == "reviews" and h["plan"][0]["count"] > 15 and not h["plan"][0]["done"]
+
+
+def test_day_with_only_reviews_counts_as_active(client, clock):
+    qs = client.get("/api/questions/t0-d1").json()["questions"]
+    closed = next(q for q in qs if q["kind"] == "closed")
+    assert client.get("/api/today").json()["summary"]["streak"]["this_week_days"] == 0
+    client.post("/api/answers", json={"day_id": "t0-d1", "qid": closed["id"], "grade": "ok"})
+    assert client.get("/api/today").json()["summary"]["streak"]["this_week_days"] == 1

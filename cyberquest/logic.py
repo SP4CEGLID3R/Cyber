@@ -338,6 +338,10 @@ def active_dates(progress: dict, timelog: dict) -> set[date]:
     for j in progress.get("journal", []):
         if j.get("date"):
             out.add(to_date(j["date"]))
+    for key in ("review_log", "answers"):   # dzień z samymi powtórkami też jest dniem nauki
+        for r in progress.get(key, []):
+            if r.get("ts"):
+                out.add(to_date(r["ts"]))
     return out
 
 
