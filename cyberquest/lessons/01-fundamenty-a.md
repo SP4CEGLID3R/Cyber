@@ -213,6 +213,7 @@ cel: Piszesz i uruchamiasz prosty skrypt Bash ze zmienną, pętlą i warunkiem.
   - Żeby skrypt działał szybciej
   - Bo bez cudzysłowu zmienna jest zawsze pusta
   - Żeby wypisać nazwę zmiennej zamiast wartości
+  - wyjaśnienie: Bez cudzysłowu Bash dzieli wartość na spacjach, więc `moj plik.txt` staje się dwoma osobnymi plikami.
   - po: Blok 2
 - otwarte: Co oznaczają `$0`, `$1` i `$?`?
   - odpowiedź: `$0` to nazwa skryptu, `$1` pierwszy argument, a `$?` kod wyjścia poprzedniej komendy.
@@ -249,6 +250,7 @@ cel: Łączysz komendy potokiem i wyciągasz z dużych plików dokładnie to, cz
   - `uniq` działa tylko na liczbach
   - `sort` usuwa puste linie
   - Bez `sort` `uniq` nie otworzy pliku
+  - wyjaśnienie: Takie same linie rozrzucone po pliku nie sąsiadują ze sobą, więc bez `sort` `uniq` ich nie połączy.
   - po: Blok 1
 - komenda: Wypisz linie z `data.txt`, które występują dokładnie raz.
   - odpowiedź: sort data.txt | uniq -u
@@ -333,6 +335,7 @@ cel: Rozpoznajesz base64, ROT13, hexdump i archiwa, a także logujesz się klucz
   - Niczym, to dwie nazwy tego samego
   - Kodowanie jest jednokierunkowe
   - Szyfrowania nie da się odwrócić nawet z kluczem
+  - wyjaśnienie: Base64 odczyta każdy jedną komendą, więc niczego nie chroni. Szyfrogramu bez klucza nie odczytasz.
 - komenda: Ustaw kluczowi `sshkey.private` uprawnienia, których wymaga SSH.
   - odpowiedź: chmod 600 sshkey.private
   - akceptuj: chmod u=rw,go= sshkey.private || chmod 400 sshkey.private

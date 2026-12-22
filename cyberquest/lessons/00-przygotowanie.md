@@ -112,6 +112,7 @@ cel: Windows nie blokuje dysku przed Linuxem, masz miejsce na CachyOS i bootowal
   - Formatujesz je w Windowsie jako NTFS i nadajesz literę dysku
   - Tworzysz na nim partycję FAT32
   - Dołączasz je do partycji EFI, żeby zmieścił się drugi system
+  - wyjaśnienie: Instalator sam utworzy na nim partycje w formacie Linuxa. NTFS i tak musiałby najpierw usunąć.
   - po: Krok 2
 - komenda: Jak w PowerShellu policzysz sumę SHA256 pliku `cachyos.iso` z bieżącego katalogu?
   - odpowiedź: Get-FileHash .\cachyos.iso -Algorithm SHA256
@@ -169,6 +170,7 @@ cel: CachyOS działa obok Windowsa, a w menu startowym wybierasz system.
   - Dysk Windowsa jest uszkodzony i trzeba go naprawić `chkdsk`
   - Linux zaszyfrował dysk Windowsa swoim kluczem przy instalacji
   - Trzeba przeinstalować Windowsa
+  - wyjaśnienie: BitLocker zauważa, że komputer startuje inaczej niż zwykle, i na wszelki wypadek pyta o klucz. Dane są całe.
   - po: Krok 3
 - komenda: Jaką komendą zaktualizujesz cały system CachyOS?
   - odpowiedź: sudo pacman -Syu
@@ -211,6 +213,7 @@ cel: Steam z Protonem działa, wiesz, jak sprawdzić i poprawić gry, które nie
   - Emulatorem całego komputera, w którym działa ukryta kopia Windowsa
   - Sterownikiem karty graficznej
   - Osobną wersją Steama z grami przepisanymi od nowa na Linuxa
+  - wyjaśnienie: Nie ma tu emulacji ani ukrytego Windowsa. Gra działa bezpośrednio, a Proton zamienia jej polecenia na takie, które rozumie Linux.
   - po: Krok 1
 - zamknięte: Co sprawdzasz przed zakupem gry z anty-cheatem?
   - Raporty w ProtonDB *
@@ -261,6 +264,7 @@ cel: Masz Kali Linux w maszynie wirtualnej i snapshot, do którego wrócisz po k
   - Żeby maszyna startowała szybciej i zajmowała mniej miejsca na dysku
   - Żeby zaszyfrować dysk maszyny i ukryć go przed Windowsem
   - Żeby Kali aktualizowało się samo
+  - wyjaśnienie: Snapshot zapamiętuje stan maszyny. Możesz śmiało psuć i eksperymentować, bo powrót trwa chwilę.
   - po: Krok 3
 - zamknięte: VirtualBox pisze, że VT-x/AMD-V jest zajęte przez inny hiperwizor. Co to zwykle jest?
   - KVM *
