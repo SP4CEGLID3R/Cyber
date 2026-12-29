@@ -1,6 +1,7 @@
 // Port cyberquest/logic.py — „Dziś”, XP, poziomy, seria, odznaki, statystyki.
 import { D } from './data.js';
 import { DT, dateAdd, deepcopy, pyRound, toDate, weekStart } from './py.js';
+import { activeDays as sleepDays } from './sleep.js';
 import * as srs from './srs.js';
 
 export const iso = (dt) => dt.iso();
@@ -12,6 +13,7 @@ export const emptyProgress = () => ({
   steps_done: {}, days_done: {}, exam_done: {}, bosses_defeated: {}, loot: {},
   notes_created: [], journal: [], badges: {}, pauses: [], commits: 0,
   portfolio: defaultPortfolio(), lesson_pos: {}, answers: [], srs: {}, review_log: [],
+  sleep: {},
 });
 export const emptyTimelog = () => ({ active: null, entries: [] });
 export const defaultSettings = () => deepcopy(D.C.DEFAULT_SETTINGS);
@@ -206,6 +208,7 @@ export function activeDates(progress, timelog) {
   for (const key of ['review_log', 'answers']) { // dzień z samymi powtórkami też jest dniem nauki
     for (const r of progress[key] || []) if (r.ts) out.add(toDate(r.ts));
   }
+  for (const d of sleepDays(progress)) out.add(d);
   return out;
 }
 

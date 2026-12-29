@@ -42,6 +42,7 @@ def empty_progress() -> dict:
         "steps_done": {}, "days_done": {}, "exam_done": {}, "bosses_defeated": {}, "loot": {},
         "notes_created": [], "journal": [], "badges": {}, "pauses": [], "commits": 0,
         "portfolio": default_portfolio(), "lesson_pos": {}, "answers": [], "srs": {}, "review_log": [],
+        "sleep": {},
     }
 
 
@@ -65,6 +66,7 @@ def default_settings() -> dict:
         "min_days_per_week": 4, "port": 8765, "paused": False,
         "lesson_view": {"read": "seg", "lab": "list"},
         "new_cards_per_day": 10,
+        "evening_from": 21,  # od której „Dziś” podpowiada powtórkę przed snem (0 = wyłączone)
         "daily_goal_minutes": 60, "exam_dates": {}, "show_streak": True,
         "theme": "dark",  # dark | light | system (jak w systemie)
     }
@@ -342,6 +344,9 @@ def active_dates(progress: dict, timelog: dict) -> set[date]:
         for r in progress.get(key, []):
             if r.get("ts"):
                 out.add(to_date(r["ts"]))
+    for r in progress.get("sleep", {}).values():
+        if r.get("cards") and r.get("ts"):
+            out.add(to_date(r["ts"]))
     return out
 
 

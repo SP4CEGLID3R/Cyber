@@ -16,8 +16,9 @@ import * as patterns from './views/patterns.js';
 import * as review from './views/review.js';
 import * as reviews from './views/reviews.js';
 import * as reviewSession from './views/reviewsession.js';
+import * as sleepView from './views/sleep.js';
 
-const ROUTES = { dzis: today, kurs: course, plan, notatki: notes, postep: progressView, ustawienia: settings, lekcja: lesson, utrwal: review, powtorki: reviews, powtorka: reviewSession, wzorce: patterns };
+const ROUTES = { dzis: today, kurs: course, plan, notatki: notes, postep: progressView, ustawienia: settings, lekcja: lesson, utrwal: review, powtorki: reviews, powtorka: reviewSession, sen: sleepView, wzorce: patterns };
 // stare adresy (zakładki) → nowe miejsca; ekran timera zniknął: timer jest w lekcji, stoper na „Dziś”
 const ALIASES = { timer: 'dzis', statystyki: 'postep', odznaki: 'postep?tab=odznaki', portfolio: 'postep?tab=portfolio' };
 const NAV_OF = { plan: 'kurs' };
@@ -68,7 +69,8 @@ const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
 
 /** Motyw: ciemny (domyślny), jasny albo jak w systemie. Zmiana przerysowuje bieżący widok (kolory etapów przez tone()). */
 function applyTheme(want) {
-  const eff = want === 'light' || (want === 'system' && prefersLight.matches) ? 'light' : 'dark';
+  const night = document.body.classList.contains('night'); // powtórka przed snem jest zawsze ciemna
+  const eff = !night && (want === 'light' || (want === 'system' && prefersLight.matches)) ? 'light' : 'dark';
   const root = document.documentElement;
   if (root.dataset.theme === eff) return;
   root.dataset.theme = eff;
@@ -94,7 +96,7 @@ function shortcuts(e) {
   const k = e.key;
   const inLesson = current.name === 'lekcja';
   if (k === 'g') { e.preventDefault(); openGlossary(); return; } // słowniczek działa wszędzie, także w lekcji
-  if ((current.name === 'utrwal' || current.name === 'powtorka') && k !== '?') return; // sesje pytań mają własne klawisze (spacja, 1–4)
+  if (['utrwal', 'powtorka', 'sen'].includes(current.name) && k !== '?') return; // sesje pytań mają własne klawisze (spacja, 1–4)
   if ((k === ' ' || e.code === 'Space') && document.querySelector('[data-space-owner]')) return; // spacja = „Pokaż odpowiedź”
   if (k === ' ' || e.code === 'Space') { e.preventDefault(); togglePause(inLesson ? (current.params.get('day') || null) : null); }
   else if (k === 'n') { e.preventDefault(); if (inLesson) window.dispatchEvent(new CustomEvent('cq:focus-notes')); else openNewNote(); }

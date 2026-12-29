@@ -250,13 +250,25 @@ Zadanie z labu: XP 10 przy pierwszej próbie, 6 po kolejnych, 4 po „Pokaż odp
 - Na „Dziś” zaległe powtórki są pierwszą kartą, w menu licznik. Zaległości: „zacznijmy od 15”, reszta w kolejnej rundzie.
 - XP: 5 za powtórkę (2 za „Nie pamiętam”), raz dziennie na pytanie.
 
+### Przed snem i rano
+Dwie sesje po ~2 minuty (`#/sen`, `cyberquest/sleep.py`):
+- **🌙 Przed snem** — do 5 pytań z dzisiaj: dzisiejsza lekcja na przemian z powtórkami, które nie wyszły. Nic nowego,
+  bez pisania, bez XP, ciemny ekran. Odpowiedź widać od razu. Na końcu pole „na jutro”, żeby wyrzucić myśli z głowy.
+  Gdy lekcja nie ma pytań, zastępuje je jedno przypomnienie całej lekcji (punkty „Zapamiętaj”).
+- **☀️ Rano** — te same pytania po śnie, najpierw te, które wieczorem nie wyszły. Dopiero ta ocena trafia do FSRS;
+  wieczorna nie zmienia terminów.
+- „Dziś” podpowiada wieczór od 21:00 (godzinę zmienisz albo wyłączysz na ekranie „Powtórki”), a po nim pokazuje
+  „Na dziś koniec”. Doba nauki zaczyna się o 4:00, więc powtórka po północy należy do poprzedniego dnia.
+- Pominięty wieczór albo poranek nie robi zaległości: pytania i tak wrócą w zwykłych powtórkach.
+- Badania, na których to stoi, są podlinkowane na ekranie „Powtórki” w „Dlaczego tak”.
+
 ## Ekrany
 
 Menu ma pięć pozycji: **Dziś · Kurs · Powtórki · Notatki · Postęp**. Pod nimi ikony: ⚙️ Ustawienia,
 📖 Słowniczek (`g`) i ? Skróty. Stare adresy (`#/timer`, `#/statystyki`, `#/odznaki`, `#/portfolio`) przekierowują
 w nowe miejsca, więc zakładki w przeglądarce działają dalej.
 
-- **Dziś** — jedna karta główna, w tej kolejności: zaległe powtórki → lekcja w toku → utrwalenie ostatnio
+- **Dziś** — jedna karta główna. Rano i przed snem pierwsza jest krótka powtórka „Sen”, a poza tym kolejność to: zaległe powtórki → lekcja w toku → utrwalenie ostatnio
   ukończonej lekcji → następna lekcja. Pod nią plan dnia (2–4 pozycje z czasem), cel dzienny w minutach
   (timer lekcji, stoper i powtórki ~20 s na pytanie), postęp kursu („Kurs 12% · tydzień 13 z 91”, a z datą
   egzaminu „do egzaminu N dni”), poziom, XP i seria. Stąd uruchamiasz **stoper (tryb wolny)** do nauki poza lekcją.

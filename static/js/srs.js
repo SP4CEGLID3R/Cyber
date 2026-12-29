@@ -18,17 +18,24 @@ function shuffled(n) {
   return a;
 }
 
+// Przed snem: bez terminów i bez pisania — pamiętam albo nie.
+export const YES_NO = [
+  [1, 'Nie pamiętam', 'r-again'],
+  [2, 'Pamiętam', 'r-good'],
+];
+
 /**
- * opts: onRate(rating) → Promise (zapis oceny), eyebrow.
+ * opts: onRate(rating) → Promise (zapis oceny), eyebrow, grades (RATINGS albo YES_NO),
+ *       gentle (komendę i zadanie odsłaniasz jak pytanie otwarte), quietNew (bez etykiety „nowe”).
  * Zwraca { el, key(e) → bool }.
  */
-export function reviewCard(q, { onRate, eyebrow = '' }) {
+export function reviewCard(q, { onRate, eyebrow = '', grades = RATINGS, gentle = false, quietNew = false }) {
   let revealed = false;
   let rated = false;
   let busy = false;
   const el = h('section', { class: `qcard rcard qk-${q.kind}`, 'data-space-owner': '' });
   el.append(h('div', { class: 'fx-eyebrow' }, KIND_LABEL[q.kind] || 'Pytanie', eyebrow ? ` · ${eyebrow}` : '',
-    q.is_new ? h('span', { class: 'chip r-new' }, 'nowe') : null,
+    q.is_new && !quietNew ? h('span', { class: 'chip r-new' }, 'nowe') : null,
     q.lapses >= 3 ? h('span', { class: 'chip r-leech', title: `Zapomniane ${q.lapses} razy — warto wrócić do lekcji` }, 'trudne dla Ciebie') : null));
   el.append(h('h2', { class: 'q-text' }, renderInline(q.text)));
   if (q.code) el.append(codeBlock(q.code, { kind: 'out', label: 'fragment' }));
@@ -42,13 +49,15 @@ export function reviewCard(q, { onRate, eyebrow = '' }) {
   };
 
   function ratingRow(suggest = 3) {
-    const row = h('div', { class: 'r-grades', role: 'group', 'aria-label': 'Jak dobrze pamiętałeś? Kiedy pytanie wróci' });
-    for (const [n, label, cls] of RATINGS) {
+    const two = grades.length === 2;
+    if (two) suggest = suggest >= 3 ? 2 : 1;
+    const row = h('div', { class: `r-grades ${two ? 'two' : ''}`, role: 'group', 'aria-label': two ? 'Czy pamiętałeś?' : 'Jak dobrze pamiętałeś? Kiedy pytanie wróci' });
+    for (const [n, label, cls] of grades) {
       row.append(h('button', { class: `btn r-grade ${cls} ${n === suggest ? 'suggest' : ''}`, 'data-r': n, onClick: () => rate(n) },
         h('span', { class: 'r-top' }, h('kbd', {}, String(n)), ` ${label}`),
-        h('span', { class: 'r-when' }, (q.preview && q.preview[String(n)]) || '')));
+        two ? null : h('span', { class: 'r-when' }, (q.preview && q.preview[String(n)]) || '')));
     }
-    actions.replaceChildren(h('span', { class: 'q-ask' }, 'Jak dobrze pamiętałeś?'), row);
+    actions.replaceChildren(h('span', { class: 'q-ask' }, two ? 'Pamiętałeś?' : 'Jak dobrze pamiętałeś?'), row);
     setTimeout(() => { const b = row.querySelector('.suggest') || row.lastChild; b.focus({ preventScroll: true }); }, 0);
   }
 
@@ -91,7 +100,7 @@ export function reviewCard(q, { onRate, eyebrow = '' }) {
     order.forEach((oi, k) => list.append(h('button', { class: 'q-opt', 'data-i': oi, onClick: (e) => pick(oi, e.currentTarget) },
       h('kbd', {}, String(k + 1)), h('span', {}, renderInline(q.options[oi])))));
     body.append(list);
-    actions.append(h('span', { class: 'q-ask' }, 'Wybierz odpowiedź (1–', String(order.length), '), potem oceń, jak dobrze pamiętałeś.'));
+    actions.append(h('span', { class: 'q-ask' }, 'Wybierz odpowiedź (1–', String(order.length), grades.length === 2 ? ').' : '), potem oceń, jak dobrze pamiętałeś.'));
     el.removeAttribute('data-space-owner');
     return {
       el,
@@ -99,13 +108,13 @@ export function reviewCard(q, { onRate, eyebrow = '' }) {
         if (isTyping(e)) return false;
         const n = Number(e.key);
         if (!revealed && n >= 1 && n <= order.length) { list.children[n - 1].click(); return true; }
-        if (revealed && n >= 1 && n <= 4) { rate(n); return true; }
+        if (revealed && n >= 1 && n <= grades.length) { rate(n); return true; }
         return false;
       },
     };
   }
 
-  if (q.kind === 'cmd' || q.kind === 'task') {
+  if (!gentle && (q.kind === 'cmd' || q.kind === 'task')) {
     const isCmd = q.kind === 'cmd';
     const input = h('input', { class: 'q-cmd mono', type: 'text', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off',
       placeholder: isCmd ? 'wpisz komendę…' : 'wpisz odpowiedź…', 'aria-label': 'Twoja odpowiedź' });
@@ -134,7 +143,7 @@ export function reviewCard(q, { onRate, eyebrow = '' }) {
       key(e) {
         if (isTyping(e) && !(e.target && e.target.readOnly)) return false;
         const n = Number(e.key);
-        if (revealed && n >= 1 && n <= 4) { rate(n); return true; }
+        if (revealed && n >= 1 && n <= grades.length) { rate(n); return true; }
         return false;
       },
     };
@@ -142,10 +151,11 @@ export function reviewCard(q, { onRate, eyebrow = '' }) {
 
   // otwarte i z pamięci (Twoja notatka): odsłoń spacją
   const doReveal = () => reveal(q.kind === 'recall'
-    ? [h('div', { class: 'q-model' }, h('div', { class: 'q-model-h' }, 'Twoja notatka'), renderMarkdown(q.answer || '')),
+    ? [q.answer ? h('div', { class: 'q-model' }, h('div', { class: 'q-model-h' }, 'Twoja notatka'), renderMarkdown(q.answer)) : null,
       (q.ref || []).length ? h('div', { class: 'q-model' }, h('div', { class: 'q-model-h' }, 'Z lekcji — zapamiętaj'),
         h('ul', {}, q.ref.map((t) => h('li', {}, renderInline(t))))) : null, link()]
-    : [h('div', { class: 'q-model' }, h('div', { class: 'q-model-h' }, 'Odpowiedź wzorcowa'), h('p', {}, renderInline(q.answer))),
+    : [q.kind === 'cmd' ? cmdBox([q.answer], { title: 'Wzorcowa komenda' }) || codeBlock(q.answer, { kind: 'cmd' })
+      : h('div', { class: 'q-model' }, h('div', { class: 'q-model-h' }, 'Odpowiedź wzorcowa'), h('p', {}, renderInline(q.answer))),
       q.explain ? h('p', {}, renderInline(q.explain)) : null, link()]);
   body.append(h('p', { class: 'q-hint' }, 'Odpowiedz w myślach (albo na głos), potem odsłoń odpowiedź.'));
   actions.append(h('span', { class: 'spacer' }), h('button', { class: 'btn solid', onClick: doReveal }, 'Pokaż odpowiedź ', h('kbd', {}, 'spacja')));
@@ -155,7 +165,7 @@ export function reviewCard(q, { onRate, eyebrow = '' }) {
       if (isTyping(e)) return false;
       if (!revealed && (e.key === ' ' || e.code === 'Space')) { doReveal(); return true; }
       const n = Number(e.key);
-      if (revealed && n >= 1 && n <= 4) { rate(n); return true; }
+      if (revealed && n >= 1 && n <= grades.length) { rate(n); return true; }
       return false;
     },
   };

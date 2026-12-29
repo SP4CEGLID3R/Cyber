@@ -8,7 +8,7 @@ import { fmtClock, h, tone } from '../util.js';
 import { renderInline } from '../md.js';
 import { levelCard, monthLabel } from './progress.js';
 
-const PLAN_ICON = { reviews: '🔁', lesson: '📖', utr: '🧠', week: '🔀' };
+const PLAN_ICON = { reviews: '🔁', lesson: '📖', utr: '🧠', week: '🔀', sleep: '🌙' };
 
 const lessonHref = (id) => `#/lekcja?day=${encodeURIComponent(id)}`;
 const utrHref = (id) => `#/utrwal?day=${encodeURIComponent(id)}`;
@@ -34,8 +34,9 @@ function openStopwatch() {
 export async function render(root) {
   let data = null;
 
+  let loadedAt = 0;
   async function load() {
-    try { data = await GET('/api/today'); draw(); } catch (e) { toastError(e.message); }
+    try { data = await GET('/api/today'); loadedAt = Date.now(); draw(); } catch (e) { toastError(e.message); }
   }
 
   // ------------------------------------------------------------ karta główna
@@ -66,8 +67,29 @@ export async function render(root) {
           : cur ? h('button', { class: 'btn ghost', title: 'Timer odlicza kroki lekcji i sam je odhacza', onClick: async () => { await startSession(day.id); location.hash = href; } }, '▶ Z timerem') : null));
   }
 
+  // Sen: wieczorem powtórka dzisiejszego materiału, rano te same pytania; po wieczorze już nic nowego.
+  function sleepCard(m, t) {
+    const n = `${m.count} ${plural(m.count, 'pytanie', 'pytania', 'pytań')}`;
+    const lesson = (label) => (t ? h('a', { class: 'btn ghost', href: lessonHref(t.day.id) }, label) : null);
+    if (m.kind === 'night') {
+      return h('section', { class: 'today-card main-sleep' }, h('div', { class: 'tc-meta' }, 'Przed snem ✓'),
+        h('h1', { class: 'tc-title' }, 'Na dziś koniec'),
+        h('p', { class: 'tc-goal' }, 'Rano czekają te same pytania, ~2 min. Nowe rzeczy zostaw na jutro.'),
+        h('div', { class: 'tc-actions' }, h('a', { class: 'btn ghost', href: '#/sen' }, 'Zapisz myśl na jutro'), lesson('Mimo to otwórz lekcję')));
+    }
+    const am = m.kind === 'morning';
+    return h('section', { class: `today-card ${am ? 'main-morning' : 'main-sleep'}` },
+      h('div', { class: 'tc-meta' }, am ? 'Rano, zanim zaczniesz coś nowego' : 'Przed snem'),
+      h('h1', { class: 'tc-title' }, am ? `${n} z wczoraj` : `${n} z dzisiaj`),
+      h('p', { class: 'tc-goal' }, am ? `~${m.minutes} min. Te same pytania co wieczorem, już po śnie.`
+        : `~${m.minutes} min, jako ostatnia rzecz przed snem. Tylko to, co już znasz: bez pisania i bez punktów.`),
+      h('div', { class: 'tc-actions' }, h('a', { class: 'btn huge solid', href: `#/sen?pora=${am ? 'rano' : 'wieczor'}` }, am ? 'Przypomnij sobie →' : 'Zacznij →'),
+        lesson(am ? 'Najpierw lekcja' : 'Jeszcze się uczę')));
+  }
+
   function mainCard(home, t) {
     const m = home.main;
+    if (['morning', 'evening', 'night'].includes(m.kind)) return sleepCard(m, t);
     if (m.kind === 'reviews') {
       const n = m.due + m.new;
       const first = Math.min(n, 15);
@@ -127,6 +149,7 @@ export async function render(root) {
       href = `#/utrwal?week=${encodeURIComponent(it.week_id)}`;
       extra = h('button', { class: 'btn text small', title: 'Skopiuj prompt z notatkami tygodnia do czatu z AI', onClick: (e) => { e.preventDefault(); runQuiz(); } }, 'Kopiuj prompt do AI');
     }
+    if (it.kind === 'sleep') { title = it.done ? 'zrobione, rano ciąg dalszy' : `pytania z dzisiaj · od ${it.from}:00`; href = '#/sen'; }
     return h('li', { class: `dp-item ${it.done ? 'done' : ''}` },
       h('span', { class: 'dp-ico', 'aria-hidden': 'true' }, it.done ? '✓' : PLAN_ICON[it.kind] || '•'),
       h('a', { class: 'dp-main', href }, h('b', {}, it.label), h('span', { class: 'dp-title' }, title), extra && it.kind !== 'week' ? extra : null),
@@ -208,12 +231,20 @@ export async function render(root) {
         h('div', {}, h('b', {}, 'Dobrze, że jesteś. '), 'Nic nie przepadło: plan czeka tam, gdzie go zostawiłeś, i nie masz zaległych dni. Na dziś wystarczy jedna mała rzecz.')));
     }
     if (s.next_step) wrap.append(h('div', { class: 'banner next' }, h('span', { 'aria-hidden': 'true' }, '➡️'), h('div', {}, h('b', {}, 'Z dziennika, na dziś: '), s.next_step)));
+    const sl = home.sleep || {};
+    if (sl.todo) wrap.append(h('div', { class: 'banner next' }, h('span', { 'aria-hidden': 'true' }, '🌙'), h('div', { class: 'sleep-text' }, h('b', {}, 'Z wieczora, na dziś: '), sl.todo)));
     wrap.append(swBox);
     drawStopwatch();
+    if (sl.phase === 'evening' && home.main.kind !== 'evening') { // lekcja w toku albo dziś bez nauki: tylko podpowiedź
+      wrap.append(h('div', { class: 'banner sleepy' }, h('span', { 'aria-hidden': 'true' }, '🌙'),
+        h('div', { style: { flex: 1 } }, h('b', {}, 'Kończysz na dziś? '), `Przed snem ${sl.count} ${plural(sl.count, 'pytanie', 'pytania', 'pytań')}, ~${sl.minutes} min.`),
+        h('a', { class: 'btn small', href: '#/sen' }, 'Przed snem →')));
+    }
     wrap.append(mainCard(home, t));
-    if (t || home.main.kind === 'reviews') wrap.append(lowEnergy(home, t));
+    const bedtime = ['evening', 'night'].includes(home.main.kind);
+    if (!bedtime && (t || home.main.kind === 'reviews')) wrap.append(lowEnergy(home, t));
 
-    if (home.plan.length) {
+    if (home.plan.length && home.main.kind !== 'night') {
       wrap.append(h('section', { class: 'day-plan' }, h('h2', { class: 'fx-h2' }, 'Plan na dziś'),
         h('ol', { class: 'dp-list' }, home.plan.map(planItem))));
     }
@@ -277,7 +308,10 @@ export async function render(root) {
   const onTick = () => { drawStopwatch(); drawGoal(); };
   window.addEventListener('cq:refresh', onRefresh);
   window.addEventListener('cq:tick', onTick);
+  // karta zostawiona na noc: po powrocie ma pokazać poranek, a nie wczorajszy wieczór
+  const onBack = () => { if (document.visibilityState === 'visible' && Date.now() - loadedAt > 10 * 60000 && !document.querySelector('.modal-back')) load(); };
+  document.addEventListener('visibilitychange', onBack);
   await load();
-  return () => { window.removeEventListener('cq:refresh', onRefresh); window.removeEventListener('cq:tick', onTick); };
+  return () => { window.removeEventListener('cq:refresh', onRefresh); window.removeEventListener('cq:tick', onTick); document.removeEventListener('visibilitychange', onBack); };
 }
 

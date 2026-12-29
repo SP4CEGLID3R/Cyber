@@ -8,6 +8,40 @@ const ROUND = 15;
 const SEC_PER_CARD = 20;
 const DAY_NAMES = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'];
 
+const n2 = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many);
+const src = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+
+/** Przed snem i rano: dwa przyciski, ile pamiętasz po śnie, pora podpowiedzi i skąd to wiadomo. */
+async function sleepSection() {
+  let s;
+  try { s = await GET('/api/sleep'); } catch (_) { return h('span'); }
+  const from = h('select', { class: 'rv-num rv-from', 'aria-label': 'Od której podpowiadać powtórkę przed snem' },
+    [[0, 'nie podpowiadaj'], ...[17, 18, 19, 20, 21, 22, 23].map((x) => [x, `${x}:00`])].map(([v, t]) => h('option', { value: v, selected: v === s.from }, t)));
+  const saved = h('span', { class: 'tiny muted', 'aria-live': 'polite' });
+  from.addEventListener('change', async () => {
+    try { await PUT('/api/settings', { evening_from: Number(from.value) }); saved.textContent = ' zapisano ✓'; } catch (e) { toastError(e.message); }
+  });
+  const hist = s.history;
+  return h('section', { class: 'rv-sec rv-sleep' }, h('h2', { class: 'fx-h2' }, 'Przed snem i rano'),
+    h('p', {}, 'Wieczorem do 5 pytań z dzisiaj, rano te same. Po ~2 minuty.'),
+    h('div', { class: 'tc-actions' },
+      h('a', { class: `btn ${s.morning.count ? 'ghost' : ''}`, href: '#/sen' }, s.evening.done ? '🌙 Przed snem ✓' : '🌙 Przed snem'),
+      s.morning.count ? h('a', { class: 'btn solid', href: '#/sen?pora=rano' }, `☀️ Rano (${s.morning.count})`)
+        : h('span', { class: 'small muted' }, s.morning.total ? `☀️ Rano zrobione: ${s.morning.morning} z ${s.morning.total}` : '☀️ Rano: pojawi się po wieczornej powtórce')),
+    hist.nights ? h('p', { class: 'small muted' }, `Po śnie pamiętasz ${hist.morning} z ${hist.total} (${hist.nights} ${n2(hist.nights, 'noc', 'noce', 'nocy')}).`) : null,
+    h('p', {}, h('label', {}, 'Podpowiadaj na „Dziś” od: ', from), saved),
+    h('details', { class: 'fx-fold rv-how' }, h('summary', {}, 'Dlaczego tak'),
+      h('ul', {},
+        h('li', {}, 'Sen między dwiema sesjami pomaga. W badaniu osoby, które spały między nauką a powtórką, po 12 godzinach pamiętały ok. 10 z 16 słówek, a bez snu 7,5. Do opanowania reszty wystarczyło im o połowę mniej prób. ',
+          src('https://www.psychologicalscience.org/news/releases/sleep-makes-relearning-faster-and-longer-lasting.html', 'Mazza i in., 2016')),
+        h('li', {}, 'Najwięcej daje sen niedługo po nauce, dlatego wieczorem są pytania z dzisiaj. ', src('https://pmc.ncbi.nlm.nih.gov/articles/PMC3310860/', 'Payne i in., 2012')),
+        h('li', {}, 'Odpowiedź widzisz od razu. Przy odpytywaniu bez podania odpowiedzi sen nie dawał tej korzyści. ',
+          src('https://baeuml.app.uni-regensburg.de/paper/papers_open/JEPLMC_sleep.pdf', 'Abel i in., 2019')),
+        h('li', {}, 'Lista spraw na jutro pomaga szybciej zasnąć: w badaniu o ok. 9 minut. ', src('https://pmc.ncbi.nlm.nih.gov/articles/PMC5758411/', 'Scullin i in., 2018')),
+        h('li', {}, 'To dodatek, nie zamiennik. Najwięcej robią zwykłe powtórki i wystarczająca ilość snu, więc nie zarywaj dla tego nocy.'),
+        h('li', {}, 'Wieczorne odpowiedzi nie zmieniają terminów powtórek. Liczy się dopiero ocena rano, bo pokazuje, co zostało po śnie.'))));
+}
+
 export async function render(root, params) {
   const week = params.get('week') || '';
   let data;
@@ -40,6 +74,7 @@ export async function render(root, params) {
       h('div', { class: 'tc-actions' }, h('a', { class: 'btn solid', href: '#/dzis' }, 'Wróć do „Dziś”')));
   }
   page.append(hero);
+  page.append(await sleepSection());
 
   // filtr po tygodniu (module)
   if (data.weeks.length > 1 || week) {

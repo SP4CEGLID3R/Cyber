@@ -16,7 +16,7 @@ def _finish(client, day_id):
 def test_main_card_priority_lesson_resume_utr_reviews(client, clock):
     h = _home(client)
     assert h["main"]["kind"] == "lesson" and h["main"]["day"]["id"] == "t0-d1"
-    assert [i["kind"] for i in h["plan"]] == ["lesson", "utr"] and h["plan"][1]["day"]["utr"]["status"] == "later"
+    assert [i["kind"] for i in h["plan"]] == ["lesson", "utr", "sleep"] and h["plan"][1]["day"]["utr"]["status"] == "later"
     # lekcja w toku
     first = client.get("/api/day/t0-d1").json()["day"]["steps"][0]["id"]
     client.post(f"/api/steps/{first}", json={"done": True})

@@ -8,6 +8,7 @@ import * as logic from './logic.js';
 import * as mastery from './mastery.js';
 import { DT, HTTPError, deepcopy, hexId, isValidDate, pyInt, pyFloat, splitlines, strip, truthy } from './py.js';
 import * as Q from './questions.js';
+import * as sleep from './sleep.js';
 import * as srs from './srs.js';
 import * as timer from './timer.js';
 import { NotesFS, Vault, VaultError, dumpFrontmatter, extractTags, parseFrontmatter } from './vault.js';
@@ -268,7 +269,7 @@ export class Backend {
     add('GET', '/api/today', () => {
       const td = logic.todayDay(A.plan, A.progress);
       const summ = A.summary();
-      const home = courseMod.home(A.plan, A.progress, A.timelog, A.settings, A.now(), summ.reviews);
+      const home = courseMod.home(A.plan, A.progress, A.timelog, A.settings, A.now(), summ.reviews, sleepState(A.now()));
       return { today: td ? A.dayPayload(...td) : null, summary: summ, home };
     });
     add('GET', '/api/course', () => {
@@ -417,7 +418,7 @@ export class Backend {
     add('GET', '/api/settings', () => ({ ...A.settings, vault_resolved: A.platform === 'web' ? 'Konto (chmura Firebase)' : 'vault', data_dir: A.platform === 'web' ? 'Konto (chmura Firebase)' : 'data', backups: [] }));
     add('PUT', '/api/settings', (_, __, b) => {
       const allowed = { sounds: 'bool', calm: 'bool', font_size: 'int', vault_path: 'str', notifications: 'bool', min_days_per_week: 'int',
-        port: 'int', new_cards_per_day: 'int', daily_goal_minutes: 'int', show_streak: 'bool' };
+        port: 'int', new_cards_per_day: 'int', daily_goal_minutes: 'int', show_streak: 'bool', evening_from: 'int' };
       const s = A.settings;
       const before = JSON.stringify(s);
       try {
@@ -434,6 +435,7 @@ export class Backend {
         s.min_days_per_week = Math.max(1, Math.min(7, s.min_days_per_week));
         s.new_cards_per_day = Math.max(0, Math.min(50, pyInt(s.new_cards_per_day ?? srs.DEFAULT_NEW_PER_DAY)));
         s.daily_goal_minutes = Math.max(10, Math.min(600, pyInt(s.daily_goal_minutes || courseMod.DEFAULT_DAILY_GOAL)));
+        s.evening_from = sleep.eveningFrom(s);
         if (b.exam_dates && typeof b.exam_dates === 'object' && !Array.isArray(b.exam_dates)) {
           s.exam_dates = s.exam_dates || {};
           const ids = new Set(D.C.CERTS.map((c) => c.id));
@@ -822,21 +824,174 @@ export class Backend {
       const dayId = str(b.day_id || '');
       let xp, newCard;
       const [ctx] = A.mutation(() => {
-        const now = A.now();
-        A.progress.srs = A.progress.srs || {};
-        const cards = A.progress.srs;
-        const card = cards[qid];
-        if (card === undefined) {
-          const qs = dayQuestions(dayId)[4];
-          if (!qs.some((x) => x.id === qid)) throw E404('Nie ma takiego pytania (lekcja mogła się zmienić)');
-        }
-        xp = srs.reviewXp(A.progress, qid, rating, now);
-        newCard = srs.review(card, rating, now, dayId || (card || {}).day || '');
-        cards[qid] = newCard;
-        (A.progress.review_log = A.progress.review_log || []).push({ qid, rating, ts: now.iso(), ctx: where, ivl: newCard.ivl, xp, new: card === undefined });
+        [xp, newCard] = applyReview(qid, rating, where, dayId, A.now());
         A.save('progress.json');
       });
       return A.respond(ctx, { xp, card: newCard, next: srs.intervalLabel(newCard.ivl), preview: srs.preview(newCard, A.now()) });
+    });
+    const applyReview = (qid, rating, where, dayId, now) => {
+      A.progress.srs = A.progress.srs || {};
+      const cards = A.progress.srs;
+      const card = cards[qid];
+      if (card === undefined) {
+        const qs = dayQuestions(dayId)[4];
+        if (!qs.some((x) => x.id === qid)) throw E404('Nie ma takiego pytania (lekcja mogła się zmienić)');
+      }
+      const xp = srs.reviewXp(A.progress, qid, rating, now);
+      const newCard = srs.review(card, rating, now, dayId || (card || {}).day || '');
+      cards[qid] = newCard;
+      (A.progress.review_log = A.progress.review_log || []).push({ qid, rating, ts: now.iso(), ctx: where, ivl: newCard.ivl, xp, new: card === undefined });
+      return [xp, newCard];
+    };
+
+    // ------------------------------------------------ przed snem i rano ----
+    const dayBundle = (dayId, cache) => {
+      if (cache.has(dayId)) return cache.get(dayId);
+      const f = findDay(dayId);
+      if (!f) { cache.set(dayId, null); return null; }
+      const [st, wk, dy] = f;
+      const lesson = L.lessonForDay(dy, wk);
+      const remember = (lesson || {}).remember || [];
+      const note = noteOpen(dayId, wk, dy, false);
+      const qs = new Map();
+      for (let qq of Q.build(lesson, dy.steps || [], dayId)) {
+        qq = { ...qq };
+        if (qq.kind === 'note') {
+          const mine = note ? Q.readAnswer(note[2], qq.text) : '';
+          if (!strip(mine || '')) continue;
+          Object.assign(qq, { kind: 'recall', answer: mine, ref: remember });
+        }
+        qs.set(qq.id, qq);
+      }
+      if (remember.length) {
+        const rid = sleep.RECAP + dayId;
+        const title = (lesson || {}).title || dy.title || '';
+        qs.set(rid, { id: rid, day_id: dayId, source: 'zapamietaj', kind: 'recall', options: [], correct: [],
+          text: `Co było najważniejsze w lekcji „${title}”? Powiedz 2–3 rzeczy własnymi słowami.`,
+          answer: '', accept: [], explain: '', after: '', code: '', format: '', step_id: null, ref: remember });
+      }
+      const b = [st, wk, dy, lesson, qs];
+      cache.set(dayId, b);
+      return b;
+    };
+    const sleepItem = (qid, dayId, cache, now) => {
+      const b = dayBundle(dayId, cache);
+      const qq = b ? b[4].get(qid) : null;
+      if (!qq) return null;
+      const it = reviewItem(qq, b[0], b[1], b[2], b[3], (A.progress.srs || {})[qid], now);
+      if (qid.startsWith(sleep.RECAP)) Object.assign(it, { is_new: false, preview: {} });
+      return it;
+    };
+    const eveningItems = (now) => {
+      const rec = sleep.eveningRecord(A.progress, now);
+      const rated = new Set((rec.cards || []).map((c) => c.qid));
+      const left = Math.max(0, sleep.ROUND - rated.size);
+      const cache = new Map();
+      const [pool, today] = sleep.todayMaterial(A.progress, now);
+      let lessons = today;
+      const order = new Map([...logic.iterDays(A.plan)].map(([, , d], i) => [d.id, i]));
+      let source = 'today';
+      if (!pool.length && !lessons.length) {
+        const done = Object.entries(A.progress.days_done || {}).filter(([k]) => order.has(k));
+        if (!done.length) return [[], ''];
+        source = 'last';
+        lessons = [done.reduce((best, x) => {
+          const a = String(x[1]), c = String(best[1]);
+          return a > c || (a === c && order.get(x[0]) > order.get(best[0])) ? x : best;
+        })[0]];
+      }
+      const ranked = new Map(pool.map((x) => [x.qid, [x.lesson ? 0 : x.weak ? 1 : 2, x.weak ? 0 : 1, x.day]]));
+      const cards = A.progress.srs || {};
+      const pos = (d) => (order.has(d) ? order.get(d) : 0);
+      const sorted = lessons.map((d, i) => [d, i]).sort((a, b) => (pos(a[0]) - pos(b[0])) || a[1] - b[1]).map((x) => x[0]);
+      for (const did of sorted) {
+        const b = dayBundle(did, cache);
+        for (const qid of b ? b[4].keys() : []) if (!ranked.has(qid)) ranked.set(qid, [qid.startsWith(sleep.RECAP) ? 3 : 0, 1, did]);
+      }
+      const s = (qid) => Number((cards[qid] || {}).s || 0);
+      const keys = [...ranked.keys()].map((k, i) => [k, i])
+        .sort((a, b) => (ranked.get(a[0])[1] - ranked.get(b[0])[1]) || (s(a[0]) - s(b[0])) || a[1] - b[1]).map((x) => x[0]);
+      const by = [0, 1, 2, 3].map((g) => keys.filter((k) => ranked.get(k)[0] === g));
+      const out = [];
+      for (const qid of [...Q.interleave(by.slice(0, 2)), ...by[2], ...by[3]]) {
+        if (out.length >= left) break;
+        if (rated.has(qid)) continue;
+        const it = sleepItem(qid, ranked.get(qid)[2], cache, now);
+        if (it) out.push(it);
+      }
+      return [out, source];
+    };
+    const morningItems = (now) => {
+      const cache = new Map();
+      return sleep.morningCards(A.progress, now).map((c) => sleepItem(c.qid ?? '', c.day ?? '', cache, now)).filter(Boolean);
+    };
+    const sleepState = (now) => {
+      const from = sleep.eveningFrom(A.settings);
+      const out = { phase: '', count: 0, minutes: 0, source: '', from, todo: '', done: false };
+      if (!from) return out;
+      out.done = truthy(sleep.eveningRecord(A.progress, now).done);
+      let items;
+      if (sleep.isEvening(A.settings, now)) {
+        if (out.done) { out.phase = 'night'; return out; }
+        [items, out.source] = eveningItems(now);
+        out.phase = items.length ? 'evening' : (sleep.eveningRecord(A.progress, now).cards || []).length ? 'night' : '';
+      } else {
+        items = morningItems(now);
+        out.phase = items.length ? 'morning' : '';
+        out.todo = sleep.morningRecord(A.progress, now).todo ?? '';
+      }
+      out.count = items.length;
+      out.minutes = sleep.minutes(items.length);
+      return out;
+    };
+    add('GET', '/api/sleep', () => {
+      const now = A.now();
+      const done = truthy(sleep.eveningRecord(A.progress, now).done);
+      return { evening: { count: done ? 0 : eveningItems(now)[0].length, done },
+        morning: { count: morningItems(now).length, ...sleep.score(sleep.morningRecord(A.progress, now)) },
+        history: sleep.history(A.progress), from: sleep.eveningFrom(A.settings) };
+    });
+    add('GET', '/api/sleep/evening', () => {
+      const now = A.now();
+      const rec = sleep.eveningRecord(A.progress, now);
+      const done = truthy(rec.done);
+      const [items, source] = done ? [[], ''] : eveningItems(now);
+      return { items, source, done, rated: (rec.cards || []).length, todo: rec.todo ?? '' };
+    });
+    add('POST', '/api/sleep/evening', (_, __, b) => {
+      let rec;
+      const [ctx] = A.mutation(() => {
+        const now = A.now();
+        if (truthy(b.qid)) {
+          const qid = str(b.qid), dayId = str(b.day_id || '');
+          if (!sleepItem(qid, dayId, new Map(), now)) throw E404('Nie ma takiego pytania (lekcja mogła się zmienić)');
+          rec = sleep.rateEvening(A.progress, now, qid, dayId, truthy(b.ok));
+        } else rec = sleep.closeEvening(A.progress, now, 'done' in b ? truthy(b.done) : null, 'todo' in b ? str(b.todo || '') : null);
+        A.save('progress.json');
+      });
+      return A.respond(ctx, { record: deepcopy(rec) });
+    });
+    add('GET', '/api/sleep/morning', () => {
+      const now = A.now();
+      const rec = sleep.morningRecord(A.progress, now);
+      return { items: morningItems(now), todo: rec.todo ?? '', score: sleep.score(rec), cards: (rec.cards || []).length };
+    });
+    add('POST', '/api/sleep/morning', (_, __, b) => {
+      let rating;
+      try { rating = pyInt(b.rating); } catch (_e) { throw E400('Ocena musi być 1–4'); }
+      if (!srs.RATINGS.includes(rating)) throw E400('Ocena musi być 1–4');
+      const qid = str(b.qid || '');
+      let xp = 0, card = null, rec;
+      const [ctx] = A.mutation(() => {
+        const now = A.now();
+        rec = sleep.morningRecord(A.progress, now);
+        const mine = (rec.cards || []).find((c) => c.qid === qid);
+        if (!mine) throw E404('Tego pytania nie było wczoraj wieczorem');
+        if (!('am' in mine)) mine.am = rating;
+        if (!qid.startsWith(sleep.RECAP)) [xp, card] = applyReview(qid, rating, 'rano', mine.day || '', now);
+        A.save('progress.json');
+      });
+      return A.respond(ctx, { xp, preview: card ? srs.preview(card, A.now()) : {}, score: sleep.score(rec) });
     });
 
     // ------------------------------------------- słowniczek i ściąga ----

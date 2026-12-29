@@ -171,7 +171,7 @@ export function course(plan, progress, todayId) {
 }
 
 // --------------------------------------------------------------- Dziś ----
-export function home(plan, progress, timelog, settings, now, reviews) {
+export function home(plan, progress, timelog, settings, now, reviews, sleep = null) {
   const today = now.date();
   const ans = answered(progress);
   const td = todayDay(plan, progress);
@@ -197,8 +197,11 @@ export function home(plan, progress, timelog, settings, now, reviews) {
   const nRev = due + nw;
   const revMin = nRev ? Math.max(1, pyRound(Math.min(nRev, REVIEW_ROUND) * SEC_PER_REVIEW / 60)) : 0;
   const reviewedToday = (progress.review_log || []).filter((r) => tsDate(r.ts ?? '') === today).length;
+  const phase = (sleep || {}).phase || '';
   let main;
-  if (due && (reviewedToday < REVIEW_ROUND || !(cur || last))) main = { kind: 'reviews', due, new: nw, minutes: revMin };
+  if (phase === 'morning' || phase === 'night') main = { kind: phase, count: sleep.count, minutes: sleep.minutes };
+  else if (phase === 'evening' && sleep.source === 'today' && !(cur && cur.status === 'doing')) main = { kind: 'evening', count: sleep.count, minutes: sleep.minutes };
+  else if (due && (reviewedToday < REVIEW_ROUND || !(cur || last))) main = { kind: 'reviews', due, new: nw, minutes: revMin };
   else if (cur && cur.status === 'doing') main = { kind: 'resume', day: cur };
   else if (last) main = { kind: 'utr', day: last };
   else if (cur) main = { kind: 'lesson', day: cur };
@@ -220,6 +223,9 @@ export function home(plan, progress, timelog, settings, now, reviews) {
     if (items.length < 4) items.push({ kind: 'week', label: 'Powtórka tygodnia', ...weekReview, minutes: 10, done: false });
   }
   items = items.slice(0, 4);
+  if (sleep && sleep.from && items.length < 4 && (cur || last) && main.kind !== 'evening') {
+    items.push({ kind: 'sleep', label: 'Przed snem', from: sleep.from, minutes: 2, done: sleep.done });
+  }
 
   const p = pace(plan, progress, today);
   const allWeeks = (plan.stages || []).flatMap((s) => s.weeks || []);
@@ -229,7 +235,7 @@ export function home(plan, progress, timelog, settings, now, reviews) {
   const active = [...activeDates(progress, timelog)].sort();
   const gap = active.length ? dateDiff(today, active[active.length - 1]) : 0;
   return {
-    main, plan: items, week_review: weekReview, gap_days: gap >= GAP_DAYS ? gap : 0,
+    main, sleep, plan: items, week_review: weekReview, gap_days: gap >= GAP_DAYS ? gap : 0,
     goal: { minutes: goal, ...minutesToday(progress, timelog, now) },
     course: { ...p, week_pos: wpos, weeks_total: allWeeks.length, week_num: td ? (td[1].num ?? null) : null,
       certs: certs(plan, progress, settings, today, p) },

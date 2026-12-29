@@ -23,6 +23,7 @@ from . import mastery as mastery_mod
 from . import lessons as lessons_mod
 from . import questions as questions_mod
 from . import reference as reference_mod
+from . import sleep as sleep_mod
 from . import srs
 from .plan_gen import (DAY_TYPES, STAGE_COLORS, STEP_TYPES, TOPIC_IDEAS, WEEKDAY_LABELS, generate_plan, step_hint,
                        template_day, template_week)
@@ -261,7 +262,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         with A.lock:
             td = logic.today_day(A.plan, A.progress)
             summ = A.summary()
-            home = course_mod.home(A.plan, A.progress, A.timelog, A.settings, A.now(), summ["reviews"])
+            home = course_mod.home(A.plan, A.progress, A.timelog, A.settings, A.now(), summ["reviews"], _sleep_state(A.now()))
             return {"today": A.day_payload(*td) if td else None, "summary": summ, "home": home}
 
     @api.get("/api/course")
@@ -492,7 +493,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
     def put_settings(payload: dict = Body(...)):
         allowed = {"sounds": bool, "calm": bool, "font_size": int, "vault_path": str, "notifications": bool,
                    "min_days_per_week": int, "port": int, "new_cards_per_day": int, "daily_goal_minutes": int,
-                   "show_streak": bool}
+                   "show_streak": bool, "evening_from": int}
         with A.lock:
             s = A.settings
             for k, typ in allowed.items():
@@ -512,6 +513,7 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
             s["min_days_per_week"] = max(1, min(7, s["min_days_per_week"]))
             s["new_cards_per_day"] = max(0, min(50, int(s.get("new_cards_per_day", srs.DEFAULT_NEW_PER_DAY))))
             s["daily_goal_minutes"] = max(10, min(600, int(s.get("daily_goal_minutes") or course_mod.DEFAULT_DAILY_GOAL)))
+            s["evening_from"] = sleep_mod.evening_from(s)
             if isinstance(payload.get("exam_dates"), dict):  # daty egzaminów (opcjonalne) — „do egzaminu N dni”
                 ex = s.setdefault("exam_dates", {})
                 for cid, v in payload["exam_dates"].items():
@@ -957,20 +959,197 @@ def create_app(base_dir: Path | None = None, data_dir: Path | None = None, rng: 
         day_id = str(payload.get("day_id") or "")
         with A.mutation() as ctx:
             now = A.now()
-            cards = A.progress.setdefault("srs", {})
-            card = cards.get(qid)
-            if card is None:  # nowa karta — tylko pytanie, które naprawdę jest w tej lekcji
-                _, _, _, _, qs = _day_questions(day_id)
-                if not any(q["id"] == qid for q in qs):
-                    raise HTTPException(404, "Nie ma takiego pytania (lekcja mogła się zmienić)")
-            xp = srs.review_xp(A.progress, qid, rating, now)
-            new_card = srs.review(card, rating, now, day_id or (card or {}).get("day", ""))
-            cards[qid] = new_card
-            A.progress.setdefault("review_log", []).append({"qid": qid, "rating": rating, "ts": logic.iso(now), "ctx": where,
-                                                            "ivl": new_card["ivl"], "xp": xp, "new": card is None})
+            xp, new_card = _apply_review(qid, rating, where, day_id, now)
             A.save("progress.json")
         return A.respond(ctx, xp=xp, card=new_card, next=srs.interval_label(new_card["ivl"]),
                          preview=srs.preview(new_card, now))
+
+    def _apply_review(qid: str, rating: int, where: str, day_id: str, now) -> tuple[int, dict]:
+        """Ocena 1–4 → FSRS i dziennik powtórek (wołający zapisuje postęp)."""
+        cards = A.progress.setdefault("srs", {})
+        card = cards.get(qid)
+        if card is None:  # nowa karta — tylko pytanie, które naprawdę jest w tej lekcji
+            _, _, _, _, qs = _day_questions(day_id)
+            if not any(q["id"] == qid for q in qs):
+                raise HTTPException(404, "Nie ma takiego pytania (lekcja mogła się zmienić)")
+        xp = srs.review_xp(A.progress, qid, rating, now)
+        new_card = srs.review(card, rating, now, day_id or (card or {}).get("day", ""))
+        cards[qid] = new_card
+        A.progress.setdefault("review_log", []).append({"qid": qid, "rating": rating, "ts": logic.iso(now), "ctx": where,
+                                                        "ivl": new_card["ivl"], "xp": xp, "new": card is None})
+        return xp, new_card
+
+    # ------------------------------------------------ przed snem i rano ----
+    def _day_bundle(day_id: str, cache: dict):
+        """Dzień z pytaniami gotowymi do powtórki: „Zanotuj” tylko z Twoją odpowiedzią, na końcu przypomnienie lekcji."""
+        if day_id in cache:
+            return cache[day_id]
+        found = logic.find_day(A.plan, day_id)
+        if not found:
+            cache[day_id] = None
+            return None
+        st, wk, dy = found
+        lesson = lessons_mod.lesson_for_day(dy, wk)
+        remember = (lesson or {}).get("remember", [])
+        note = _lesson_note_open(day_id, wk, dy, create=False)
+        qs = {}
+        for q in questions_mod.build(lesson, dy.get("steps", []), day_id):
+            q = dict(q)
+            if q["kind"] == "note":
+                mine = questions_mod.read_answer(note[2], q["text"]) if note else ""
+                if not (mine or "").strip():
+                    continue
+                q.update(kind="recall", answer=mine, ref=remember)
+            qs[q["id"]] = q
+        if remember:
+            rid = sleep_mod.RECAP + day_id
+            title = (lesson or {}).get("title") or dy.get("title", "")
+            qs[rid] = {"id": rid, "day_id": day_id, "source": "zapamietaj", "kind": "recall", "options": [], "correct": [],
+                       "text": f"Co było najważniejsze w lekcji „{title}”? Powiedz 2–3 rzeczy własnymi słowami.",
+                       "answer": "", "accept": [], "explain": "", "after": "", "code": "", "format": "", "step_id": None,
+                       "ref": remember}
+        cache[day_id] = (st, wk, dy, lesson, qs)
+        return cache[day_id]
+
+    def _sleep_item(qid: str, day_id: str, cache: dict, now) -> dict | None:
+        b = _day_bundle(day_id, cache)
+        q = b[4].get(qid) if b else None
+        if not q:
+            return None  # pytanie zniknęło (edycja treści) albo notatka jest pusta
+        it = _review_item(q, *b[:4], A.progress.get("srs", {}).get(qid), now)
+        if qid.startswith(sleep_mod.RECAP):
+            it.update(is_new=False, preview={})  # przypomnienie lekcji nie jest kartą FSRS
+        return it
+
+    def _evening_items(now) -> tuple[list[dict], str]:
+        """Do 5 kart z dzisiaj: dzisiejsza lekcja na przemian z powtórkami, które nie wyszły; słabsze najpierw.
+        Bez dzisiejszej nauki — najsłabsze karty ostatniej ukończonej lekcji."""
+        rec = sleep_mod.evening_record(A.progress, now)
+        rated = {c.get("qid") for c in rec.get("cards", [])}
+        left = max(0, sleep_mod.ROUND - len(rated))
+        cache: dict = {}
+        pool, lessons = sleep_mod.today_material(A.progress, now)
+        order = {d["id"]: i for i, (_, _, d) in enumerate(logic.iter_days(A.plan))}
+        source = "today"
+        if not pool and not lessons:
+            done = {k: v for k, v in A.progress.get("days_done", {}).items() if k in order}
+            if not done:
+                return [], ""
+            source = "last"
+            lessons = [max(done, key=lambda k: (str(done[k]), order[k]))]
+        # grupa 0 = z lekcji, 1 = powtórka, która nie wyszła, 2 = powtórka, która wyszła, 3 = przypomnienie całej lekcji
+        ranked = {x["qid"]: (0 if x["lesson"] else 1 if x["weak"] else 2, not x["weak"], x["day"]) for x in pool}
+        cards = A.progress.get("srs", {})
+        for did in sorted(lessons, key=lambda k: order.get(k, 0)):
+            b = _day_bundle(did, cache)
+            for qid in (b[4] if b else {}):
+                ranked.setdefault(qid, (3 if qid.startswith(sleep_mod.RECAP) else 0, True, did))
+        # w grupie: najpierw te, które szły słabo, potem o najsłabszej pamięci (jeszcze bez oceny = 0)
+        keys = sorted(ranked, key=lambda q: (ranked[q][1], float((cards.get(q) or {}).get("s") or 0)))
+        by = [[q for q in keys if ranked[q][0] == g] for g in range(4)]
+        keys = questions_mod.interleave(by[:2]) + by[2] + by[3]
+        out = []
+        for qid in keys:
+            if len(out) >= left:
+                break
+            if qid in rated:
+                continue
+            it = _sleep_item(qid, ranked[qid][2], cache, now)
+            if it:
+                out.append(it)
+        return out, source
+
+    def _morning_items(now) -> list[dict]:
+        cache: dict = {}
+        items = [_sleep_item(c.get("qid", ""), c.get("day", ""), cache, now) for c in sleep_mod.morning_cards(A.progress, now)]
+        return [x for x in items if x]
+
+    def _sleep_state(now) -> dict:
+        """Co „Dziś” ma podpowiedzieć: wieczorem powtórkę przed snem, rano jej drugą część."""
+        start = sleep_mod.evening_from(A.settings)
+        out = {"phase": "", "count": 0, "minutes": 0, "source": "", "from": start, "todo": "", "done": False}
+        if not start:
+            return out
+        rec = sleep_mod.evening_record(A.progress, now)
+        out["done"] = bool(rec.get("done"))
+        if sleep_mod.is_evening(A.settings, now):
+            if out["done"]:
+                out["phase"] = "night"
+                return out
+            items, out["source"] = _evening_items(now)
+            # wszystko ocenione, ale karta zamknięta przed ekranem końcowym — to też skończony wieczór
+            out["phase"] = "evening" if items else "night" if rec.get("cards") else ""
+        else:
+            items = _morning_items(now)
+            out["phase"] = "morning" if items else ""
+            out["todo"] = sleep_mod.morning_record(A.progress, now).get("todo", "")
+        out["count"] = len(items)
+        out["minutes"] = sleep_mod.minutes(len(items))
+        return out
+
+    @api.get("/api/sleep")
+    def get_sleep():
+        """Karta „Sen” na ekranie Powtórki: stan wieczoru i ranka oraz ile pamiętasz po śnie."""
+        with A.lock:
+            now = A.now()
+            rec = sleep_mod.evening_record(A.progress, now)
+            return {"evening": {"count": 0 if rec.get("done") else len(_evening_items(now)[0]), "done": bool(rec.get("done"))},
+                    "morning": {"count": len(_morning_items(now)), **sleep_mod.score(sleep_mod.morning_record(A.progress, now))},
+                    "history": sleep_mod.history(A.progress), "from": sleep_mod.evening_from(A.settings)}
+
+    @api.get("/api/sleep/evening")
+    def get_sleep_evening():
+        with A.lock:
+            now = A.now()
+            rec = sleep_mod.evening_record(A.progress, now)
+            items, source = ([], "") if rec.get("done") else _evening_items(now)
+            return {"items": items, "source": source, "done": bool(rec.get("done")), "rated": len(rec.get("cards", [])),
+                    "todo": rec.get("todo", "")}
+
+    @api.post("/api/sleep/evening")
+    def post_sleep_evening(payload: dict = Body(...)):
+        """Odpowiedź wieczorna (qid, day_id, ok) albo koniec wieczoru (done, todo). Nie zmienia terminów i nie daje XP."""
+        with A.mutation() as ctx:
+            now = A.now()
+            if payload.get("qid"):
+                qid, day_id = str(payload["qid"]), str(payload.get("day_id") or "")
+                if not _sleep_item(qid, day_id, {}, now):
+                    raise HTTPException(404, "Nie ma takiego pytania (lekcja mogła się zmienić)")
+                rec = sleep_mod.rate_evening(A.progress, now, qid, day_id, bool(payload.get("ok")))
+            else:
+                rec = sleep_mod.close_evening(A.progress, now, bool(payload["done"]) if "done" in payload else None,
+                                              str(payload["todo"] or "") if "todo" in payload else None)
+            A.save("progress.json")
+        return A.respond(ctx, record=rec)
+
+    @api.get("/api/sleep/morning")
+    def get_sleep_morning():
+        with A.lock:
+            now = A.now()
+            rec = sleep_mod.morning_record(A.progress, now)
+            return {"items": _morning_items(now), "todo": rec.get("todo", ""), "score": sleep_mod.score(rec),
+                    "cards": len(rec.get("cards", []))}
+
+    @api.post("/api/sleep/morning")
+    def post_sleep_morning(payload: dict = Body(...)):
+        """Poranna ocena 1–4: pierwsza po śnie, więc to ona trafia do FSRS."""
+        try:
+            rating = int(payload.get("rating"))
+        except (TypeError, ValueError):
+            raise HTTPException(400, "Ocena musi być 1–4") from None
+        if rating not in srs.RATINGS:
+            raise HTTPException(400, "Ocena musi być 1–4")
+        qid = str(payload.get("qid") or "")
+        with A.mutation() as ctx:
+            now = A.now()
+            rec = sleep_mod.morning_record(A.progress, now)
+            mine = next((c for c in rec.get("cards", []) if c.get("qid") == qid), None)
+            if not mine:
+                raise HTTPException(404, "Tego pytania nie było wczoraj wieczorem")
+            mine.setdefault("am", rating)
+            xp, card = (0, None) if qid.startswith(sleep_mod.RECAP) else _apply_review(qid, rating, "rano", mine.get("day", ""), now)
+            A.save("progress.json")
+        return A.respond(ctx, xp=xp, preview=srs.preview(card, now) if card else {}, score=sleep_mod.score(rec))
 
     # ------------------------------------------- słowniczek i ściąga ----
     @api.get("/api/reference")

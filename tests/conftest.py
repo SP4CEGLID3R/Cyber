@@ -42,6 +42,9 @@ class Clock:
     def tick(self, **kw):
         self.t = self.t + timedelta(**kw)
 
+    def set(self, *args):
+        self.t = dt(*args)
+
 
 @pytest.fixture
 def clock():

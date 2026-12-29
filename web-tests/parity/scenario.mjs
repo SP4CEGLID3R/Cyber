@@ -69,6 +69,18 @@ const mutate = [
   T('2026-12-19T20:00:00+01:00'), G('/api/reviews'), P('/api/reviews/{q0}', { rating: 4 }), P('/api/reviews/{q3}', { rating: 1 }),
   G('/api/practice?day=t1-pon'), G('/api/practice?week=t1&limit=5'), G('/api/practice?week=zly'), G('/api/mastery'), G('/api/today'),
   G('/api/summary'), G('/api/course'), G('/api/badges'),
+  // przed snem i rano (doba nauki od 4:00)
+  T('2026-12-19T21:30:00+01:00'), G('/api/today'), G('/api/sleep'), G('/api/sleep/evening', { s0: 'items.0.id', d0: 'items.0.day_id', s1: 'items.1.id', d1: 'items.1.day_id' }),
+  P('/api/sleep/evening', { qid: '{s0}', day_id: '{d0}', ok: false }), P('/api/sleep/evening', { qid: '{s0}', day_id: '{d0}', ok: true }),
+  T('2026-12-20T00:40:00+01:00'), P('/api/sleep/evening', { qid: '{s1}', day_id: '{d1}', ok: 1 }), P('/api/sleep/evening', { qid: 'zly', day_id: 't1-pon', ok: true }),
+  P('/api/sleep/evening', { qid: 'zap-t1-pon', day_id: 't1-pon', ok: true }), G('/api/sleep/evening'), G('/api/today'),
+  P('/api/sleep/evening', { done: true, todo: '  Zadzwonić do dentysty\nkupić kabel  ' }), G('/api/sleep/evening'), G('/api/today'), G('/api/sleep/morning'),
+  P('/api/sleep/morning', { qid: '{s0}', rating: 3 }),
+  T('2026-12-20T07:15:00+01:00'), G('/api/today'), G('/api/sleep'), G('/api/sleep/morning'), P('/api/sleep/morning', { qid: '{s0}', rating: 'x' }), P('/api/sleep/morning', { qid: 'zly', rating: 3 }),
+  P('/api/sleep/morning', { qid: '{s0}', rating: 1 }), P('/api/sleep/morning', { qid: '{s0}', rating: 3 }), P('/api/sleep/morning', { qid: 'zap-t1-pon', rating: 4 }),
+  G('/api/sleep/morning'), P('/api/sleep/morning', { qid: '{s1}', rating: 3 }), G('/api/sleep/morning'), G('/api/today'), G('/api/sleep'), G('/api/summary'), G('/api/mastery'),
+  T('2026-12-20T22:00:00+01:00'), G('/api/sleep/evening'), G('/api/today'), T('2026-12-21T22:00:00+01:00'), G('/api/sleep/evening'), G('/api/today'),
+  U('/api/settings', { evening_from: 3 }), U('/api/settings', { evening_from: 'x' }), U('/api/settings', { evening_from: 0 }), G('/api/today'), U('/api/settings', { evening_from: 22 }),
   // ustawienia i pauza
   U('/api/settings', { font_size: 30, min_days_per_week: 0, new_cards_per_day: 3, daily_goal_minutes: 5, theme: 'light', lesson_view: { read: 'list', lab: 'zly' }, exam_dates: { secplus: '2027-06-01', pnpt: '', zly: '2027-01-01' } }),
   U('/api/settings', { font_size: 'abc' }), U('/api/settings', { exam_dates: { secplus: '2027-13-01' } }), U('/api/settings', { vault_path: ' ', sounds: 0, show_streak: false }),

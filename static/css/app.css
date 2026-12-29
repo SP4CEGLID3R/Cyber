@@ -806,3 +806,22 @@ a.cs-utitle { color: var(--accent-text); }
 .mk-where { float: right; margin-left: var(--s3); font-size: .85rem; color: var(--muted); }
 .mk-src summary, .mk-plan summary { cursor: pointer; }
 .mk-old { color: var(--warn); }
+
+/* ================= PRZED SNEM I RANO ================= */
+.today-card.main-sleep { --accent: var(--c-def); }
+.today-card.main-morning { --accent: var(--warn); }
+.today-card.main-sleep .btn.solid, .today-card.main-morning .btn.solid { --c: var(--accent); }
+.banner.sleepy { border-color: color-mix(in srgb, var(--c-def) 45%, transparent); background: color-mix(in srgb, var(--c-def) 7%, transparent); }
+.sleep-text { white-space: pre-line; overflow-wrap: anywhere; }
+.sleep-todo { margin: var(--s4) 0; }
+.sleep-todo textarea { width: 100%; }
+.r-grades.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.r-grades.two .r-grade { align-items: center; justify-content: center; }
+.rv-sleep .tc-actions { margin: var(--s3) 0; }
+.rv-from { width: auto; }
+/* ekran nocny: ciemniejszy i cieplejszy niż zwykły ciemny motyw */
+body.night { --bg: #0f0d0b; --bg2: #0b0a08; --panel: #171411; --panel2: #1f1b17; --border: #2b2620; --border2: #3a332b;
+  --text: #d8cdbf; --muted: #a3988a; --accent: #d9a566; --on-accent: #14100b; --code-bg: #0b0a08; --code-fg: #d8cdbf; --code-inline: #d9b07a; --out-bg: #0b0a08;
+  --placeholder: #8f8577; --ok: #8fbf8a; --err: #dd8a80; --warn: #d9a566; --c-def: #a9a2cf; background: var(--bg); }
+body.night .focus { --accent: #d9a566; }
+body.night #toasts { display: none; }

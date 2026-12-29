@@ -283,7 +283,8 @@ def course(plan: dict, progress: dict, today_id: str | None) -> dict:
 
 
 # --------------------------------------------------------------- Dziś ----
-def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetime, reviews: dict) -> dict:
+def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetime, reviews: dict,
+         sleep: dict | None = None) -> dict:
     """Karta główna (jedna rzecz do zrobienia), plan dnia, cel dzienny i postęp kursu."""
     today = now.date()
     answered = _answered(progress)
@@ -305,7 +306,12 @@ def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetim
     n_rev = due + new
     rev_min = max(1, round(min(n_rev, REVIEW_ROUND) * SEC_PER_REVIEW / 60)) if n_rev else 0
     reviewed_today = sum(1 for r in progress.get("review_log", []) if _ts_date(r.get("ts", "")) == today)
-    if due and (reviewed_today < REVIEW_ROUND or not (cur or last)):
+    phase = (sleep or {}).get("phase", "")
+    if phase == "morning" or phase == "night":      # rano 2 minuty przed wszystkim innym; po wieczorze już nic nowego
+        main = {"kind": phase, "count": sleep["count"], "minutes": sleep["minutes"]}
+    elif phase == "evening" and sleep["source"] == "today" and not (cur and cur["status"] == "doing"):
+        main = {"kind": "evening", "count": sleep["count"], "minutes": sleep["minutes"]}
+    elif due and (reviewed_today < REVIEW_ROUND or not (cur or last)):
         main = {"kind": "reviews", "due": due, "new": new, "minutes": rev_min}
     elif cur and cur["status"] == "doing":
         main = {"kind": "resume", "day": cur}
@@ -334,6 +340,8 @@ def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetim
         if len(items) < 4:
             items.append({"kind": "week", "label": "Powtórka tygodnia", **week_review, "minutes": 10, "done": False})
     items = items[:4]
+    if sleep and sleep["from"] and len(items) < 4 and (cur or last) and main["kind"] != "evening":
+        items.append({"kind": "sleep", "label": "Przed snem", "from": sleep["from"], "minutes": 2, "done": sleep["done"]})
 
     p = pace(plan, progress, today)
     all_weeks = [w for s in plan.get("stages", []) for w in s.get("weeks", [])]
@@ -342,7 +350,7 @@ def home(plan: dict, progress: dict, timelog: dict, settings: dict, now: datetim
     active = logic.active_dates(progress, timelog)
     gap = (today - max(active)).days if active else 0
     return {
-        "main": main, "plan": items, "week_review": week_review, "gap_days": gap if gap >= GAP_DAYS else 0,
+        "main": main, "sleep": sleep, "plan": items, "week_review": week_review, "gap_days": gap if gap >= GAP_DAYS else 0,
         "goal": {"minutes": goal, **minutes_today(progress, timelog, now)},
         "course": {**p, "week_pos": wpos, "weeks_total": len(all_weeks),
                    "week_num": td[1].get("num") if td else None, "certs": certs(plan, progress, settings, today, p)},
