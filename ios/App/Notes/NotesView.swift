@@ -9,6 +9,8 @@ struct NotesView: View {
     @State private var path: [NotesRoute] = []
     @State private var query = ""
     @State private var creating = false
+    /// Dopiero co utworzona notatka: otwiera się do pisania, a nie do czytania.
+    @State private var fresh = ""
     @State private var importing = false
     @State private var naming = false
     @State private var folderName = ""
@@ -34,14 +36,14 @@ struct NotesView: View {
             .navigationDestination(for: NotesRoute.self) { r in
                 switch r {
                 case .folder(let p): FolderList(path: p) { openTag($0) }.navigationTitle((p as NSString).lastPathComponent)
-                case .note(let p): NoteScreen(path: p, tag: openTag) { new in
+                case .note(let p): NoteScreen(path: p, fresh: p == fresh, tag: openTag) { new in
                     if let new { replace(p, new) } else if path.last == .note(p) { path.removeLast() }
                 } open: { path.append(.note($0)) }
                 }
             }
         }
         .foregroundStyle(Theme.text)
-        .sheet(isPresented: $creating) { NewNote(folder: currentFolder) { path.append(.note($0)) } }
+        .sheet(isPresented: $creating) { NewNote(folder: currentFolder) { fresh = $0; path.append(.note($0)) } }
         .sheet(isPresented: $importing) { NotesImport() }
         .sheet(item: $shared) { ShareSheet(url: $0.url) }
         .alert("Nowy folder", isPresented: $naming) {
@@ -239,6 +241,7 @@ final class NoteFile {
 
 private struct NoteScreen: View {
     let path: String
+    let fresh: Bool
     let tag: (String) -> Void
     /// Nowa ścieżka po zmianie nazwy albo nil po usunięciu.
     let moved: (String?) -> Void
@@ -281,8 +284,7 @@ private struct NoteScreen: View {
                 let n = NoteFile(model: model, path: path)
                 await n.load()
                 note = n
-                // nowa notatka ma tylko nagłówek z tytułem: od razu do pisania
-                editing = !Markdown.split(n.text).body.components(separatedBy: .newlines).contains { let l = $0.trimmingCharacters(in: .whitespaces); return !l.isEmpty && !l.hasPrefix("# ") }
+                editing = fresh || Markdown.split(n.text).body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             }
         }
         .task(id: model.revision) { await note?.load() }
