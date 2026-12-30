@@ -76,6 +76,11 @@ jobs:
         run: |
           xcrun simctl boot "$DEVICE" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE" -b | tail -2
+          # Pierwszy start aplikacji na świeżym symulatorze bywa za wolny dla testów, więc odbywa się przed nimi.
+          xcrun simctl install "$DEVICE" ios/build/Build/Products/Debug-iphonesimulator/CyberQuest.app
+          xcrun simctl launch "$DEVICE" app.cyberquest.ios
+          sleep 30
+          xcrun simctl terminate "$DEVICE" app.cyberquest.ios || true
       - name: Testy na symulatorze
         working-directory: ios
         run: |
