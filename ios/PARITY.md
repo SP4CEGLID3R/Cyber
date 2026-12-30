@@ -24,7 +24,7 @@ Logika (plan, XP, FSRS, sen, notatki, import, eksport) to ten sam kod JS, więc 
 | Pełna kopia ZIP w obie strony | jest | ten sam format co web |
 | Konto i synchronizacja w tle | jest | wymaga identyfikatora klienta iOS, patrz `ios/README.md` |
 | Wzorce wyglądu | jest | skrócone |
-| Wielkość tekstu | inaczej | z ustawień iPhone’a (Dynamic Type) |
+| Wielkość tekstu | inaczej | z ustawień iPhone’a (Dynamic Type); tekst lekcji uwzględnia też wielkość ustawioną w wersji web, jeśli konto jest połączone |
 | Dźwięki | inaczej | wibracje; dźwięk tylko w powiadomieniach |
 | Konfetti i efekt „glitch” | nie ma | nagrody są na spokojnym ekranie końcowym |
 | Commit notatek do gita, link dla telefonu, skrót KDE, zamykanie serwera | nie dotyczy | funkcje wersji na komputerze |
