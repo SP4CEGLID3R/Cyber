@@ -21,7 +21,8 @@ enum Theme {
 
     static func dynamic(_ dark: String, _ light: String) -> Color {
         let d = UIColor(hex: dark), l = UIColor(hex: light)
-        return Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? l : d })
+        // @Sendable: SwiftUI rozwiązuje kolory także na wątku rysowania; domknięcie przypięte do głównego aktora by się tam wywaliło.
+        return Color(uiColor: UIColor { @Sendable (t: UITraitCollection) -> UIColor in t.userInterfaceStyle == .light ? l : d })
     }
 
     /// Kolor etapu albo typu dnia: w ciemnym motywie neon, w jasnym przyciemniony do kontrastu 5,5:1 (jak util.tone).
