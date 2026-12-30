@@ -12,8 +12,27 @@ final class SmokeTests: XCTestCase {
         app.launchEnvironment = ["CQ_STORE": store, "CQ_RESET": reset ? "1" : "0"]
         if seed { app.launchEnvironment["CQ_SEED"] = "lekcja" }
         if let now { app.launchEnvironment["CQ_NOW"] = now }
+        let t = Date()
         app.launch()
-        XCTAssertTrue(app.staticTexts["today-title"].waitForExistence(timeout: 60), "„Dziś” się nie pokazało")
+        let ok = app.staticTexts["today-title"].waitForExistence(timeout: 90)
+        print("START \(store): proces i „Dziś” po \(Int(Date().timeIntervalSince(t))) s")
+        XCTAssertTrue(ok, "„Dziś” się nie pokazało. \(state())")
+    }
+
+    /// Co widać na ekranie: przy błędzie trafia do adnotacji, bo zrzutów nie da się z niej obejrzeć. Dane testowe są zmyślone.
+    private func state() -> String {
+        guard app.state == .runningForeground else { return "Aplikacja nie działa na wierzchu (stan \(app.state.rawValue))." }
+        let lines = app.debugDescription.split(separator: "\n").filter { $0.contains("label:") || $0.contains("identifier:") || $0.contains("TabBar") }
+        return lines.map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: #", 0x[0-9a-f]+, \{\{.*?\}\}"#, with: "", options: .regularExpression) }.joined(separator: " | ").prefix(2500).description
+    }
+
+    /// Zakładka paska dolnego; na różnych wersjach iOS pasek może mieć w drzewie inny typ, więc liczy się etykieta.
+    private func openTab(_ name: String) {
+        let inBar = app.tabBars.buttons[name].firstMatch
+        if inBar.waitForExistence(timeout: 20) { inBar.tap(); return }
+        let any = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        XCTAssertTrue(any.waitForExistence(timeout: 5), "brak zakładki \(name). \(state())")
+        any.tap()
     }
 
     private func shot(_ name: String) {
@@ -25,7 +44,7 @@ final class SmokeTests: XCTestCase {
 
     private func tap(_ id: String, _ why: String = "", timeout: TimeInterval = 10) {
         let b = app.buttons[id].firstMatch
-        XCTAssertTrue(b.waitForExistence(timeout: timeout), "brak przycisku \(id) \(why)")
+        XCTAssertTrue(b.waitForExistence(timeout: timeout), "brak przycisku \(id) \(why) \(b.exists ? "" : state())")
         b.tap()
     }
 
@@ -90,7 +109,7 @@ final class SmokeTests: XCTestCase {
     /// Link do lekcji z quizu wraca do tego samego pytania, a nie zaczyna od nowa.
     func testFragmentLekcjiWracaDoQuizu() {
         launch("quiz", seed: true)
-        app.tabBars.buttons["Kurs"].firstMatch.tap()
+        openTab("Kurs")
         tap("consolidate-t0-d1")
         tap("option-0")
         XCTAssertTrue(app.buttons["next"].waitForExistence(timeout: 5))
@@ -108,7 +127,7 @@ final class SmokeTests: XCTestCase {
 
     func testNotatkiKursUstawienia() {
         launch("ekrany", seed: true)
-        app.tabBars.buttons["Notatki"].firstMatch.tap()
+        openTab("Notatki")
         tap("new-note")
         let title = app.textFields["note-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -122,12 +141,12 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Port 22'")).firstMatch.waitForExistence(timeout: 5))
         shot("10-notatka")
 
-        app.tabBars.buttons["Kurs"].firstMatch.tap()
+        openTab("Kurs")
         tap("edit-plan")
         XCTAssertTrue(app.staticTexts["Etap 0"].waitForExistence(timeout: 10))
         shot("11-edytor-planu")
 
-        app.tabBars.buttons["Dziś"].firstMatch.tap()
+        openTab("Dziś")
         tap("settings")
         XCTAssertTrue(app.buttons["account"].waitForExistence(timeout: 5))
         shot("12-ustawienia")
@@ -144,7 +163,7 @@ final class SmokeTests: XCTestCase {
     func testDostepnoscGlownychEkranow() throws {
         launch("dostepnosc", seed: true)
         for tab in ["Dziś", "Kurs", "Powtórki", "Notatki", "Postęp"] {
-            app.tabBars.buttons[tab].firstMatch.tap()
+            openTab(tab)
             sleep(2)
             shot("tab-\(tab)")
             try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .elementDetection])

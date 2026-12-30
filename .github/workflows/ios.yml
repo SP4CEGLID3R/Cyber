@@ -72,15 +72,22 @@ jobs:
           swift test --package-path ios/Core 2>&1 | tee rdzen.log
       - if: failure()
         run: "[ -f rdzen.log ] && python3 ios/tools/annotate.py rdzen.log || true"
+      - name: Start symulatora
+        run: |
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b | tail -2
       - name: Testy na symulatorze
         working-directory: ios
         run: |
           set -o pipefail
           xcodebuild test-without-building -project CyberQuest.xcodeproj -scheme CyberQuest -destination "id=$DEVICE" \
             -derivedDataPath build -resultBundlePath wyniki.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../test.log | grep -E "error:|passed|failed|Executed" || true
+          echo "::notice title=start::$(grep -oE 'START .*' ../test.log | sort -u | tr '\n' ';')"
           grep -q "TEST EXECUTE SUCCEEDED" ../test.log
       - if: failure()
         run: "[ -f test.log ] && python3 ios/tools/annotate.py test.log || true"
+      - if: failure()
+        run: python3 ios/tools/crashes.py
       - name: Zrzuty ekranu
         if: always()
         working-directory: ios

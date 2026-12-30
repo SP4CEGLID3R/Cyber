@@ -78,6 +78,9 @@ private struct TodayContent: View {
             Banner(icon: "👋", title: "Dobrze, że jesteś.", text: "Nic nie przepadło i nie masz zaległych dni. Na dziś wystarczy jedna mała rzecz.")
         }
         if !s.next_step.str.isEmpty { Banner(icon: "➡️", title: "Z dziennika, na dziś:", text: s.next_step.str) }
+        if let end = Reminders.signatureEnds, end.timeIntervalSinceNow < 86400 {
+            Banner(icon: "🔏", title: "Podpis aplikacji wygasa \(end.formatted(.dateTime.day().month().hour().minute())).", text: "Zainstaluj ją ponownie na wierzch. Dane zostaną.")
+        }
         if !home.sleep.todo.str.isEmpty { Banner(icon: "🌙", title: "Z wieczora, na dziś:", text: home.sleep.todo.str) }
         if home.sleep.phase.str == "evening", home.main.kind.str != "evening" {
             Banner(icon: "🌙", title: "Kończysz na dziś?", text: "Przed snem \(Words.questions(home.sleep["count"].int)), ~\(home.sleep.minutes.int) min.") {

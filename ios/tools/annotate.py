@@ -17,7 +17,7 @@ for line in log.splitlines():
         f, n, msg = "", "1", line.strip()
     else:
         continue
-    row = (n, msg[:400])
+    row = (n, msg[:2500])
     if row not in found.setdefault(f, []):
         found[f].append(row)
 esc = lambda s: s.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
@@ -26,4 +26,4 @@ if not found:
 for f, rows in list(found.items())[:10]:
     text = "\n".join(f"{n}: {m}" for n, m in rows[:25])
     where = f"file={f},line={rows[0][0]}" if f else "title=log"
-    print(f"::error {where}::{esc(text)}")
+    print(f"::error {where}::{esc(text[:20000])}")

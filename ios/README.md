@@ -11,7 +11,7 @@ Natywna aplikacja. Działa bez komputera, bez internetu i bez konta.
 5. Na iPhonie włącz **Ustawienia → Prywatność i ochrona → Tryb dewelopera** i uruchom telefon ponownie. Pozycja pojawia się po pierwszej próbie instalacji.
 6. Wejdź w **Ustawienia → Ogólne → VPN i zarządzanie urządzeniem** i zaufaj swojemu Apple ID.
 
-Darmowy podpis działa 7 dni. Potem zainstaluj IPA jeszcze raz **na wierzch**, tym samym Apple ID. Nie usuwaj aplikacji, bo razem z nią znikną dane. Datę wygaśnięcia widać w Ustawieniach aplikacji, a dzień wcześniej przychodzi przypomnienie. Pełną kopię zrobisz w Ustawieniach → Dane.
+Darmowy podpis działa 7 dni. Potem zainstaluj IPA jeszcze raz **na wierzch**, tym samym Apple ID. Nie usuwaj aplikacji, bo razem z nią znikną dane. Datę wygaśnięcia widać w Ustawieniach aplikacji, a w ostatniej dobie przypomina o niej ekran „Dziś” (i powiadomienie, jeśli zgodzisz się na powiadomienia). Pełną kopię zrobisz w Ustawieniach → Dane.
 
 ## Połączenie z kontem (opcjonalne)
 
