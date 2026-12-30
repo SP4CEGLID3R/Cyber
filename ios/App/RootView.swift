@@ -25,7 +25,7 @@ struct RootView: View {
         .preferredColorScheme(model.scheme)
         .transaction { if model.settings.calm.isOn { $0.animation = nil } }
         .fullScreenCover(isPresented: Binding(get: { !model.sessions(over: false).isEmpty }, set: { if !$0 { model.closeAll() } })) {
-            FocusHost(over: false).environment(model)
+            FocusHost(over: false).environment(model).preferredColorScheme(model.focus.last == .evening ? .dark : model.scheme)
         }
         .overlay(alignment: .bottom) { if model.focus.isEmpty { ToastView().padding(.bottom, 64) } }
         .sheet(item: $model.journalFor) { JournalSheet(target: $0) }
@@ -87,8 +87,6 @@ struct FocusHost: View {
         .environment(\.accent, model.accent)
         .tint(model.accent)
         .foregroundStyle(Theme.text)
-        .preferredColorScheme(shown.last == .evening ? .dark : model.scheme)
-        .transaction { if model.settings.calm.isOn { $0.animation = nil } }
     }
 
     @ViewBuilder private func session(_ f: Focus) -> some View {
@@ -112,6 +110,16 @@ extension AppModel {
         case "system": nil
         default: .dark
         }
+    }
+}
+
+/// Sesja w osobnym oknie: motyw i brak animacji ustawia sama, bo nie leży pod RootView.
+struct OverHost: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        FocusHost(over: true)
+            .preferredColorScheme(model.focus.last == .evening ? .dark : model.scheme)
+            .transaction { if model.settings.calm.isOn { $0.animation = nil } }
     }
 }
 

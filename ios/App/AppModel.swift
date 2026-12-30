@@ -388,7 +388,7 @@ final class AppModel {
         if overFrom == nil, over.isCovered {
             overFrom = focus.count
             open(f)
-            over.show(FocusHost(over: true).environment(self))
+            over.show(OverHost().environment(self))
         } else { open(f) }
     }
 

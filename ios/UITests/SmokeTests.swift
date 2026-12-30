@@ -23,7 +23,8 @@ final class SmokeTests: XCTestCase {
     private func state() -> String {
         guard app.state == .runningForeground else { return "Aplikacja nie działa na wierzchu (stan \(app.state.rawValue))." }
         let lines = app.debugDescription.split(separator: "\n").filter { $0.contains("label:") || $0.contains("identifier:") || $0.contains("TabBar") }
-        return lines.map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: #", 0x[0-9a-f]+, \{\{.*?\}\}"#, with: "", options: .regularExpression) }.joined(separator: " | ").prefix(2500).description
+        let all = lines.map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: #", 0x[0-9a-f]+, \{\{.*?\}\}"#, with: "", options: .regularExpression) }.joined(separator: " | ")
+        return all.count <= 2400 ? all : "\(all.prefix(300)) […] \(all.suffix(2100))" // to, co na wierzchu, jest na końcu
     }
 
     /// Zakładka paska dolnego; na różnych wersjach iOS pasek może mieć w drzewie inny typ, więc liczy się etykieta.
@@ -137,8 +138,16 @@ final class SmokeTests: XCTestCase {
         }
         XCTAssertTrue(link.exists, "brak linku do fragmentu lekcji. \(state())")
         let counter = app.staticTexts["counter"].firstMatch.label
+        // Kolejność odpowiedzi jest losowa, więc link bywa schowany pod dolnym paskiem: wtedy przewiń, jak zrobiłby to człowiek.
+        let bar = app.buttons["next"].firstMatch
+        var place = "link \(Int(link.frame.minY))–\(Int(link.frame.maxY)), „Dalej” od \(Int(bar.frame.minY))"
+        for _ in 0..<5 where link.frame.maxY > bar.frame.minY - 12 { app.swipeUp(velocity: .slow) }
+        place += ", po przewinięciu link \(Int(link.frame.minY))–\(Int(link.frame.maxY)), pytanie \(counter)"
         link.tap()
-        XCTAssertTrue(app.buttons["lesson-menu"].firstMatch.waitForExistence(timeout: 10), "brak elementu. \(state())")
+        let now = app.staticTexts["counter"].firstMatch
+        place += "; zaraz po dotknięciu: sesja \(app.buttons["close"].firstMatch.exists ? "jest" : "zniknęła"), licznik \(now.exists ? now.label : "brak"), lekcja \(app.buttons["lesson-menu"].firstMatch.exists ? "jest" : "jeszcze nie")"
+        print("START fragment: \(place)")
+        XCTAssertTrue(app.buttons["lesson-menu"].firstMatch.waitForExistence(timeout: 10), "lekcja się nie otworzyła: \(place). \(state())")
         tap("close")
         XCTAssertTrue(app.buttons["next"].firstMatch.waitForExistence(timeout: 5), "odpowiedź ma zostać")
         XCTAssertEqual(app.staticTexts["counter"].firstMatch.label, counter)
