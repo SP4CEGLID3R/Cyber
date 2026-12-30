@@ -97,6 +97,7 @@ struct Card<Content: View>: View {
 
 struct Bar: View {
     let value: Double
+    /// Tylko gdy tej samej wartości nie ma w tekście obok; bez etykiety VoiceOver pomija pasek.
     var label = ""
     @Environment(\.accent) private var accent
 

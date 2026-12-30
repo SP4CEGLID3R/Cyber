@@ -170,7 +170,7 @@ private struct TodayContent: View {
         let current = steps.first { !$0.done.isOn }
         let meta = ["Tydzień \(t.week.num.int)", day.weekday_label.str, "\(t.type_meta.icon.str) \(t.type_meta.label.str.lowercased())", "\(day.minutes.int) min"].filter { !$0.isEmpty }.joined(separator: " · ")
         return hero(resume ? "W toku · \(meta)" : meta, lessonTitle, t.lesson.goal.str, stage: t.stage.color.str) {
-            Bar(value: steps.isEmpty ? 0 : Double(done) / Double(steps.count), label: "Kroki lekcji")
+            Bar(value: steps.isEmpty ? 0 : Double(done) / Double(steps.count))
             if let current {
                 Text("\(Text(resume ? "Teraz: " : "Zaczynasz od: ").foregroundStyle(Theme.muted))\(current["text"].str)\(Text(" · \(done)/\(steps.count) kroków").foregroundStyle(Theme.muted))").font(.callout)
             } else { Text("Wszystkie kroki zrobione").font(.callout) }
@@ -244,7 +244,7 @@ private struct TodayContent: View {
             let total = Int((g.total.dbl + live).rounded())
             Card {
                 HStack { Text("Cel dzienny").font(.headline); Spacer(); Text("\(total) / \(g.minutes.int) min").font(.callout.monospacedDigit()) }
-                Bar(value: g.minutes.int > 0 ? Double(total) / g.minutes.dbl : 0, label: "Minuty nauki dziś")
+                Bar(value: g.minutes.int > 0 ? Double(total) / g.minutes.dbl : 0)
                 Text(total >= g.minutes.int ? "Cel na dziś osiągnięty ✓" : "timer \(Int((g.timer.dbl + live).rounded())) min\(g.review_count.int > 0 ? " · powtórki ~\(Int(g.reviews.dbl.rounded())) min" : "")").font(.footnote).foregroundStyle(Theme.muted)
             }
         }

@@ -33,7 +33,7 @@ struct LevelCard: View {
         let s = model.summary, l = s.level
         Card {
             HStack { Text("Lv \(l.level.int)").bold(); Text(l.title.str); Spacer(); Text("\(s.xp.int) XP").monospacedDigit().foregroundStyle(Theme.muted) }
-            Bar(value: l.progress.dbl, label: "XP do poziomu \(l.level.int + 1)")
+            Bar(value: l.progress.dbl)
             Text("\(l.level_xp.int)/\(l.level_span.int) do poziomu \(l.level.int + 1)\(l.next_title.isOn ? ". „\(l.next_title.str)” od poziomu \(l.next_title_level.int)" : "")").font(.footnote).foregroundStyle(Theme.muted)
             if model.settings.show_streak.isNull || model.settings.show_streak.isOn { StreakLine(paused: s.paused.isOn, streak: s.streak) }
         }

@@ -35,6 +35,17 @@ final class SmokeTests: XCTestCase {
         any.tap()
     }
 
+    /// Przycisk wstecz widoczny i klikalny dla użytkownika, niezależnie od tego, pod czym leży w drzewie na danym iOS.
+    private func goBack() {
+        for b in [app.buttons["BackButton"].firstMatch, app.navigationBars.buttons.firstMatch,
+                  app.buttons.matching(NSPredicate(format: "label IN {'Ustawienia', 'Wstecz', 'Wróć', 'Back'}")).firstMatch] where b.waitForExistence(timeout: 5) && b.isHittable {
+            print("START wstecz: „\(b.identifier)” „\(b.label)” \(Int(b.frame.width))×\(Int(b.frame.height))")
+            b.tap()
+            return
+        }
+        XCTFail("brak przycisku wstecz. \(state())")
+    }
+
     private func shot(_ name: String) {
         let a = XCTAttachment(screenshot: app.screenshot())
         a.name = name
@@ -161,8 +172,8 @@ final class SmokeTests: XCTestCase {
         tap("account")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'tylko na tym telefonie'")).firstMatch.waitForExistence(timeout: 5), "brak elementu. \(state())")
         shot("13-konto")
-        app.navigationBars.buttons.firstMatch.tap()
-        while !app.buttons["backup"].isHittable { app.swipeUp() }
+        goBack()
+        for _ in 0..<12 where !app.buttons["backup"].isHittable { app.swipeUp() }
         tap("backup")
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 30), "arkusz udostępniania kopii")
         shot("14-kopia")

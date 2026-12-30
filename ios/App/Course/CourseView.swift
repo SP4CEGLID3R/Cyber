@@ -36,7 +36,7 @@ private struct CourseSummary: View {
         let cur = weeks.firstIndex { $0.current.isOn }
         VStack(alignment: .leading, spacing: 8) {
             Text("\(Text("\(Int((p.pct.dbl * 100).rounded()))% kursu").bold())\(cur.map { " · tydzień \($0 + 1) z \(weeks.count)" } ?? "")")
-            Bar(value: p.pct.dbl, label: "Postęp kursu")
+            Bar(value: p.pct.dbl)
             Text("\(p.measured.isOn ? "W tym tempie" : "Według rytmu planu") koniec ok. \(Words.month(p.eta.str))").font(.footnote).foregroundStyle(Theme.muted)
         }
     }
