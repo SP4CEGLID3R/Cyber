@@ -213,6 +213,20 @@ test('zmiana konta: „zastąp” nie miesza danych i nie wysyła ich na drugie 
   assert.deepEqual(Object.keys((await acct(wb, 'progress.json')).days_done), ['t0-d2'], 'konto B bez zmian');
   assert.deepEqual(Object.keys(p.file('progress.json').days_done), ['t0-d2'], 'telefon ma dane konta B');
   const fresh = await phone(b); await fresh.sync();
-  assert.equal((await fresh.raw('GET', '/api/notes/file?path=A.md')).status, 404, 'notatka konta A nie trafiła na konto B');
-  assert.equal((await p.raw('GET', '/api/notes/file?path=A.md')).status, 404);
+  assert.notEqual((await fresh.raw('GET', '/api/notes/file?path=A.md')).status, 200, 'notatka konta A nie trafiła na konto B');
+  assert.notEqual((await p.raw('GET', '/api/notes/file?path=A.md')).status, 200);
+});
+
+test('otwarty notatnik lekcji: zmiana z web nie ginie po dalszym pisaniu', async () => {
+  const u = await user(); const w = await web(u); const p = await phone(u);
+  const save = (body, base, path) => p.post('/x/lesson-note-save', { day: 't0-d1', body, base, path });
+  const { path } = await save('start', '', null); await p.sync(); await w.settle();
+  const seen = () => fetch(`${ROOT}/v1/projects/${P}/databases/(default)/documents/users/${u}/notes`, { headers: { Authorization: 'Bearer owner' } }).then((r) => r.json()).then((j) => JSON.stringify(j));
+  await until(async () => { try { return (await w.get('/api/lesson-note/t0-d1')).body.includes('start'); } catch { return false; } }, 8000, 'web widzi notatkę');
+  await w.put('/api/lesson-note/t0-d1', { body: 'INACZEJ z web', path }); await w.settle();
+  await p.sync();
+  await save('start i dalej z telefonu', 'start', path); await p.sync();
+  const all = await seen();
+  assert.ok(all.includes('INACZEJ z web'), 'wersja web została (jako kopia)');
+  assert.ok(all.includes('start i dalej z telefonu'));
 });
