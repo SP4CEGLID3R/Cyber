@@ -17,3 +17,9 @@ raport-linkow.md
 web-tests/node_modules/
 .firebase/
 *-debug.log
+
+# aplikacja iPhone (budowana: ios/tools/prepare.sh)
+ios/Generated/
+ios/*.xcodeproj/
+ios/build/
+ios/Core/.build/
