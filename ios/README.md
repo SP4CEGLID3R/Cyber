@@ -4,7 +4,7 @@ Natywna aplikacja. Działa bez komputera, bez internetu i bez konta.
 
 ## Instalacja z darmowym Apple ID
 
-1. Na GitHubie otwórz **Actions → iOS**, wybierz ostatnie udane uruchomienie z gałęzi `ios-app` i pobierz **CyberQuest-IPA**. Rozpakuj ZIP; w środku jest `CyberQuest-unsigned.ipa`.
+1. Na GitHubie otwórz **Actions → iOS**, wybierz ostatnie udane uruchomienie z gałęzi `ios-app` i pobierz **CyberQuest-IPA**. Trzeba być zalogowanym. Uruchomienie anulowane (GitHub nie zawsze ma wolny komputer z macOS) nie ma pliku, wtedy weź wcześniejsze. Rozpakuj ZIP; w środku jest `CyberQuest-unsigned.ipa`.
 2. Zainstaluj na komputerze program do podpisywania, np. [Sideloadly](https://sideloadly.io) albo [AltStore](https://altstore.io).
 3. Podłącz iPhone’a kablem i potwierdź „Ufaj temu komputerowi”.
 4. Wskaż plik IPA i podpisz go swoim Apple ID. Hasło podajesz tylko temu programowi, nigdy tej aplikacji.
