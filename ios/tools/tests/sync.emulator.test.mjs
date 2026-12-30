@@ -199,3 +199,20 @@ test('sen: wieczór na telefonie, rano w wersji web i odwrotnie', async () => {
   await p.sync();
   assert.equal((await p.get('/api/sleep/morning')).items.length, ev.items.length - 1);
 });
+
+test('zmiana konta: „zastąp” nie miesza danych i nie wysyła ich na drugie konto', async () => {
+  const a = await user(), b = await user(); const wb = await web(b);
+  await wb.post('/api/days/t0-d2', { done: true }); await wb.settle();
+  const hooks = {}; const p = await phone(a, { hooks });
+  await p.post('/api/days/t0-d1', { done: true });
+  await p.put('/api/notes/file', { path: 'A.md', content: 'prywatne konta A' });
+  await p.sync();
+  hooks.token = emulatorToken(b, P);
+  assert.equal((await p.rawSync({ uid: b })).data.code, 'other-account', 'bez zgody nic się nie dzieje');
+  await p.sync({ uid: b, takeover: true });
+  assert.deepEqual(Object.keys((await acct(wb, 'progress.json')).days_done), ['t0-d2'], 'konto B bez zmian');
+  assert.deepEqual(Object.keys(p.file('progress.json').days_done), ['t0-d2'], 'telefon ma dane konta B');
+  const fresh = await phone(b); await fresh.sync();
+  assert.equal((await fresh.raw('GET', '/api/notes/file?path=A.md')).status, 404, 'notatka konta A nie trafiła na konto B');
+  assert.equal((await p.raw('GET', '/api/notes/file?path=A.md')).status, 404);
+});
