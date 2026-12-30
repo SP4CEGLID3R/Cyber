@@ -49,7 +49,7 @@ struct LessonView: View {
                 if list { listActions } else { segmentActions }
             }
         }
-        .gesture(HorizontalSwipe { forward in swipe(forward) }, isEnabled: !list && !data.isNull)
+        .gesture(HorizontalSwipe(enabled: !list && !data.isNull) { forward in swipe(forward) })
         .environment(\.accent, data.stage.color.str.isEmpty ? model.accent : Theme.tone(data.stage.color.str))
         .sensoryFeedback(.success, trigger: doneTick) { _, _ in model.hapticsOn }
         .task { await load() }
@@ -466,6 +466,7 @@ struct TimerStrip: View {
 
 /// Szybki ruch palcem w bok. Ustępuje przewijaniu bloków kodu w poziomie.
 struct HorizontalSwipe: UIGestureRecognizerRepresentable {
+    let enabled: Bool
     let action: (Bool) -> Void
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
@@ -481,8 +482,11 @@ struct HorizontalSwipe: UIGestureRecognizerRepresentable {
         let g = UIPanGestureRecognizer()
         g.delegate = context.coordinator
         g.cancelsTouchesInView = false
+        g.isEnabled = enabled
         return g
     }
+
+    func updateUIGestureRecognizer(_ g: UIPanGestureRecognizer, context: Context) { g.isEnabled = enabled }
 
     func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
         guard g.state == .ended else { return }
