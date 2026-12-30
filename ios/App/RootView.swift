@@ -1,5 +1,6 @@
 import CQCore
 import SwiftUI
+import UIKit
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
@@ -21,21 +22,13 @@ struct RootView: View {
         .foregroundStyle(Theme.text)
         .environment(\.accent, model.accent)
         .tint(model.accent)
-        .preferredColorScheme(scheme)
+        .preferredColorScheme(model.scheme)
         .transaction { if model.settings.calm.isOn { $0.animation = nil } }
-        .fullScreenCover(isPresented: Binding(get: { !model.focus.isEmpty }, set: { if !$0 { model.closeAll() } })) {
-            FocusHost().environment(model).preferredColorScheme(model.focus.last == .evening ? .dark : scheme)
+        .fullScreenCover(isPresented: Binding(get: { !model.sessions(over: false).isEmpty }, set: { if !$0 { model.closeAll() } })) {
+            FocusHost(over: false).environment(model)
         }
         .overlay(alignment: .bottom) { if model.focus.isEmpty { ToastView().padding(.bottom, 64) } }
         .sheet(item: $model.journalFor) { JournalSheet(target: $0) }
-    }
-
-    private var scheme: ColorScheme? {
-        switch model.settings.theme.str {
-        case "light": .light
-        case "system": nil
-        default: .dark
-        }
     }
 
     private var tabs: some View {
@@ -76,14 +69,16 @@ struct ToastView: View {
 
 /// Jedna sesja na raz; zamknięcie wraca do poprzedniej (np. rozgrzewka → lekcja).
 struct FocusHost: View {
+    let over: Bool
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        let shown = model.sessions(over: over)
         ZStack(alignment: .bottom) {
             Theme.bg.ignoresSafeArea()
             // Sesja pod spodem zostaje w pamięci: „Fragment lekcji” z quizu wraca w to samo miejsce z wynikami.
-            ForEach(Array(model.focus.enumerated()), id: \.offset) { i, f in
-                let top = i == model.focus.count - 1
+            ForEach(Array(shown.enumerated()), id: \.offset) { i, f in
+                let top = i == shown.count - 1
                 session(f).id(f)
                     .opacity(top ? 1 : 0).allowsHitTesting(top).accessibilityHidden(!top)
             }
@@ -92,6 +87,8 @@ struct FocusHost: View {
         .environment(\.accent, model.accent)
         .tint(model.accent)
         .foregroundStyle(Theme.text)
+        .preferredColorScheme(shown.last == .evening ? .dark : model.scheme)
+        .transaction { if model.settings.calm.isOn { $0.animation = nil } }
     }
 
     @ViewBuilder private func session(_ f: Focus) -> some View {
@@ -105,5 +102,48 @@ struct FocusHost: View {
         case .evening: SleepSession(night: true)
         case .morning: SleepSession(night: false)
         }
+    }
+}
+
+extension AppModel {
+    var scheme: ColorScheme? {
+        switch settings.theme.str {
+        case "light": .light
+        case "system": nil
+        default: .dark
+        }
+    }
+}
+
+/// Okno nad całą aplikacją: sesja z powiadomienia, gdy na ekranie jest już arkusz, okno dialogowe albo inna sesja.
+final class OverWindow {
+    private var window: UIWindow?
+    private weak var previous: UIWindow?
+
+    private var scene: UIWindowScene? {
+        let all = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return all.first { $0.activationState == .foregroundActive } ?? all.first
+    }
+    private var main: UIWindow? { scene.flatMap { s in s.windows.first { $0.isKeyWindow && $0.windowLevel == .normal } ?? s.windows.first { $0.windowLevel == .normal } } }
+
+    /// Coś już jest pokazane nad głównym ekranem, więc następny pełny ekran by się nie otworzył.
+    var isCovered: Bool { main?.rootViewController?.presentedViewController != nil }
+
+    func show(_ view: some View) {
+        guard let scene else { return }
+        previous = main
+        previous?.endEditing(true) // chowa klawiaturę, tekst zostaje w polu
+        let w = UIWindow(windowScene: scene)
+        w.windowLevel = .normal + 1
+        w.rootViewController = UIHostingController(rootView: view)
+        w.accessibilityViewIsModal = true
+        w.makeKeyAndVisible()
+        window = w
+    }
+
+    func hide() {
+        window?.isHidden = true
+        window = nil
+        previous?.makeKey()
     }
 }

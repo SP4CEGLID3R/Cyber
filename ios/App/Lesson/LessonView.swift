@@ -183,8 +183,8 @@ struct LessonView: View {
 
     private var readingFont: Font { .system(size: reading) }
     @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
-    /// Rozmiar z ustawień (16–22) razy systemowy rozmiar tekstu.
-    private var reading: CGFloat { CGFloat(max(16, model.settings.font_size.int) + 1) * unit }
+    /// Tylko systemowy rozmiar tekstu; `font_size` z konta dotyczy wersji web i tutaj nie da się go zmienić.
+    private var reading: CGFloat { 18 * unit }
 
     private func restHint(_ st: JSON) -> String {
         if !st.hint.str.isEmpty { return st.hint.str }

@@ -74,6 +74,16 @@ final class AppModel {
     /// Dzień, dla którego otworzyć dziennik po sesji z timerem.
     var journalFor: JournalTarget?
     private(set) var focus: [Focus] = []
+    /// Od tego miejsca stosu sesje leżą w osobnym oknie, nad otwartym arkuszem albo inną sesją (po dotknięciu powiadomienia).
+    private var overFrom: Int?
+    @ObservationIgnored private let over = OverWindow()
+    /// Ile nagród było przed sesją wieczorną; tylko jej własne przepadają.
+    @ObservationIgnored private var rewardsBeforeEvening = 0
+
+    func sessions(over: Bool) -> [Focus] {
+        let from = overFrom ?? focus.count
+        return Array(over ? focus[from...] : focus[..<from])
+    }
     /// Otwarte szkice: po zmianach z konta albo z wczytanej kopii odświeżają się, jeśli nie mają niezapisanych zmian.
     @ObservationIgnored weak var planDraft: PlanDraft?
     @ObservationIgnored weak var noteDraft: NoteDraft?
@@ -129,6 +139,9 @@ final class AppModel {
             phase = .ready
             if let n = notices.first { toast = Toast(text: n, isError: true) }
             openTapped()
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["CQ_TAPS"] == "1" { listenForTestTaps { [weak self] in self?.reminders.tapped = $0 } }
+            #endif
             await cloud.start()
             await planReminders()
         } catch { phase = .failed(error.localizedDescription) }
@@ -235,15 +248,22 @@ final class AppModel {
 
     // MARK: sesje
 
-    func open(_ f: Focus) { focus.append(f) }
+    func open(_ f: Focus) {
+        if f == .evening { rewardsBeforeEvening = rewards.count }
+        focus.append(f)
+    }
 
     /// Zastępuje bieżącą sesję następną (np. lekcja → utrwalenie), bez piętrzenia ekranów.
-    func replace(with f: Focus) { focus = [f] }
+    func replace(with f: Focus) { focus = sessions(over: false).isEmpty || overFrom == nil ? [f] : sessions(over: false) + [f] }
 
     func close() {
         guard let last = focus.popLast() else { return }
-        if last == .evening { rewards = [] } // przed snem bez fanfar; odznaka i tak jest w Postępie
+        if last == .evening { rewards = Array(rewards.prefix(rewardsBeforeEvening)) } // przed snem bez fanfar; odznaka i tak jest w Postępie
         if case .warmup(let day, let step) = last, case .lesson(day, _, _)? = focus.last { focus[focus.count - 1] = .lesson(day: day, after: step) }
+        if let from = overFrom, focus.count <= from {
+            overFrom = nil
+            over.hide()
+        }
         guard focus.isEmpty else { return }
         if !rewards.isEmpty { announce(rewards); rewards = [] }
         if dirtyInFocus { dirtyInFocus = false; revision += 1 }
@@ -358,11 +378,18 @@ final class AppModel {
         case "morning": .morning
         default: .lesson(day: String(what.dropFirst("lesson:".count)))
         }
-        if focus.last == f { return }
-        journalFor = nil
+        if focus.contains(f) {
+            while focus.last != f { close() }
+            return
+        }
         if case .lesson = f, focus.contains(where: { if case .lesson = $0 { true } else { false } }) { return }
-        closeAll()
-        open(f)
+        // Pod otwartym arkuszem system nie pokaże sesji, a zamknięcie arkusza skasowałoby wpisywany tekst.
+        // Sesja otwiera się więc nad wszystkim, a po wyjściu z niej wszystko jest tak, jak było.
+        if overFrom == nil, over.isCovered {
+            overFrom = focus.count
+            open(f)
+            over.show(FocusHost(over: true).environment(self))
+        } else { open(f) }
     }
 
     // MARK: dane do testów interfejsu
@@ -401,3 +428,17 @@ struct Rewards {
         }
     }
 }
+
+#if DEBUG
+/// Testy interfejsu nie umieją dotknąć powiadomienia: wysyłają sygnał systemowy, który uruchamia tę samą drogę co dotknięcie.
+private var onTestTap: ((String) -> Void)?
+private func listenForTestTaps(_ f: @escaping (String) -> Void) {
+    onTestTap = f
+    observeTestTap()
+}
+private nonisolated func observeTestTap() {
+    CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in
+        DispatchQueue.main.async { MainActor.assumeIsolated { onTestTap?("evening") } }
+    }, "app.cyberquest.test.tap.evening" as CFString, nil, .deliverImmediately)
+}
+#endif

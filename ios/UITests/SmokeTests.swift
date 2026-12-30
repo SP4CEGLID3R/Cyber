@@ -9,7 +9,7 @@ final class SmokeTests: XCTestCase {
 
     private func launch(_ store: String, seed: Bool = false, now: String? = nil, reset: Bool = true) {
         app = XCUIApplication()
-        app.launchEnvironment = ["CQ_STORE": store, "CQ_RESET": reset ? "1" : "0"]
+        app.launchEnvironment = ["CQ_TAPS": "1", "CQ_STORE": store, "CQ_RESET": reset ? "1" : "0"]
         if seed { app.launchEnvironment["CQ_SEED"] = "lekcja" }
         if let now { app.launchEnvironment["CQ_NOW"] = now }
         let t = Date()
@@ -142,6 +142,42 @@ final class SmokeTests: XCTestCase {
         tap("close")
         XCTAssertTrue(app.buttons["next"].firstMatch.waitForExistence(timeout: 5), "odpowiedź ma zostać")
         XCTAssertEqual(app.staticTexts["counter"].firstMatch.label, counter)
+    }
+
+    /// Dotknięcie powiadomienia, gdy na ekranie jest już arkusz: sesja od razu, a pod nią wszystko zostaje.
+    func testPowiadomienieNadOtwartymArkuszem() {
+        launch("powiadomienie", seed: true, now: "2026-12-15T21:30:00Z")
+        openTab("Notatki")
+        tap("new-note")
+        let title = app.textFields["note-title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "brak pola tytułu. \(state())")
+        title.tap()
+        title.typeText("Port 443")
+        tapReminder()
+        shot("15-sesja-nad-arkuszem")
+        tap("close")
+        XCTAssertTrue(title.waitForExistence(timeout: 5) && title.isHittable, "arkusz nie wrócił. \(state())")
+        XCTAssertEqual((title.value as? String)?.trimmingCharacters(in: .whitespaces), "Port 443", "wpisany tekst przepadł")
+        app.buttons["Anuluj"].firstMatch.tap()
+
+        openTab("Dziś")
+        tap("settings")
+        XCTAssertTrue(app.buttons["account"].firstMatch.waitForExistence(timeout: 5), "brak ustawień. \(state())")
+        tapReminder()
+        tap("close")
+        XCTAssertTrue(app.buttons["account"].firstMatch.waitForExistence(timeout: 5) && app.buttons["account"].firstMatch.isHittable, "ustawienia nie wróciły. \(state())")
+        app.buttons["Gotowe"].firstMatch.tap()
+
+        // Bez arkusza: zwykła droga
+        XCTAssertTrue(app.buttons["main-action"].firstMatch.waitForExistence(timeout: 5), "brak „Dziś”. \(state())")
+        tapReminder()
+        tap("close")
+    }
+
+    private func tapReminder() {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("app.cyberquest.test.tap.evening" as CFString), nil, nil, true)
+        let q = app.staticTexts["question"].firstMatch
+        XCTAssertTrue(q.waitForExistence(timeout: 10) && q.isHittable, "sesja z powiadomienia się nie otworzyła. \(state())")
     }
 
     func testNotatkiKursUstawienia() {

@@ -10,7 +10,7 @@ Logika (plan, XP, FSRS, sen, notatki, import, eksport) to ten sam kod JS, więc 
 | Lekcje wszystkich dni, laby, podpowiedzi, źródła, słowniczek w tekście | jest | punkt po punkcie albo jako lista |
 | Pytania w lekcji, utrwalenie, rozgrzewka, ćwiczenie tematu | jest | |
 | Powtórki FSRS, prognoza, limit nowych | jest | |
-| Przed snem i rano | jest | także z powiadomienia |
+| Przed snem i rano | jest | także z powiadomienia, nad otwartym arkuszem albo lekcją, bez utraty wpisywanego tekstu |
 | Notatki: foldery, szukanie, tagi, edycja, zmiana nazwy, powiązanie z dniem, kosz | jest | podgląd i edycja osobno, bez podziału ekranu |
 | Import i eksport notatek (ZIP, .md, folder) | jest | |
 | Dziennik, prompt do AI | jest | |
@@ -24,7 +24,7 @@ Logika (plan, XP, FSRS, sen, notatki, import, eksport) to ten sam kod JS, więc 
 | Pełna kopia ZIP w obie strony | jest | ten sam format co web |
 | Konto i synchronizacja w tle | jest | wymaga identyfikatora klienta iOS, patrz `ios/README.md` |
 | Wzorce wyglądu | jest | skrócone |
-| Wielkość tekstu | inaczej | z ustawień iPhone’a (Dynamic Type); tekst lekcji uwzględnia też wielkość ustawioną w wersji web, jeśli konto jest połączone |
+| Wielkość tekstu | inaczej | tylko z ustawień iPhone’a (Dynamic Type); wielkość ustawiona w wersji web tu nie działa |
 | Dźwięki | inaczej | wibracje; dźwięk tylko w powiadomieniach |
 | Konfetti i efekt „glitch” | nie ma | nagrody są na spokojnym ekranie końcowym |
 | Commit notatek do gita, link dla telefonu, skrót KDE, zamykanie serwera | nie dotyczy | funkcje wersji na komputerze |
@@ -34,7 +34,7 @@ Logika (plan, XP, FSRS, sen, notatki, import, eksport) to ten sam kod JS, więc 
 
 - Zgodność odpowiedzi silnika z wersją web, synchronizacja na udawanym i emulowanym Firestore: `ios/tools/tests`.
 - Zapis na dysk, kopie, ZIP, logowanie (z udawanym serwerem): `ios/Core/Tests` (Linux i macOS).
-- Budowanie na symulator i na iPhone'a (niepodpisany IPA), testy jednostkowe i 5 dróg w symulatorze iOS 27: `.github/workflows/ios.yml`. Drogi: lekcja z notatką i ponownym uruchomieniem, przed snem i rano, powrót z fragmentu lekcji do quizu, notatka + edytor planu + ustawienia + pełna kopia ZIP, audyt dostępności pięciu zakładek (opisy, pola dotyku).
+- Budowanie na symulator i na iPhone'a (niepodpisany IPA), testy jednostkowe i 6 dróg w symulatorze iOS 27: `.github/workflows/ios.yml`. Drogi: lekcja z notatką i ponownym uruchomieniem, przed snem i rano, powrót z fragmentu lekcji do quizu, notatka + edytor planu + ustawienia + pełna kopia ZIP, sesja z powiadomienia nad otwartym arkuszem (samo dotknięcie jest udawane sygnałem testowym), audyt dostępności pięciu zakładek (opisy, pola dotyku).
 
 ## Niesprawdzone
 
