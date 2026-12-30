@@ -4,6 +4,7 @@ import Foundation
 import Testing
 @testable import CyberQuest
 
+@MainActor
 struct HelpersTests {
     /// Przykład z RFC 7636, dodatek B.
     @Test func pkce() {
