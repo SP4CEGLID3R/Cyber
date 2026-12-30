@@ -98,3 +98,4 @@ jobs:
           name: zrzuty-ekranu
           path: ios/zrzuty
           if-no-files-found: ignore
+# ponowienie po braku wolnego runnera: 2026-12-30T17:20Z
