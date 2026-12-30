@@ -34,9 +34,11 @@ Logika (plan, XP, FSRS, sen, notatki, import, eksport) to ten sam kod JS, więc 
 
 - Zgodność odpowiedzi silnika z wersją web, synchronizacja na udawanym i emulowanym Firestore: `ios/tools/tests`.
 - Zapis na dysk, kopie, ZIP, logowanie (z udawanym serwerem): `ios/Core/Tests` (Linux i macOS).
-- Budowanie, testy jednostkowe i główne drogi w symulatorze: `.github/workflows/ios.yml`.
+- Budowanie na symulator i na iPhone'a (niepodpisany IPA), testy jednostkowe i 5 dróg w symulatorze iOS 27: `.github/workflows/ios.yml`. Drogi: lekcja z notatką i ponownym uruchomieniem, przed snem i rano, powrót z fragmentu lekcji do quizu, notatka + edytor planu + ustawienia + pełna kopia ZIP, audyt dostępności pięciu zakładek (opisy, pola dotyku).
 
 ## Niesprawdzone
 
+- Fizyczny telefon: instalacja, podpis darmowym Apple ID, odczyt daty wygaśnięcia, powiadomienia, timer przy zablokowanym ekranie.
 - Prawdziwe logowanie Google i synchronizacja z produkcyjną bazą: potrzebny jest identyfikator klienta iOS.
-- Instalacja na fizycznym telefonie, powiadomienia i podpis z darmowym Apple ID.
+- Bez testu w symulatorze: wczytanie kopii, import notatek i planu z pliku, wpisy czasu, portfolio, dziennik. Logika pod nimi ma testy, ekrany nie.
+- Wygląd ekranów: zrzuty powstają w CI (artefakt `zrzuty-ekranu`), ale nikt ich jeszcze nie obejrzał.
