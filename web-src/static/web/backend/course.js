@@ -33,7 +33,7 @@ function weekText(week) {
 
 const weekDefense = (week) => (week.days || []).reduce((a, d) => a + ((lessonForDay(d, week) || {}).defense || []).length, 0);
 
-const AREA_CACHE = new Map();
+export const AREA_CACHE = new Map(); // eksport: aplikacja iPhone wczytuje gotowe wyniki (liczenie całego planu trwa sekundy)
 export function weekAreas(week) {
   const key = JSON.stringify([week.num ?? null, week.title ?? null, (week.days || []).map((d) => [d.weekday ?? null, d.lesson_md || ''])]);
   if (!AREA_CACHE.has(key)) AREA_CACHE.set(key, computeWeekAreas(week));

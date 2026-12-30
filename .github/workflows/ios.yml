@@ -1,0 +1,105 @@
+# Aplikacja iPhone: testy silnika, testy części wspólnej, budowanie, testy na symulatorze i niepodpisany plik IPA.
+name: iOS
+on:
+  push:
+    branches: [ios-app]
+    paths:
+      - 'ios/**'
+      - 'web-src/static/web/**'
+      - 'static/js/**'
+      - 'cyberquest/**'
+      - '.github/workflows/ios.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+jobs:
+  silnik:
+    name: Silnik JS (node)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: ios/tools/prepare.sh
+      - name: Testy
+        run: |
+          set -o pipefail
+          node --test --test-reporter=spec $(ls ios/tools/tests/*.test.mjs | grep -v emulator) 2>&1 | tee test.log
+      - if: failure()
+        run: python3 ios/tools/annotate.py test.log
+  aplikacja:
+    name: Aplikacja i symulator
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: ios/tools/prepare.sh
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: ios
+      - name: Budowanie do testów
+        working-directory: ios
+        run: |
+          set -o pipefail
+          DEVICE=$(python3 tools/pick_simulator.py)
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project CyberQuest.xcodeproj -scheme CyberQuest -destination "id=$DEVICE" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -IDEBuildingContinueBuildingAfterErrors=YES 2>&1 | tee ../build.log | grep -E "error|warning: unre|BUILD" || true
+          grep -q "TEST BUILD SUCCEEDED" ../build.log
+      - if: failure()
+        run: "[ -f build.log ] && python3 ios/tools/annotate.py build.log || true"
+      - name: Niepodpisany IPA
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project CyberQuest.xcodeproj -scheme CyberQuest -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build-ipa CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > ../ipa.log 2>&1 || { python3 tools/annotate.py ../ipa.log; exit 1; }
+          mkdir -p ipa/Payload && cp -R build-ipa/Build/Products/Release-iphoneos/CyberQuest.app ipa/Payload/
+          cd ipa && zip -qry CyberQuest-unsigned.ipa Payload && du -h CyberQuest-unsigned.ipa
+      - uses: actions/upload-artifact@v6
+        with:
+          name: CyberQuest-IPA
+          path: ios/ipa/CyberQuest-unsigned.ipa
+          if-no-files-found: error
+      - name: Testy rdzenia (macOS)
+        run: |
+          set -o pipefail
+          swift test --package-path ios/Core 2>&1 | tee rdzen.log
+      - if: failure()
+        run: "[ -f rdzen.log ] && python3 ios/tools/annotate.py rdzen.log || true"
+      - name: Start symulatora
+        run: |
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE" -b | tail -2
+          # Pierwszy start aplikacji na świeżym symulatorze bywa za wolny dla testów, więc odbywa się przed nimi.
+          xcrun simctl install "$DEVICE" ios/build/Build/Products/Debug-iphonesimulator/CyberQuest.app
+          xcrun simctl launch "$DEVICE" app.cyberquest.ios
+          sleep 30
+          xcrun simctl terminate "$DEVICE" app.cyberquest.ios || true
+      - name: Testy na symulatorze
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project CyberQuest.xcodeproj -scheme CyberQuest -destination "id=$DEVICE" \
+            -derivedDataPath build -resultBundlePath wyniki.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../test.log | grep -E "error:|passed|failed|Executed" || true
+          echo "::notice title=start::$(grep -oE 'START .*' ../test.log | sort -u | tr '\n' ';')"
+          grep -q "TEST EXECUTE SUCCEEDED" ../test.log
+      - if: failure()
+        run: "[ -f test.log ] && python3 ios/tools/annotate.py test.log || true"
+      - if: failure()
+        run: python3 ios/tools/crashes.py
+      - name: Zrzuty ekranu
+        if: always()
+        working-directory: ios
+        run: "[ -d wyniki.xcresult ] && xcrun xcresulttool export attachments --path wyniki.xcresult --output-path zrzuty || true"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: zrzuty-ekranu
+          path: ios/zrzuty
+          if-no-files-found: ignore

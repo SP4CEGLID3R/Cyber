@@ -1,0 +1,74 @@
+# Projekt Xcode generuje XcodeGen: `ios/tools/prepare.sh && cd ios && xcodegen`
+name: CyberQuest
+options:
+  bundleIdPrefix: app.cyberquest
+  deploymentTarget: { iOS: "26.0" }
+  developmentLanguage: pl
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_LANGUAGE: pl
+    CQ_GOOGLE_CLIENT_ID: "" # klient OAuth iOS z konsoli Firebase (nie jest tajny); można go też wpisać w Ustawieniach aplikacji
+packages:
+  CQCore: { path: Core }
+targets:
+  CyberQuest:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - { path: Generated, type: folder, buildPhase: resources }
+    dependencies:
+      - package: CQCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Cyber Quest
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [pl]
+        UILaunchScreen: { UIColorName: LaunchBackground }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        CQGoogleClientID: $(CQ_GOOGLE_CLIENT_ID)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.cyberquest.ios
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+  CyberQuestTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: CyberQuest
+      - package: CQCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+  CyberQuestUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: CyberQuest
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  CyberQuest:
+    build:
+      targets: { CyberQuest: all, CyberQuestTests: [test], CyberQuestUITests: [test] }
+    run: { config: Debug }
+    test:
+      config: Debug
+      language: pl
+      region: PL
+      targets: [CyberQuestTests, CyberQuestUITests]
+    archive: { config: Release }
