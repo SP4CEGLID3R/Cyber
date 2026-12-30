@@ -156,9 +156,9 @@ export function createSync({ backend, notes, kv, persistKV, persistNote, flush, 
     for (let i = 0; i < 6; i++) {
       const remote = await peek(db, uid, name);
       if (remote && remote.text !== null) {
-        const known = meta.files[name];
         const theirs = JSON.parse(remote.text);
-        const base = known && bases.get(name) && remote.ver.chain.includes(known.id) ? JSON.parse(bases.get(name)) : pristine[name]();
+        // telefon wyszedł od zapamiętanej wersji, więc to ona jest bazą, choćby na koncie minęło już sto następnych
+        const base = bases.get(name) ? JSON.parse(bases.get(name)) : pristine[name]();
         const mine = JSON.parse(backend.text(name));
         const merged = deepcopy(merge3(base, mine, theirs));
         if (name === 'plan.json') migratePlan(merged); // na koncie może leżeć plan ze starszej wersji aplikacji

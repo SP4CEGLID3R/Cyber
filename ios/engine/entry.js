@@ -191,6 +191,7 @@ G.CQ = {
       for (const [n, t] of Object.entries(s.files || {})) files[n] = JSON.parse(t);
       start({ files, noteList: s.notes, dirs: s.dirs, kv: s.kv });
       ref = D.reference;
+      backend.summary(); // zły plan albo postęp ma wyjść na jaw teraz, a nie na ekranie
       loadRef(); // słowniczek i flagi dla modułu ref.js (ten sam obiekt)
       return flush();
     } catch (e) { return `${e.message || e}`; }

@@ -38,45 +38,48 @@ public final class LocalStore: @unchecked Sendable {
 
     // MARK: odczyt
 
-    public func load(today: String) throws -> Snapshot {
+    /// Rzuca, gdy istniejącego pliku nie da się teraz odczytać (np. telefon jeszcze nieodblokowany po restarcie):
+    /// to nie uszkodzenie, więc niczego nie rusza, a ekran pozwala spróbować ponownie.
+    public func load() throws -> Snapshot {
         lock.lock(); defer { lock.unlock() }
         for d in ["data", "notes", "kv", "backups"] { try fm.createDirectory(at: dir(d), withIntermediateDirectories: true, attributes: Self.protection) }
         var snap = Snapshot()
-        if let d = try? Data(contentsOf: journal) {
+        if let d = try existing(journal) {
             // Dziennik jest zapisywany atomowo, więc albo jest cały (dokończ zapis), albo go nie ma.
-            if let ops = try? JSON(parsing: d) { try applyFiles(ops.arr) } else { quarantine(journal) }
-            try? fm.removeItem(at: journal)
+            if let ops = try? JSON(parsing: d) { try applyFiles(ops.arr); try fm.removeItem(at: journal) } else { try quarantine(journal) }
         }
         for name in Self.dataFiles {
             let url = dir("data").appendingPathComponent(name)
-            guard fm.fileExists(atPath: url.path) else { continue }
-            if let t = Self.readObject(url) { snap.files[name] = t; continue }
-            quarantine(url)
-            if let (t, day) = newestBackup(of: name) {
+            guard let d = try existing(url) else { continue }
+            if let t = Self.object(d) { snap.files[name] = t; continue }
+            if let (t, day) = try restore(name, bad: [String(decoding: d, as: UTF8.self)]) {
                 snap.files[name] = t
-                try write(Data(t.utf8), to: url)
                 snap.notices.append("Plik \(name) był uszkodzony. Odtworzyłem go z kopii z dnia \(day).")
-            } else {
-                snap.notices.append("Plik \(name) był uszkodzony i nie ma jego kopii. Uszkodzony plik został zachowany.")
-            }
+            } else { snap.notices.append("Plik \(name) był uszkodzony i nie ma jego kopii. Uszkodzony plik został zachowany.") }
         }
-        for url in ((try? fm.contentsOfDirectory(at: dir("notes"), includingPropertiesForKeys: nil)) ?? []).sorted(by: { $0.path < $1.path }) where url.pathExtension == "json" {
-            if let d = try? Data(contentsOf: url), let n = try? JSON(parsing: d), !n.path.str.isEmpty, case .string = n.content { snap.notes.append(n) } else {
-                quarantine(url)
+        for url in try fm.contentsOfDirectory(at: dir("notes"), includingPropertiesForKeys: nil).sorted(by: { $0.path < $1.path }) where url.pathExtension == "json" {
+            guard let d = try existing(url) else { continue }
+            if let n = try? JSON(parsing: d), !n.path.str.isEmpty, case .string = n.content { snap.notes.append(n) } else {
+                try quarantine(url)
                 snap.notices.append("Jedna z notatek była nie do odczytania. Plik został zachowany.")
             }
         }
-        if let d = try? Data(contentsOf: root.appendingPathComponent("dirs.json")), let j = try? JSON(parsing: d) { snap.dirs = j.strings }
+        if let d = try existing(root.appendingPathComponent("dirs.json")), let j = try? JSON(parsing: d) { snap.dirs = j.strings }
         dirs = Set(snap.dirs)
-        for url in (try? fm.contentsOfDirectory(at: dir("kv"), includingPropertiesForKeys: nil)) ?? [] {
-            if let t = try? String(contentsOf: url, encoding: .utf8) { snap.kv[url.lastPathComponent] = t }
+        for url in try fm.contentsOfDirectory(at: dir("kv"), includingPropertiesForKeys: nil) {
+            if let d = try existing(url) { snap.kv[url.lastPathComponent] = String(decoding: d, as: UTF8.self) }
         }
-        dailyBackup(today)
         return snap
     }
 
-    private static func readObject(_ url: URL) -> String? {
-        guard let d = try? Data(contentsOf: url), let j = try? JSON(parsing: d), case .object(let o) = j, !o.isEmpty else { return nil }
+    /// Treść pliku albo nil, gdy go nie ma. Inny błąd (brak dostępu, dysk) rzuca.
+    private func existing(_ url: URL) throws -> Data? {
+        guard fm.fileExists(atPath: url.path) else { return nil }
+        return try Data(contentsOf: url)
+    }
+
+    private static func object(_ d: Data) -> String? {
+        guard let j = try? JSON(parsing: d), case .object(let o) = j, !o.isEmpty else { return nil }
         return String(decoding: d, as: UTF8.self)
     }
 
@@ -89,7 +92,7 @@ public final class LocalStore: @unchecked Sendable {
         if ops.count > 1 {
             try write(Data(opsText.utf8), to: journal)
             try applyFiles(ops)
-            try? fm.removeItem(at: journal)
+            try fm.removeItem(at: journal)
         } else { try applyFiles(ops) }
     }
 
@@ -142,7 +145,9 @@ public final class LocalStore: @unchecked Sendable {
 
     private func backupDays() -> [String] { ((try? fm.contentsOfDirectory(atPath: dir("backups").path)) ?? []).filter { !$0.hasPrefix(".") }.sorted() }
 
-    private func dailyBackup(_ today: String) {
+    /// Kopia dzienna. Wołana dopiero, gdy silnik potwierdzi, że dane są dobre.
+    public func dailyBackup(_ today: String) {
+        lock.lock(); defer { lock.unlock() }
         let to = dir("backups").appendingPathComponent(today, isDirectory: true)
         guard !fm.fileExists(atPath: to.path), fm.fileExists(atPath: dir("data").appendingPathComponent("progress.json").path) else { return }
         try? copyData(to: to, notes: false)
@@ -169,30 +174,33 @@ public final class LocalStore: @unchecked Sendable {
         for d in backupDays().filter({ $0.hasPrefix("przed-") }).dropLast(3) { try? fm.removeItem(at: dir("backups").appendingPathComponent(d)) }
     }
 
-    private func newestBackup(of name: String) -> (String, String)? {
+    /// Odkłada zły plik do `corrupt/` i wstawia najnowszą kopię o innej treści. Zwraca ją z dniem kopii albo nil, gdy takiej nie ma.
+    private func restore(_ name: String, bad: Set<String>) throws -> (String, String)? {
+        let url = dir("data").appendingPathComponent(name)
+        if fm.fileExists(atPath: url.path) { try quarantine(url) }
         for d in backupDays().filter({ $0.count == 10 }).reversed() {
-            if let t = Self.readObject(dir("backups").appendingPathComponent(d).appendingPathComponent(name)) { return (t, d) }
+            guard let data = try? Data(contentsOf: dir("backups").appendingPathComponent(d).appendingPathComponent(name)), let t = Self.object(data), !bad.contains(t) else { continue }
+            try write(data, to: url)
+            return (t, d)
         }
         return nil
     }
 
-    private func quarantine(_ url: URL) {
-        try? fm.createDirectory(at: dir("corrupt"), withIntermediateDirectories: true, attributes: Self.protection)
+    private var rejected: [String: Set<String>] = [:]
+
+    /// Plik jest poprawnym JSON-em, ale logika go nie przyjmuje: odkłada tylko ten plik i wraca do ostatniej innej kopii.
+    public func reject(_ name: String, content: String) throws {
+        lock.lock(); defer { lock.unlock() }
+        rejected[name, default: []].insert(content)
+        _ = try restore(name, bad: rejected[name]!)
+    }
+
+    private func quarantine(_ url: URL) throws {
+        try fm.createDirectory(at: dir("corrupt"), withIntermediateDirectories: true, attributes: Self.protection)
         var to = dir("corrupt").appendingPathComponent(url.lastPathComponent)
         var i = 2
         while fm.fileExists(atPath: to.path) { to = dir("corrupt").appendingPathComponent("\(i)-\(url.lastPathComponent)"); i += 1 }
-        try? fm.moveItem(at: url, to: to)
-    }
-
-    /// Dane, z którymi silnik nie wystartował: odkłada je do `corrupt/`. Następny odczyt weźmie kopię, a bez niej zacznie od nowa.
-    public func quarantineData() {
-        lock.lock(); defer { lock.unlock() }
-        for n in Self.dataFiles {
-            let url = dir("data").appendingPathComponent(n)
-            guard fm.fileExists(atPath: url.path) else { continue }
-            quarantine(url)
-            if let (t, _) = newestBackup(of: n) { try? write(Data(t.utf8), to: url) }
-        }
+        try fm.moveItem(at: url, to: to)
     }
 
     /// Usuwa dane z telefonu (po wylogowaniu na życzenie). Kopie bezpieczeństwa też znikają.

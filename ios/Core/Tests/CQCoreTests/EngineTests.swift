@@ -28,9 +28,10 @@ import Testing
         let data = root.appendingPathComponent("data")
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         try Data("{\"stages\":5}".utf8).write(to: data.appendingPathComponent("plan.json"))
+        try Data("{\"days_done\":{\"t0-d1\":\"2026-01-01T10:00:00+01:00\"}}".utf8).write(to: data.appendingPathComponent("progress.json"))
         let e = Engine(store: LocalStore(root: root))
-        _ = try await start(e)
-        #expect(try await e.request("GET", "/api/today").today.day.id.str == "t0-d1")
+        #expect(try await start(e).count == 1)
+        #expect(try await e.request("GET", "/api/today").today.day.id.str != "t0-d1", "postęp zostaje, wraca tylko plan")
     }
 
     @Test func bezSieciSynchronizacjaMowiOffline() async throws {

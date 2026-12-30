@@ -22,10 +22,38 @@ nonisolated enum AppClock {
 
 enum AppTab: String, Hashable { case today, course, reviews, notes, progress }
 
+/// Sesje na pełnym ekranie: jedna rzecz naraz, bez paska kart.
+enum Focus: Hashable {
+    case lesson(day: String, step: String? = nil, after: String? = nil)
+    case reviews(limit: Int = 15, week: String = "")
+    case warmup(day: String, step: String)
+    case practice(day: String = "", week: String = "", title: String = "")
+    case consolidate(day: String)
+    case week(String)
+    case evening
+    case morning
+}
+
 struct Toast: Identifiable, Equatable {
     let id = UUID()
     var text: String
     var isError = false
+}
+
+/// Stan timera przeliczany z czasu startu, więc zgadza się też po zablokowaniu telefonu.
+struct TimerState {
+    let raw: JSON
+    let at: Date
+
+    var running: Bool { raw.running.isOn }
+    var isSession: Bool { raw.mode.str == "session" && !raw.step.isNull }
+    var dayId: String { raw.day_id.str }
+    private func delta(_ now: Date) -> Double { running ? max(0, now.timeIntervalSince(at)) : 0 }
+    func elapsed(_ now: Date) -> Double { raw.elapsed.dbl + delta(now) }
+    func stepRemaining(_ now: Date) -> Double { raw.step_remaining.dbl - delta(now) }
+    var label: String { isSession ? raw.step["text"].str : (raw.topic.str.isEmpty ? "nauka" : raw.topic.str) }
+    /// To, co pokazuje zegar: w sesji ile zostało, w stoperze ile minęło.
+    func shown(_ now: Date) -> Double { isSession ? stepRemaining(now) : elapsed(now) }
 }
 
 @Observable
@@ -34,12 +62,23 @@ final class AppModel {
 
     private(set) var phase = Phase.loading
     private(set) var summary: JSON = .null
+    private(set) var meta: JSON = .null
+    private(set) var timer: TimerState?
     /// Rośnie po każdej zmianie danych; ekrany na liście odświeżają się po jego wartości.
     private(set) var revision = 0
     var tab = AppTab.today
     var toast: Toast?
+    /// Notatka do otwarcia w zakładce Notatki (np. z lekcji).
+    var openNote: String?
+    /// Dzień, dla którego otworzyć dziennik po sesji z timerem.
+    var journalFor: JournalTarget?
+    private(set) var focus: [Focus] = []
+
+    private var rewards: [JSON] = []
+    private var dirtyInFocus = false
     private let engine: Engine
     private let resources: URL
+    private var ticker: Task<Void, Never>?
 
     init() {
         let env = ProcessInfo.processInfo.environment
@@ -47,7 +86,10 @@ final class AppModel {
         #if DEBUG
         if let name = env["CQ_STORE"] {
             root = FileManager.default.temporaryDirectory.appending(path: "cq-\(name)", directoryHint: .isDirectory)
-            if env["CQ_RESET"] == "1" { try? FileManager.default.removeItem(at: root) }
+            if env["CQ_RESET"] == "1" {
+                try? FileManager.default.removeItem(at: root)
+                if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+            }
         }
         #endif
         engine = Engine(store: LocalStore(root: root))
@@ -55,6 +97,7 @@ final class AppModel {
     }
 
     func start() async {
+        guard phase != .ready else { return }
         phase = .loading
         do {
             let folder = resources
@@ -62,19 +105,198 @@ final class AppModel {
             let notices = try await engine.start(resources: res, today: AppClock.day(), clockOffset: AppClock.offset,
                                                  net: { _, _, _ in throw URLError(.notConnectedToInternet) },
                                                  onEvent: { _, _ in })
-            summary = try await engine.request("GET", "/api/summary")
+            meta = try await engine.request("GET", "/api/meta")
+            absorb(["summary": try await engine.request("GET", "/api/summary")])
+            #if DEBUG
+            try await seedForTests()
+            #endif
             phase = .ready
             if let n = notices.first { toast = Toast(text: n, isError: true) }
         } catch { phase = .failed(error.localizedDescription) }
     }
 
+    // MARK: dane
+
     @discardableResult
     func call(_ method: String, _ url: String, _ body: JSON? = nil) async throws -> JSON {
         let out = try await engine.request(method, url, body)
-        if case .object = out.summary { summary = out.summary }
-        if method != "GET" { revision += 1 }
+        absorb(out)
+        if method == "PUT", url == "/api/settings" { absorb(["summary": try await engine.request("GET", "/api/summary")]) }
+        // „/x/check” i „/x/explain” tylko liczą, niczego nie zapisują
+        if method != "GET", !url.hasPrefix("/x/") || url == "/x/note-save" { changed() }
         return out
     }
 
     func get(_ url: String) async throws -> JSON { try await call("GET", url) }
+    @discardableResult func post(_ url: String, _ body: JSON = [:]) async throws -> JSON { try await call("POST", url, body) }
+    @discardableResult func put(_ url: String, _ body: JSON) async throws -> JSON { try await call("PUT", url, body) }
+
+    /// Wykonuje zmianę, a błąd pokazuje na dole ekranu. Zwraca nil, gdy się nie udało.
+    @discardableResult
+    func attempt(_ method: String, _ url: String, _ body: JSON? = nil) async -> JSON? {
+        do { return try await call(method, url, body) } catch { fail(error); return nil }
+    }
+
+    func fail(_ error: any Error) {
+        if error is CancellationError { return }
+        toast = Toast(text: error.localizedDescription, isError: true)
+    }
+
+    private func absorb(_ out: JSON) {
+        if case .object = out.summary {
+            summary = out.summary
+            let active = summary.timer.active
+            timer = active.isNull ? nil : TimerState(raw: active, at: AppClock.now)
+            keepTicking()
+        }
+        if case .object = out.events { gather(out.events) }
+    }
+
+    private func changed() {
+        if focus.isEmpty { revision += 1 } else { dirtyInFocus = true }
+    }
+
+    var settings: JSON { summary.settings }
+    var accent: Color { Theme.tone(summary.stage_color.str) }
+    var hapticsOn: Bool { settings.sounds.isNull || settings.sounds.isOn }
+
+    // MARK: nagrody — w trakcie nauki cisza, wszystko na ekranie końcowym
+
+    private func gather(_ ev: JSON) {
+        guard ev.xp_gain.int > 0 || !ev.level_up.isNull || !ev.new_badges.arr.isEmpty || !ev.loot.isNull else { return }
+        if !focus.isEmpty { rewards.append(ev); return }
+        announce([ev])
+    }
+
+    private func announce(_ list: [JSON]) {
+        let r = Rewards(list)
+        if let l = r.level { toast = Toast(text: "Nowy poziom \(l.level.int): \(l.title.str)") } else if let b = r.badges.first { toast = Toast(text: "\(b.icon.str) Nowa odznaka: \(b.name.str)") } else if r.xp > 0 { toast = Toast(text: "+\(r.xp) XP") }
+    }
+
+    func takeRewards() -> Rewards {
+        defer { rewards = [] }
+        return Rewards(rewards)
+    }
+
+    // MARK: sesje
+
+    func open(_ f: Focus) { focus.append(f) }
+
+    /// Zastępuje bieżącą sesję następną (np. lekcja → utrwalenie), bez piętrzenia ekranów.
+    func replace(with f: Focus) { focus = [f] }
+
+    func close() {
+        guard let last = focus.popLast() else { return }
+        if last == .evening { rewards = [] } // przed snem bez fanfar; odznaka i tak jest w Postępie
+        if case .warmup(let day, let step) = last, case .lesson(day, _, _)? = focus.last { focus[focus.count - 1] = .lesson(day: day, after: step) }
+        guard focus.isEmpty else { return }
+        if !rewards.isEmpty { announce(rewards); rewards = [] }
+        if dirtyInFocus { dirtyInFocus = false; revision += 1 }
+    }
+
+    func closeAll() { while !focus.isEmpty { close() } }
+
+    func showNote(_ path: String) {
+        closeAll()
+        tab = .notes
+        openNote = path
+    }
+
+    // MARK: timer
+
+    private func keepTicking() {
+        guard let t = timer, t.running, t.isSession else { ticker?.cancel(); ticker = nil; return }
+        ticker?.cancel()
+        let wait = max(0.2, t.stepRemaining(AppClock.now) + 0.1)
+        ticker = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            await self?.syncTimer()
+        }
+    }
+
+    /// Po powrocie do aplikacji i gdy minie czas kroku: silnik odhacza kroki, których czas już upłynął.
+    func syncTimer() async {
+        guard timer != nil else { return }
+        let before = timer
+        guard let r = await attempt("POST", "/api/timer/sync") else { return }
+        after(r, before)
+    }
+
+    private func after(_ r: JSON, _ before: TimerState?) {
+        let done = r.events.completed_steps.strings
+        if !done.isEmpty { toast = Toast(text: "✓ \(done.joined(separator: ", "))") }
+        if r.events.finished.isOn, r.events.entry.isOn, let b = before, focus.isEmpty { journalFor = JournalTarget(id: b.dayId, title: b.raw.day_title.str) }
+    }
+
+    func startSession(_ day: String) async { await attempt("POST", "/api/timer/start", ["mode": "session", "day_id": .string(day)]) }
+    func startFree(_ topic: String) async {
+        await attempt("POST", "/api/timer/start", ["mode": "free", "topic": .string(topic), "day_id": summary.today_id])
+    }
+    func togglePause() async { await attempt("POST", timer?.running == true ? "/api/timer/pause" : "/api/timer/resume") }
+    func nextStep() async {
+        let before = timer
+        if let r = await attempt("POST", "/api/timer/advance") { after(r, before) }
+    }
+    func stopTimer() async {
+        let before = timer
+        guard let r = await attempt("POST", "/api/timer/stop") else { return }
+        let entry = r.events.entry
+        toast = Toast(text: entry.isOn ? "Zapisano czas: \(Words.clock(entry.seconds.dbl))" : "Za krótko, by zapisać (min. 30 s)")
+        if entry.seconds.int >= 300, let b = before, focus.isEmpty { journalFor = JournalTarget(id: b.dayId, title: b.raw.day_title.str) }
+    }
+
+    // MARK: synchronizacja z kontem
+
+    func syncNow() async { revision += 1 }
+
+    // MARK: powrót do aplikacji
+
+    private var lastActive = AppClock.now
+
+    func becameActive() async {
+        guard phase == .ready else { return }
+        await syncTimer()
+        // telefon odłożony na noc: „Dziś” ma pokazać poranek, a nie wczorajszy wieczór
+        if AppClock.now.timeIntervalSince(lastActive) > 60, focus.isEmpty { revision += 1 }
+        lastActive = AppClock.now
+    }
+
+    func wentAway() { lastActive = AppClock.now }
+
+    // MARK: dane do testów interfejsu
+
+    #if DEBUG
+    /// CQ_SEED=lekcja: pierwsza lekcja ukończona i utrwalona (żeby były powtórki i pytania na wieczór).
+    private func seedForTests() async throws {
+        guard ProcessInfo.processInfo.environment["CQ_SEED"] == "lekcja" else { return }
+        let day = "t0-d1"
+        _ = try await engine.request("POST", "/api/days/\(day)", ["done": true])
+        for q in try await engine.request("GET", "/api/questions/\(day)").questions.arr where q.kind.str != "note" {
+            _ = try await engine.request("POST", "/api/answers", ["day_id": .string(day), "qid": q.id, "grade": "partial", "text": "", "ctx": "utrwalenie"])
+        }
+        absorb(["summary": try await engine.request("GET", "/api/summary")])
+    }
+    #endif
+}
+
+struct JournalTarget: Identifiable, Equatable { var id: String; var title: String }
+
+/// Suma nagród z wielu odpowiedzi silnika.
+struct Rewards {
+    var xp = 0
+    var level: JSON?
+    var loot: [JSON] = []
+    var badges: [JSON] = []
+    var boss = false
+
+    init(_ list: [JSON]) {
+        for e in list {
+            xp += e.xp_gain.int
+            if !e.level_up.isNull { level = e.level_up }
+            if e.loot.isOn { loot.append(e.loot) }
+            badges += e.new_badges.arr
+            if e.boss_defeated.isOn { boss = true }
+        }
+    }
 }

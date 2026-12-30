@@ -50,29 +50,37 @@ public final class Engine: @unchecked Sendable {
                 self.onEvent = onEvent
                 self.clockOffset = clockOffset
                 do {
-                    var snap = try self.store.load(today: today)
-                    var err = try self.boot(resources, snap)
+                    var snap = try self.store.load()
                     var notices = snap.notices
-                    if !err.isEmpty {
-                        // Pliki są poprawnym JSON-em, ale nie tym, czego oczekuje logika → wróć do ostatniej dobrej kopii.
-                        self.store.quarantineData()
-                        snap = try self.store.load(today: today)
+                    var err = try self.boot(resources, snap)
+                    var tries = 0
+                    while !err.isEmpty, !snap.files.isEmpty, tries < 40 {
+                        tries += 1
+                        // Pliki są poprawnym JSON-em, ale logika ich nie przyjmuje. Winny jest ten, bez którego silnik wstaje.
+                        let bad = try snap.files.keys.sorted().first { name in
+                            var without = snap
+                            without.files[name] = nil
+                            return try self.boot(resources, without, dry: true).isEmpty
+                        }
+                        for name in bad.map({ [$0] }) ?? Array(snap.files.keys) { try self.store.reject(name, content: snap.files[name]!) }
+                        notices.append("Dane (\(bad ?? "kilka plików")) były uszkodzone, więc wczytałem ostatnią dobrą kopię. Poprzednie pliki zostały zachowane.")
+                        snap = try self.store.load()
                         err = try self.boot(resources, snap)
-                        notices.append("Dane były uszkodzone, więc wczytałem ostatnią dobrą kopię. Poprzednie pliki zostały zachowane.")
                     }
                     if !err.isEmpty { throw EngineError(status: 500, message: err) }
+                    self.store.dailyBackup(today)
                     c.resume(returning: notices)
                 } catch { c.resume(throwing: error) }
             }
         }
     }
 
-    private func boot(_ r: Resources, _ snap: LocalStore.Snapshot) throws -> String {
+    private func boot(_ r: Resources, _ snap: LocalStore.Snapshot, dry: Bool = false) throws -> String {
         guard let ctx = JSContext() else { throw EngineError(status: 500, message: "Nie udało się uruchomić silnika") }
         self.ctx = ctx
         lastException = ""
         ctx.exceptionHandler = { [weak self] _, e in self?.lastException = e?.toString() ?? "błąd" }
-        install(ctx)
+        install(ctx, dry: dry)
         if clockOffset != 0 { // tylko testy: przesunięty zegar
             ctx.evaluateScript("{ const R = Date, o = \(Int(clockOffset * 1000)); globalThis.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + o); } static now() { return R.now() + o; } }; }")
         }
@@ -85,8 +93,10 @@ public final class Engine: @unchecked Sendable {
         return lastException.isEmpty ? (out?.toString() ?? "") : lastException
     }
 
-    private func install(_ ctx: JSContext) {
+    /// `dry`: próba bez zapisu na dysk (szukanie uszkodzonego pliku).
+    private func install(_ ctx: JSContext, dry: Bool) {
         let persist: @convention(block) (String) -> String = { [store] ops in
+            if dry { return "" }
             do { try store.apply(ops); return "" } catch { return error.localizedDescription }
         }
         let reply: @convention(block) (Int, Int, String) -> Void = { [weak self] id, status, text in
