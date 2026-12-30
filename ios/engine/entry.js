@@ -9,6 +9,7 @@ import { checkCmd, checkTask } from '../../web-src/static/web/backend/questions.
 import { NotesFS } from '../../web-src/static/web/backend/vault.js';
 import { collectBackup, collectFiles, exportAccountZip, exportNotesZip } from '../../web-src/static/web/notes-io.js';
 import { firebaseConfig } from '../../web-src/static/web/firebase-config.js';
+import { merge3, same } from '../../web-src/static/web/merge.js';
 import { NOTE_MAX_CHARS } from './limits.js';
 import { copyableText } from '../../static/js/md.js';
 import { commandsIn, explain, glossaryUses, loadRef } from '../../static/js/ref.js';
@@ -132,6 +133,29 @@ async function saveNote(b) {
   return { ...r, copy };
 }
 
+/** Notatka lekcji ze szkicu: `base` to treść, od której szkic wyszedł. To, co doszło w międzyczasie, zostaje. */
+async function saveLessonNote(b) {
+  const url = `/api/lesson-note/${encodeURIComponent(String(b.day || ''))}`;
+  const trim = (s) => String(s ?? '').trimEnd();
+  const cur = await backend.handle('GET', url);
+  let body = String(b.body ?? ''), copy = null;
+  if (cur.path && trim(cur.body) !== trim(b.base) && trim(cur.body) !== trim(body)) {
+    if (trim(cur.body).startsWith(trim(b.base))) body = trim(body) + trim(cur.body).slice(trim(b.base).length); // dopisane na końcu
+    else copy = sync.conflictCopy(cur.path, notes.files.get(cur.path).content);
+  }
+  const r = await backend.handle('PUT', url, { body, path: cur.path || b.path || null });
+  return { ...r, body, copy };
+}
+
+/** Plan z edytora: zmiany względem `base` nakładają się na bieżący plan (z konta albo wczytanej kopii), a go nie zastępują. */
+async function savePlan(b) {
+  const cur = JSON.parse(backend.text('plan.json'));
+  const moved = b.base && !same(b.base, cur);
+  const plan = moved ? merge3(b.base, b.plan, cur) : b.plan;
+  const r = await backend.handle('PUT', '/api/plan', { plan });
+  return { ...r, plan: moved ? JSON.parse(backend.text('plan.json')) : null };
+}
+
 async function exported(fn) {
   captured.entries = null;
   await fn();
@@ -151,6 +175,8 @@ const X = {
   'POST /x/copyable': (_, b) => ({ text: copyableText(String(b.text ?? '')) }),
   'POST /x/check': (_, b) => ({ ok: b.kind === 'cmd' ? checkCmd(b, String(b.given ?? '')) : checkTask(b, String(b.given ?? '')) }),
   'POST /x/note-save': (_, b) => saveNote(b),
+  'POST /x/lesson-note-save': (_, b) => saveLessonNote(b),
+  'POST /x/plan-save': (_, b) => savePlan(b),
   'GET /x/export/account': () => exported(exportAccountZip),
   'GET /x/export/notes': () => exported(exportNotesZip),
   'POST /x/collect-notes': (_, b) => collectFiles(asFiles(b.files)),

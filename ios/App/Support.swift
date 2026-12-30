@@ -99,6 +99,9 @@ nonisolated enum PickedFiles {
         })
     }
 
+    /// Rozpakowana kopia z telefonu, jakby była wybranym plikiem ZIP.
+    static func zipped(_ list: [Zip.Entry]) -> JSON { [["name": "kopia.zip", "entries": .array(list.map { entry($0.name, $0.isDirectory, $0.data) })]] }
+
     private static func textual(_ n: String) -> Bool { let l = n.lowercased(); return l.hasSuffix(".md") || l.hasSuffix(".json") }
     private static func entry(_ name: String, _ dir: Bool, _ data: Data) -> JSON {
         var t = String(decoding: data, as: UTF8.self)

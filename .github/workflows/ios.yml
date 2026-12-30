@@ -32,19 +32,6 @@ jobs:
           node --test --test-reporter=spec $(ls ios/tools/tests/*.test.mjs | grep -v emulator) 2>&1 | tee test.log
       - if: failure()
         run: python3 ios/tools/annotate.py test.log
-  rdzen:
-    name: Rdzeń Swift (macOS)
-    runs-on: xcode-27
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - run: ios/tools/prepare.sh
-      - name: Testy
-        run: |
-          set -o pipefail
-          swift test --package-path ios/Core 2>&1 | tee test.log
-      - if: failure()
-        run: python3 ios/tools/annotate.py test.log
   aplikacja:
     name: Aplikacja i symulator
     runs-on: xcode-27
@@ -62,10 +49,10 @@ jobs:
           DEVICE=$(python3 tools/pick_simulator.py)
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           xcodebuild build-for-testing -project CyberQuest.xcodeproj -scheme CyberQuest -destination "id=$DEVICE" \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee ../build.log | grep -E "error|warning: unre|BUILD" || true
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -IDEBuildingContinueBuildingAfterErrors=YES 2>&1 | tee ../build.log | grep -E "error|warning: unre|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" ../build.log
       - if: failure()
-        run: python3 ios/tools/annotate.py build.log
+        run: "[ -f build.log ] && python3 ios/tools/annotate.py build.log || true"
       - name: Niepodpisany IPA
         working-directory: ios
         run: |
@@ -79,6 +66,12 @@ jobs:
           name: CyberQuest-IPA
           path: ios/ipa/CyberQuest-unsigned.ipa
           if-no-files-found: error
+      - name: Testy rdzenia (macOS)
+        run: |
+          set -o pipefail
+          swift test --package-path ios/Core 2>&1 | tee rdzen.log
+      - if: failure()
+        run: "[ -f rdzen.log ] && python3 ios/tools/annotate.py rdzen.log || true"
       - name: Testy na symulatorze
         working-directory: ios
         run: |

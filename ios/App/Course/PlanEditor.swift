@@ -10,6 +10,8 @@ final class PlanDraft {
     private(set) var done: [String: Set<String>] = [:]
     private(set) var status = ""
     private var dirty = false
+    /// Plan, od którego wyszedł szkic; zapis nakłada tylko różnice.
+    private var base: JSON = .null
     private var pending: Task<Void, Never>?
     private var running: Task<Void, Never>?
     let model: AppModel
@@ -21,6 +23,7 @@ final class PlanDraft {
             let r = try await model.get("/api/plan")
             guard !dirty else { return }
             plan = r.plan
+            base = plan
             done = r.done.obj.mapValues { Set($0.strings) }
         } catch { model.fail(error) }
     }
@@ -74,7 +77,13 @@ final class PlanDraft {
         guard dirty else { return }
         let job = Task {
             dirty = false
-            do { try await model.put("/api/plan", ["plan": plan]); status = dirty ? "…" : "zapisano ✓" } catch { dirty = true; status = "⚠ nie zapisano"; model.fail(error) }
+            let now = plan
+            do {
+                let r = try await model.call("POST", "/x/plan-save", ["plan": now, "base": base])
+                base = now
+                if !r.plan.isNull, !dirty { plan = r.plan; base = plan } // w międzyczasie doszły zmiany z konta
+                status = dirty ? "…" : "zapisano ✓"
+            } catch { dirty = true; status = "⚠ nie zapisano"; model.fail(error) }
         }
         running = job
         await job.value

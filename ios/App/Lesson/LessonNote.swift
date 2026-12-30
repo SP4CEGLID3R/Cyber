@@ -17,12 +17,15 @@ final class NoteDraft {
     init(model: AppModel, day: String) { self.model = model; self.day = day }
 
     func load() async {
-        guard let n = try? await model.get("/api/lesson-note/\(Words.enc(day))") else { return }
+        guard let n = try? await model.get("/api/lesson-note/\(Words.enc(day))"), text == saved else { return }
         path = n.path.str.isEmpty ? nil : n.path.str
         saved = n.body.str
         text = saved
         pending?.cancel()
     }
+
+    /// Notatka zmieniła się poza szkicem (odpowiedź na pytanie otwarte, zmiana z konta).
+    func refresh() async { if saving || text != saved { await save() } else { await load() } }
 
     private func schedule() {
         guard text != saved else { return }
@@ -42,10 +45,12 @@ final class NoteDraft {
         while text != saved { // pisanie w trakcie zapisu: zapisz jeszcze raz
             let now = text
             do {
-                let r = try await model.put("/api/lesson-note/\(Words.enc(day))", ["body": .string(now), "path": JSON(path)])
+                let r = try await model.call("POST", "/x/lesson-note-save", ["day": .string(day), "body": .string(now), "path": JSON(path), "base": .string(saved)])
                 if !r.path.str.isEmpty { path = r.path.str }
                 saved = now
+                if text == now, r.body.str != now { saved = r.body.str; text = saved } // coś doszło na końcu notatki
                 status = "zapisano ✓"
+                if r.copy.isOn { model.toast = Toast(text: "Druga wersja tej notatki została obok: \(r.copy.str)") }
             } catch { status = "⚠ nie zapisano"; model.fail(error); return }
         }
     }

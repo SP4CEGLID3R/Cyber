@@ -104,6 +104,7 @@ struct LessonView: View {
             let n = NoteDraft(model: model, day: dayId)
             await n.load()
             note = n
+            model.noteDraft = n
         } catch { self.error = "Nie udało się wczytać lekcji: \(error.localizedDescription)" }
     }
 

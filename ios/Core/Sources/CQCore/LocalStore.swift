@@ -174,6 +174,28 @@ public final class LocalStore: @unchecked Sendable {
         for d in backupDays().filter({ $0.hasPrefix("przed-") }).dropLast(3) { try? fm.removeItem(at: dir("backups").appendingPathComponent(d)) }
     }
 
+    /// Kopie leżące na telefonie, od najnowszej: „przed-…” (całość) i dzienne (dane bez notatek).
+    public func savedCopies() -> [String] {
+        lock.lock(); defer { lock.unlock() }
+        let all = backupDays()
+        return all.filter { $0.hasPrefix("przed-") }.reversed() + all.filter { $0.count == 10 }.reversed()
+    }
+
+    /// Kopia w układzie „Pełnej kopii” (data/…, vault/…), więc czyta ją ten sam import.
+    public func savedCopy(_ name: String) throws -> [Zip.Entry] {
+        lock.lock(); defer { lock.unlock() }
+        guard backupDays().contains(name) else { throw CocoaError(.fileNoSuchFile) }
+        let from = dir("backups").appendingPathComponent(name)
+        var out: [Zip.Entry] = []
+        for n in Self.dataFiles where fm.fileExists(atPath: from.appendingPathComponent(n).path) { out.append(Zip.Entry(name: "data/\(n)", data: try Data(contentsOf: from.appendingPathComponent(n)))) }
+        let notes = from.appendingPathComponent("notes")
+        for f in (try? fm.contentsOfDirectory(atPath: notes.path))?.sorted() ?? [] where f.hasSuffix(".json") {
+            guard let j = try? JSON(parsing: Data(contentsOf: notes.appendingPathComponent(f))), !j.path.str.isEmpty else { continue }
+            out.append(Zip.Entry(name: "vault/\(j.path.str)", data: Data(j.content.str.utf8), date: Date(timeIntervalSince1970: j.mtime.dbl)))
+        }
+        return out
+    }
+
     /// Odkłada zły plik do `corrupt/` i wstawia najnowszą kopię o innej treści. Zwraca ją z dniem kopii albo nil, gdy takiej nie ma.
     private func restore(_ name: String, bad: Set<String>) throws -> (String, String)? {
         let url = dir("data").appendingPathComponent(name)

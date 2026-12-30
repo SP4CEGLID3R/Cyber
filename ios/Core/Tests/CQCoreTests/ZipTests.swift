@@ -38,4 +38,18 @@ struct ZipTests {
     }
 
     @Test func toNieZip() { #expect(throws: Zip.Failure.notZip) { try Zip.read(Data("nie zip, tylko zwykły tekst".utf8)) } }
+
+    @Test func kopiaZTelefonuMaUkladPelnejKopii() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let s = LocalStore(root: root)
+        _ = try s.load()
+        try s.apply(#"[{"k":"file","name":"progress.json","text":"{\"a\":1}"},{"k":"note","name":"10-Pojecia/Ściąga.md","content":"tekst","mtime":5}]"#)
+        try s.safetyCopy("2026-12-30T120000Z")
+        #expect(s.savedCopies() == ["przed-2026-12-30T120000Z"])
+        let e = try s.savedCopy("przed-2026-12-30T120000Z")
+        #expect(e.map(\.name) == ["data/progress.json", "vault/10-Pojecia/Ściąga.md"])
+        #expect(String(decoding: e[1].data, as: UTF8.self) == "tekst")
+        #expect(throws: (any Error).self) { try s.savedCopy("../data") }
+    }
 }

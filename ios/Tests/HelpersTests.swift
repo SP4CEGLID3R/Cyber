@@ -20,6 +20,12 @@ struct HelpersTests {
         let b = Reminders.dates(now: now, calendar: cal, evening: 21, eveningDone: true, morning: 450, morningWaiting: false)
         #expect(b.filter { $0.2 == "evening" }.count == 13)
         #expect(b.last?.1 == ISO8601DateFormatter().date(from: "2026-12-16T06:30:00Z"))
+        // rano czekają wczorajsze pytania, ale pora już minęła: jutro nic, bo nie było dzisiejszego wieczoru
+        #expect(Reminders.dates(now: ISO8601DateFormatter().date(from: "2026-12-16T09:00:00Z")!, calendar: cal, evening: nil, eveningDone: false, morning: 450, morningWaiting: true).isEmpty)
+        // powtórka po północy należy do poprzedniej doby: dzisiejszy wieczór i dzisiejszy ranek zostają
+        let c = Reminders.dates(now: ISO8601DateFormatter().date(from: "2026-12-15T23:30:00Z")!, calendar: cal, evening: 22, eveningDone: true, morning: 450, morningWaiting: false)
+        #expect(c.first?.1 == ISO8601DateFormatter().date(from: "2026-12-16T21:00:00Z"))
+        #expect(c.last?.1 == ISO8601DateFormatter().date(from: "2026-12-16T06:30:00Z"))
         #expect(Reminders.dates(now: now, calendar: cal, evening: nil, eveningDone: true, morning: nil, morningWaiting: true).isEmpty)
     }
 

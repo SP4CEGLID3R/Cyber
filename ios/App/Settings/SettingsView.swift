@@ -204,6 +204,7 @@ private struct DataSection: View {
                 Button("Plan JSON") { make { try await Export.planJSON(model) } }
                 Button("Plan Markdown") { make { try await Export.planMarkdown(model) } }
             }
+            NavigationLink("Kopie na telefonie") { SavedCopies() }
             if busy { HStack { ProgressView(); Text("Przygotowuję…") } }
         } header: { Text("Dane") } footer: { Text("Pełna kopia zawiera plan, postępy, czas, ustawienia i notatki. Pasuje też do wersji na komputerze.") }
         .sheet(item: $shared) { ShareSheet(url: $0.url) }
@@ -217,8 +218,43 @@ private struct DataSection: View {
     }
 }
 
+/// Kopie, które aplikacja robi sama: codziennie i przed każdą operacją zastępującą dane.
+private struct SavedCopies: View {
+    struct Copy: Identifiable { let id: String; var files: JSON = .null }
+    @Environment(AppModel.self) private var model
+    @State private var names: [String] = []
+    @State private var restoring: Copy?
+    @State private var shared: SharedFile?
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(names, id: \.self) { n in
+                    Menu {
+                        Button("Wczytaj", systemImage: "arrow.counterclockwise") { run { restoring = Copy(id: n, files: PickedFiles.zipped(try model.savedCopy(n))) } }
+                        Button("Zapisz ZIP", systemImage: "square.and.arrow.up") { run { shared = try Export.file("cyber-quest-kopia-\(n).zip", Zip.write(try model.savedCopy(n))) } }
+                    } label: { VStack(alignment: .leading) { Text(title(n)); Text(n.hasPrefix("przed-") ? "całość, sprzed zastąpienia danych" : "dzienna, bez notatek").font(.footnote).foregroundStyle(Theme.muted) }.frame(minHeight: 44) }
+                }
+                if names.isEmpty { Text("Jeszcze nie ma żadnej kopii.").foregroundStyle(Theme.muted) }
+            } footer: { Text("Kopie znikają razem z aplikacją. Trwałą kopię zapisz jako ZIP poza telefonem.") }
+        }
+        .navigationTitle("Kopie na telefonie").navigationBarTitleDisplayMode(.inline)
+        .onAppear { names = model.savedCopies }
+        .sheet(item: $restoring) { RestoreSheet(ready: $0.files) }
+        .sheet(item: $shared) { ShareSheet(url: $0.url) }
+    }
+
+    private func title(_ n: String) -> String {
+        guard n.hasPrefix("przed-") else { return Words.date(n, year: true) }
+        return (try? Date(String(n.dropFirst(6)), strategy: .iso8601.timeSeparator(.omitted)))?.formatted(.dateTime.day().month().hour().minute()) ?? n
+    }
+    private func run(_ f: () throws -> Void) { do { try f() } catch { model.fail(error) } }
+}
+
 /// Wczytanie kopii: podgląd zawartości, kopia obecnego stanu, potem zastąpienie danych. Notatki tylko dochodzą.
 private struct RestoreSheet: View {
+    /// Kopia z telefonu; bez niej użytkownik wybiera plik.
+    var ready: JSON = .null
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var picking = false
@@ -236,7 +272,7 @@ private struct RestoreSheet: View {
                     Section { Text("Gotowe ✓").bold(); if !done.restored.arr.isEmpty { Text("Wczytano: \(done.restored.strings.map { Self.labels[$0] ?? $0 }.joined(separator: ", "))") }; ForEach(done.notices.strings, id: \.self) { Text($0).font(.footnote) } }
                     if let report { ImportReport(result: report, ignored: found?.notes.ignored.int ?? 0) }
                 } else {
-                    Section { Button("Wybierz plik kopii", systemImage: "folder") { picking = true }.disabled(busy) } footer: { Text("ZIP „Pełna kopia” z tej aplikacji albo z wersji na komputerze.") }
+                    if ready.isNull { Section { Button("Wybierz plik kopii", systemImage: "folder") { picking = true }.disabled(busy) } footer: { Text("ZIP „Pełna kopia” z tej aplikacji albo z wersji na komputerze.") } }
                     if let found {
                         let data = found.data, notes = found.notes.files.arr.count
                         Section("W kopii") {
@@ -255,21 +291,23 @@ private struct RestoreSheet: View {
             }
             .navigationTitle("Wczytaj kopię").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(done == nil ? "Anuluj" : "Gotowe") { dismiss() }.disabled(busy) } }
-            .fileImporter(isPresented: $picking, allowedContentTypes: importTypes, allowsMultipleSelection: true) { r in read(r) }
+            .fileImporter(isPresented: $picking, allowedContentTypes: importTypes, allowsMultipleSelection: true) { r in
+                read { let urls = try r.get(); return try await Task.detached { try PickedFiles.read(urls) }.value }
+            }
         }
         .interactiveDismissDisabled(busy)
+        .task { if !ready.isNull, found == nil { read { ready } } }
         .foregroundStyle(Theme.text)
     }
 
     private func size(_ j: JSON) -> Int { j.arr.isEmpty ? j.obj.count : j.arr.count }
 
-    private func read(_ r: Result<[URL], any Error>) {
+    private func read(_ load: @escaping () async throws -> JSON) {
         busy = true; error = ""; found = nil
         Task {
             defer { busy = false }
             do {
-                let urls = try r.get()
-                let files = try await Task.detached { try PickedFiles.read(urls) }.value
+                let files = try await load()
                 let f = try await model.call("POST", "/x/collect-backup", ["files": files])
                 if f.data.obj.isEmpty, f.notes.files.arr.isEmpty { error = "Nie ma tu danych Cyber Quest ani notatek." } else { found = f }
             } catch { self.error = "Nie mogę odczytać kopii: \(error.localizedDescription)" }

@@ -125,7 +125,13 @@ private func send(_ s: CardState, _ model: AppModel, ctx: String, grade: String,
     defer { s.busy = false }
     var body: JSON = ["day_id": s.q.day_id, "qid": s.q.id, "grade": .string(grade), "text": .string(text ?? s.text), "ctx": .string(ctx)]
     if s.kind == "recall" { body.recall = true }
-    do { let r = try await model.post("/api/answers", body); s.error = ""; return r } catch { s.error = error.localizedDescription; return nil }
+    await model.noteDraft?.save() // odpowiedź dopisze się do tej samej notatki
+    do {
+        let r = try await model.post("/api/answers", body)
+        s.error = ""
+        if r.note_path.isOn { await model.noteDraft?.refresh() }
+        return r
+    } catch { s.error = error.localizedDescription; return nil }
 }
 
 struct QuestionBody: View {

@@ -48,15 +48,15 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     /// Terminy (czysta funkcja, sprawdzana w testach).
     static func dates(now: Date, calendar cal: Calendar, evening: Int?, eveningDone: Bool, morning: Int?, morningWaiting: Bool) -> [(String, Date, String)] {
         var out: [(String, Date, String)] = []
-        let today = cal.startOfDay(for: now)
+        let today = cal.startOfDay(for: now.addingTimeInterval(-4 * 3600)) // doba nauki trwa od 4:00
         if let evening {
             for i in (eveningDone ? 1 : 0)..<14 {
                 if let d = cal.date(byAdding: .day, value: i, to: today), let at = cal.date(bySettingHour: evening, minute: 0, second: 0, of: d), at > now { out.append(("wieczor-\(i)", at, "evening")) }
             }
         }
-        if let morning, eveningDone || morningWaiting {
-            for i in 0...1 {
-                if let d = cal.date(byAdding: .day, value: i, to: today), let at = cal.date(bySettingHour: morning / 60, minute: morning % 60, second: 0, of: d), at > now { out.append(("rano-\(i)", at, "morning")); break }
+        if let morning {
+            for i in (morningWaiting ? 0 : 1)..<(eveningDone ? 2 : 1) { // dziś, gdy pytania czekają; jutro, gdy wieczór zrobiony
+                if let d = cal.date(byAdding: .day, value: i, to: today), let at = cal.date(bySettingHour: morning / 60, minute: morning % 60, second: 0, of: d), at > now { out.append(("rano-\(i)", at, "morning")) }
             }
         }
         return out

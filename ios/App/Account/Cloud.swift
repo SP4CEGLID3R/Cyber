@@ -167,7 +167,7 @@ final class Cloud {
     func becameActive() { plan(after: 0.5, full: Date().timeIntervalSince(lastFull) > 120) }
 
     func sync(full: Bool, takeover: Bool = false) async {
-        guard let session, model?.planDraft == nil else { return }
+        guard let session else { return }
         if running, !takeover { plan(after: 5, full: full); return }
         running = true
         defer { running = false }

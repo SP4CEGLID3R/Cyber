@@ -113,6 +113,16 @@ export function createSync({ backend, notes, kv, persistKV, persistNote, flush, 
     saveMeta(); saveNotes();
   }
 
+  /** Zmiana konta: telefon wraca do stanu świeżej instalacji jednym zapisem, więc nic z poprzedniego konta nie trafi na nowe. */
+  function startFresh(uid) {
+    for (const n of FILES) { backend.replace(n, deepcopy(pristine[n]())); persistFileNow(n); }
+    for (const p of [...notes.files.keys()]) setLocal(p, null);
+    for (const d of [...notes.dirs]) { notes.dirs.delete(d); persistNote.dir(d, false); }
+    clear(uid);
+    commitLocal();
+    onChange({ what: 'account' });
+  }
+
   // Bez wspólnej wersji (pierwsze logowanie) punktem odniesienia są dane świeżej instalacji: dzięki temu nieruszony
   // domyślny plan nie przywraca rzeczy usuniętych na koncie, a wszystko, co zrobiono po obu stronach, zostaje.
   const pristine = { 'plan.json': () => D.planDefault, 'progress.json': emptyProgress, 'time_log.json': emptyTimelog, 'settings.json': defaultSettings };
@@ -282,12 +292,11 @@ export function createSync({ backend, notes, kv, persistKV, persistNote, flush, 
 
   async function doRun({ uid, full = true, root = 'https://firestore.googleapis.com', project = projectId, takeover = false }) {
     if (!uid) throw new SyncError('no-user', 'Brak zalogowanego konta', 400);
-    if (meta.uid && meta.uid !== uid) {
-      if (!takeover) throw new SyncError('other-account', 'Dane na telefonie były połączone z innym kontem.');
-      clear(uid);
-    }
+    const other = !!meta.uid && meta.uid !== uid;
+    if (other && !takeover) throw new SyncError('other-account', 'Dane na telefonie były połączone z innym kontem.');
     const db = rest(project, root);
     if (!await db.get('allow', uid)) throw new SyncError('not-allowed', 'To konto nie jest na liście dozwolonych.', 403);
+    if (other) startFresh(uid);
     if (!meta.uid) { meta.uid = uid; saveMeta(); }
     for (const n of FILES) await syncFile(db, uid, n);
     const conflicts = await syncNotes(db, uid, full || !meta.last);

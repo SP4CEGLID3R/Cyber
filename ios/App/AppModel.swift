@@ -74,8 +74,9 @@ final class AppModel {
     /// Dzień, dla którego otworzyć dziennik po sesji z timerem.
     var journalFor: JournalTarget?
     private(set) var focus: [Focus] = []
-    /// Otwarty edytor planu: na ten czas synchronizacja czeka, żeby nic nie zmieniło planu pod palcem.
+    /// Otwarte szkice: po zmianach z konta albo z wczytanej kopii odświeżają się, jeśli nie mają niezapisanych zmian.
     @ObservationIgnored weak var planDraft: PlanDraft?
+    @ObservationIgnored weak var noteDraft: NoteDraft?
 
     private var rewards: [JSON] = []
     private var dirtyInFocus = false
@@ -141,7 +142,7 @@ final class AppModel {
         absorb(out)
         if method == "PUT", url == "/api/settings" { absorb(["summary": try await engine.request("GET", "/api/summary")]) }
         // „/x/check” i „/x/explain” tylko liczą, niczego nie zapisują
-        if method != "GET", !url.hasPrefix("/x/") || url == "/x/note-save" { changed() }
+        if method != "GET", !url.hasPrefix("/x/") || url.hasSuffix("-save") { changed() }
         return out
     }
 
@@ -180,13 +181,19 @@ final class AppModel {
     /// Synchronizacja wniosła zmiany z konta.
     private func remoteChanged() async {
         if let s = try? await engine.request("GET", "/api/summary") { absorb(["summary": s]) }
-        if let p = planDraft { await p.load() }
+        await refreshDrafts()
         refresh()
+    }
+
+    private func refreshDrafts() async {
+        await planDraft?.load()
+        await noteDraft?.refresh()
     }
 
     /// Po wczytaniu kopii albo wymazaniu danych: wszystko od nowa.
     func reloadAll() async {
         if let s = try? await engine.request("GET", "/api/summary") { absorb(["summary": s]) }
+        await refreshDrafts()
         revision += 1
     }
 
@@ -204,6 +211,8 @@ final class AppModel {
     var hapticsOn: Bool { settings.sounds.isNull || settings.sounds.isOn }
 
     /// Kopia całości na telefonie przed operacją, która zastępuje dane.
+    var savedCopies: [String] { store.savedCopies() }
+    func savedCopy(_ name: String) throws -> [Zip.Entry] { try store.savedCopy(name) }
     func safetyCopy() throws { try store.safetyCopy(AppClock.now.formatted(.iso8601.timeZone(separator: .omitted)).replacingOccurrences(of: ":", with: "")) }
 
     // MARK: nagrody — w trakcie nauki cisza, wszystko na ekranie końcowym

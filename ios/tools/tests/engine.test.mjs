@@ -170,4 +170,37 @@ test('sync: konto spoza listy, inne konto i plan usunięty na koncie', async () 
   await sync(b);
   assert.equal(JSON.parse(b.disk.files['plan.json']).stages[1].weeks.length, plan.stages[1].weeks.length, 'usunięty tydzień nie wraca');
   assert.equal((await b.raw('POST', '/x/sync', { uid: 'bob' })).data.code, 'other-account');
+  await b.put('/api/notes/file', { path: 'A.md', content: 'prywatne' });
+  await b.post('/x/sync', { uid: 'bob', full: true, takeover: true });
+  assert.equal(fs.note('bob', 'A.md'), null, 'notatka poprzedniego konta nie idzie na nowe');
+  assert.deepEqual(JSON.parse(b.disk.files['progress.json']).days_done, {});
+  assert.equal(b.disk.notes.size, 0);
+});
+
+test('notatnik lekcji: odpowiedź dopisana przez pytanie otwarte i zmiana z innego miejsca nie giną', async () => {
+  const e = await engine();
+  await e.post('/x/lesson-note-save', { day: 't0-d1', body: 'moje', base: '', path: null });
+  await e.put('/api/lesson-note/t0-d1', { body: 'moje\n\nODP', path: null });
+  const a = await e.post('/x/lesson-note-save', { day: 't0-d1', body: 'moje, dalej', base: 'moje', path: null });
+  assert.equal(a.body, 'moje, dalej\n\nODP');
+  assert.equal(a.copy, null);
+  await e.put('/api/lesson-note/t0-d1', { body: 'ktoś zmienił początek', path: null });
+  const b = await e.post('/x/lesson-note-save', { day: 't0-d1', body: 'moja wersja', base: a.body, path: null });
+  assert.match(b.copy, /konflikt/);
+  assert.ok((await e.get(`/api/notes/file?path=${encodeURIComponent(b.copy)}`)).content.includes('ktoś zmienił początek'));
+  assert.equal((await e.get('/api/lesson-note/t0-d1')).body.trim(), 'moja wersja');
+});
+
+test('edytor planu: stary szkic nakłada tylko swoje zmiany', async () => {
+  const e = await engine();
+  const base = (await e.get('/api/plan')).plan;
+  const other = structuredClone(base); other.stages[0].weeks[0].title = 'Zmiana z konta';
+  await e.put('/api/plan', { plan: other });
+  const mine = structuredClone(base); mine.stages[1].title = 'Moja zmiana';
+  const r = await e.post('/x/plan-save', { plan: mine, base });
+  const now = (await e.get('/api/plan')).plan;
+  assert.equal(now.stages[0].weeks[0].title, 'Zmiana z konta');
+  assert.equal(now.stages[1].title, 'Moja zmiana');
+  assert.deepEqual(r.plan, now);
+  assert.equal((await e.post('/x/plan-save', { plan: now, base: now })).plan, null);
 });
