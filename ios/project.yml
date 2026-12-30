@@ -11,6 +11,7 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_LANGUAGE: pl
+    CQ_GOOGLE_CLIENT_ID: "" # klient OAuth iOS z konsoli Firebase (nie jest tajny); można go też wpisać w Ustawieniach aplikacji
 packages:
   CQCore: { path: Core }
 targets:
@@ -32,6 +33,7 @@ targets:
         UILaunchScreen: { UIColorName: LaunchBackground }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
+        CQGoogleClientID: $(CQ_GOOGLE_CLIENT_ID)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.cyberquest.ios

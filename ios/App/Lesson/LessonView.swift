@@ -455,9 +455,9 @@ struct TimerStrip: View {
                     Text("\(Text(Words.clock(t.shown(AppClock.now))).font(.body.monospacedDigit().bold())) · \(t.label)").font(.footnote).lineLimit(1).foregroundStyle(t.running ? Theme.text : Theme.muted)
                 }
                 Spacer()
-                Button { Task { await model.togglePause() } } label: { Image(systemName: t.running ? "pause.fill" : "play.fill").frame(width: 44, height: 36).contentShape(.rect) }.accessibilityLabel(t.running ? "Pauza" : "Wznów")
-                if t.isSession, t.dayId == dayId { Button { Task { await model.nextStep() } } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 36).contentShape(.rect) }.accessibilityLabel("Odhacz krok i przejdź dalej") }
-                Button { Task { await model.stopTimer() } } label: { Image(systemName: "stop.fill").frame(width: 44, height: 36).contentShape(.rect) }.accessibilityLabel("Zatrzymaj timer")
+                Button { Task { await model.togglePause() } } label: { Image(systemName: t.running ? "pause.fill" : "play.fill").frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel(t.running ? "Pauza" : "Wznów")
+                if t.isSession, t.dayId == dayId { Button { Task { await model.nextStep() } } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel("Odhacz krok i przejdź dalej") }
+                Button { Task { await model.stopTimer() } } label: { Image(systemName: "stop.fill").frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel("Zatrzymaj timer")
             }
             .foregroundStyle(Theme.text)
         }

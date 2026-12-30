@@ -87,6 +87,60 @@ final class SmokeTests: XCTestCase {
         shot("09-rano")
     }
 
+    /// Link do lekcji z quizu wraca do tego samego pytania, a nie zaczyna od nowa.
+    func testFragmentLekcjiWracaDoQuizu() {
+        launch("quiz", seed: true)
+        app.tabBars.buttons["Kurs"].firstMatch.tap()
+        tap("consolidate-t0-d1")
+        tap("option-0")
+        XCTAssertTrue(app.buttons["next"].waitForExistence(timeout: 5))
+        tap("next")
+        let counter = app.staticTexts["counter"].firstMatch.label
+        tap("option-0")
+        let link = app.buttons["↩ Fragment lekcji"].firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        link.tap()
+        XCTAssertTrue(app.buttons["lesson-menu"].firstMatch.waitForExistence(timeout: 10))
+        tap("close")
+        XCTAssertTrue(app.buttons["next"].firstMatch.waitForExistence(timeout: 5), "odpowiedź ma zostać")
+        XCTAssertEqual(app.staticTexts["counter"].firstMatch.label, counter)
+    }
+
+    func testNotatkiKursUstawienia() {
+        launch("ekrany", seed: true)
+        app.tabBars.buttons["Notatki"].firstMatch.tap()
+        tap("new-note")
+        let title = app.textFields["note-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        title.typeText("Moja sciaga\n")
+        let editor = app.textViews["editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        editor.typeText("Port 22 to SSH #sieci")
+        tap("edit-note")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Port 22'")).firstMatch.waitForExistence(timeout: 5))
+        shot("10-notatka")
+
+        app.tabBars.buttons["Kurs"].firstMatch.tap()
+        tap("edit-plan")
+        XCTAssertTrue(app.staticTexts["Etap 0"].waitForExistence(timeout: 10))
+        shot("11-edytor-planu")
+
+        app.tabBars.buttons["Dziś"].firstMatch.tap()
+        tap("settings")
+        XCTAssertTrue(app.buttons["account"].waitForExistence(timeout: 5))
+        shot("12-ustawienia")
+        tap("account")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'tylko na tym telefonie'")).firstMatch.waitForExistence(timeout: 5))
+        shot("13-konto")
+        app.navigationBars.buttons.firstMatch.tap()
+        while !app.buttons["backup"].isHittable { app.swipeUp() }
+        tap("backup")
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 30), "arkusz udostępniania kopii")
+        shot("14-kopia")
+    }
+
     func testDostepnoscGlownychEkranow() throws {
         launch("dostepnosc", seed: true)
         for tab in ["Dziś", "Kurs", "Powtórki", "Notatki", "Postęp"] {

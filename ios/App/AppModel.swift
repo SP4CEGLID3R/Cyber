@@ -2,6 +2,7 @@ import CQCore
 import Foundation
 import Observation
 import SwiftUI
+import UIKit
 
 /// Zegar aplikacji. W wersji testowej (Debug) można ustawić godzinę zmienną CQ_NOW, żeby sprawdzić noc i ranek.
 nonisolated enum AppClock {
@@ -73,12 +74,20 @@ final class AppModel {
     /// Dzień, dla którego otworzyć dziennik po sesji z timerem.
     var journalFor: JournalTarget?
     private(set) var focus: [Focus] = []
+    /// Otwarty edytor planu: na ten czas synchronizacja czeka, żeby nic nie zmieniło planu pod palcem.
+    @ObservationIgnored weak var planDraft: PlanDraft?
 
     private var rewards: [JSON] = []
     private var dirtyInFocus = false
     private let engine: Engine
+    private let store: LocalStore
     private let resources: URL
     private var ticker: Task<Void, Never>?
+    private let net = CloudNet()
+    let cloud: Cloud
+    let reminders = Reminders()
+    private var starting = false
+    private var background = UIBackgroundTaskIdentifier.invalid
 
     init() {
         let env = ProcessInfo.processInfo.environment
@@ -92,19 +101,25 @@ final class AppModel {
             }
         }
         #endif
-        engine = Engine(store: LocalStore(root: root))
+        store = LocalStore(root: root)
+        engine = Engine(store: store)
+        cloud = Cloud(engine: engine, net: net)
         resources = Bundle.main.bundleURL.appending(path: "Generated", directoryHint: .isDirectory)
+        cloud.model = self
+        reminders.onTap = { [weak self] in self?.openTapped() }
     }
 
     func start() async {
-        guard phase != .ready else { return }
+        guard phase != .ready, !starting else { return }
+        starting = true
+        defer { starting = false }
         phase = .loading
         do {
             let folder = resources
             let res = try await Task.detached(priority: .userInitiated) { try Engine.Resources(folder: folder) }.value
             let notices = try await engine.start(resources: res, today: AppClock.day(), clockOffset: AppClock.offset,
-                                                 net: { _, _, _ in throw URLError(.notConnectedToInternet) },
-                                                 onEvent: { _, _ in })
+                                                 net: { [net] in try await net.database($0, $1, $2) },
+                                                 onEvent: { name, _ in if name == "changed" { Task { @MainActor [weak self] in await self?.remoteChanged() } } })
             meta = try await engine.request("GET", "/api/meta")
             absorb(["summary": try await engine.request("GET", "/api/summary")])
             #if DEBUG
@@ -112,6 +127,9 @@ final class AppModel {
             #endif
             phase = .ready
             if let n = notices.first { toast = Toast(text: n, isError: true) }
+            openTapped()
+            await cloud.start()
+            await planReminders()
         } catch { phase = .failed(error.localizedDescription) }
     }
 
@@ -153,12 +171,40 @@ final class AppModel {
     }
 
     private func changed() {
-        if focus.isEmpty { revision += 1 } else { dirtyInFocus = true }
+        refresh()
+        cloud.plan()
+    }
+
+    private func refresh() { if focus.isEmpty { revision += 1 } else { dirtyInFocus = true } }
+
+    /// Synchronizacja wniosła zmiany z konta.
+    private func remoteChanged() async {
+        if let s = try? await engine.request("GET", "/api/summary") { absorb(["summary": s]) }
+        if let p = planDraft { await p.load() }
+        refresh()
+    }
+
+    /// Po wczytaniu kopii albo wymazaniu danych: wszystko od nowa.
+    func reloadAll() async {
+        if let s = try? await engine.request("GET", "/api/summary") { absorb(["summary": s]) }
+        revision += 1
+    }
+
+    func eraseAndRestart() async {
+        closeAll()
+        for k in UserDefaults.standard.dictionaryRepresentation().keys where k.hasPrefix("journal-") { UserDefaults.standard.removeObject(forKey: k) }
+        do { try await engine.erase() } catch { fail(error) }
+        phase = .loading
+        await start()
+        revision += 1
     }
 
     var settings: JSON { summary.settings }
     var accent: Color { Theme.tone(summary.stage_color.str) }
     var hapticsOn: Bool { settings.sounds.isNull || settings.sounds.isOn }
+
+    /// Kopia całości na telefonie przed operacją, która zastępuje dane.
+    func safetyCopy() throws { try store.safetyCopy(AppClock.now.formatted(.iso8601.timeZone(separator: .omitted)).replacingOccurrences(of: ":", with: "")) }
 
     // MARK: nagrody — w trakcie nauki cisza, wszystko na ekranie końcowym
 
@@ -248,21 +294,67 @@ final class AppModel {
 
     // MARK: synchronizacja z kontem
 
-    func syncNow() async { revision += 1 }
+    func syncNow() async {
+        await cloud.sync(full: true)
+        revision += 1
+    }
 
     // MARK: powrót do aplikacji
 
     private var lastActive = AppClock.now
 
     func becameActive() async {
+        if case .failed = phase { await start(); return } // np. start przed pierwszym odblokowaniem telefonu
         guard phase == .ready else { return }
+        reminders.timerIsBack()
         await syncTimer()
+        cloud.becameActive()
         // telefon odłożony na noc: „Dziś” ma pokazać poranek, a nie wczorajszy wieczór
-        if AppClock.now.timeIntervalSince(lastActive) > 60, focus.isEmpty { revision += 1 }
+        if AppClock.now.timeIntervalSince(lastActive) > 60 { if focus.isEmpty { revision += 1 } else { dirtyInFocus = true } }
         lastActive = AppClock.now
+        await planReminders()
     }
 
-    func wentAway() { lastActive = AppClock.now }
+    func wentAway() {
+        lastActive = AppClock.now
+        guard phase == .ready else { return }
+        // system daje chwilę na dokończenie: wysłanie zmian i ułożenie powiadomień
+        endBackground()
+        background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endBackground() }
+        Task {
+            if settings.notifications.isOn { await reminders.timerWentAway(timer, now: AppClock.now) }
+            await planReminders()
+            if cloud.hasPlanned { await cloud.sync(full: false) }
+            endBackground()
+        }
+    }
+
+    private func endBackground() {
+        if background != .invalid { UIApplication.shared.endBackgroundTask(background) }
+        background = .invalid
+    }
+
+    // MARK: powiadomienia
+
+    func planReminders() async {
+        guard let s = try? await engine.request("GET", "/api/sleep") else { return }
+        await reminders.plan(sleep: s, eveningFrom: settings.evening_from.int)
+    }
+
+    private func openTapped() {
+        guard phase == .ready, let what = reminders.tapped else { return }
+        reminders.tapped = nil
+        let f: Focus = switch what {
+        case "evening": .evening
+        case "morning": .morning
+        default: .lesson(day: String(what.dropFirst("lesson:".count)))
+        }
+        if focus.last == f { return }
+        journalFor = nil
+        if case .lesson = f, focus.contains(where: { if case .lesson = $0 { true } else { false } }) { return }
+        closeAll()
+        open(f)
+    }
 
     // MARK: dane do testów interfejsu
 

@@ -22,6 +22,7 @@ struct RootView: View {
         .environment(\.accent, model.accent)
         .tint(model.accent)
         .preferredColorScheme(scheme)
+        .transaction { if model.settings.calm.isOn { $0.animation = nil } }
         .fullScreenCover(isPresented: Binding(get: { !model.focus.isEmpty }, set: { if !$0 { model.closeAll() } })) {
             FocusHost().environment(model).preferredColorScheme(model.focus.last == .evening ? .dark : scheme)
         }
@@ -80,25 +81,29 @@ struct FocusHost: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Theme.bg.ignoresSafeArea()
-            if let f = model.focus.last {
-                Group {
-                    switch f {
-                    case .lesson(let day, let step, let after): LessonView(dayId: day, step: step, after: after)
-                    case .reviews(let limit, let week): ReviewSession(mode: .reviews(limit: limit, week: week))
-                    case .warmup(let day, let step): ReviewSession(mode: .warmup(day: day, step: step))
-                    case .practice(let day, let week, let title): ReviewSession(mode: .practice(day: day, week: week, title: title))
-                    case .consolidate(let day): QuizSession(day: day, week: "")
-                    case .week(let id): QuizSession(day: "", week: id)
-                    case .evening: SleepSession(night: true)
-                    case .morning: SleepSession(night: false)
-                    }
-                }
-                .id(f)
+            // Sesja pod spodem zostaje w pamięci: „Fragment lekcji” z quizu wraca w to samo miejsce z wynikami.
+            ForEach(Array(model.focus.enumerated()), id: \.offset) { i, f in
+                let top = i == model.focus.count - 1
+                session(f).id(f)
+                    .opacity(top ? 1 : 0).allowsHitTesting(top).accessibilityHidden(!top)
             }
             ToastView().padding(.bottom, 110)
         }
         .environment(\.accent, model.accent)
         .tint(model.accent)
         .foregroundStyle(Theme.text)
+    }
+
+    @ViewBuilder private func session(_ f: Focus) -> some View {
+        switch f {
+        case .lesson(let day, let step, let after): LessonView(dayId: day, step: step, after: after)
+        case .reviews(let limit, let week): ReviewSession(mode: .reviews(limit: limit, week: week))
+        case .warmup(let day, let step): ReviewSession(mode: .warmup(day: day, step: step))
+        case .practice(let day, let week, let title): ReviewSession(mode: .practice(day: day, week: week, title: title))
+        case .consolidate(let day): QuizSession(day: day, week: "")
+        case .week(let id): QuizSession(day: "", week: id)
+        case .evening: SleepSession(night: true)
+        case .morning: SleepSession(night: false)
+        }
     }
 }

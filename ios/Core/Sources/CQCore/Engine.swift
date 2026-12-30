@@ -53,19 +53,27 @@ public final class Engine: @unchecked Sendable {
                     var snap = try self.store.load()
                     var notices = snap.notices
                     var err = try self.boot(resources, snap)
+                    if !err.isEmpty {
+                        // Błąd zapisu (np. pełny dysk) to nie wina danych. Tak samo błąd, który występuje też bez żadnych plików.
+                        try self.throwIfNotSaved()
+                        var empty = snap
+                        empty.files = [:]
+                        guard try self.boot(resources, empty, dry: true).isEmpty else { throw EngineError(status: 500, message: err) }
+                    }
                     var tries = 0
                     while !err.isEmpty, !snap.files.isEmpty, tries < 40 {
                         tries += 1
-                        // Pliki są poprawnym JSON-em, ale logika ich nie przyjmuje. Winny jest ten, bez którego silnik wstaje.
-                        let bad = try snap.files.keys.sorted().first { name in
-                            var without = snap
-                            without.files[name] = nil
-                            return try self.boot(resources, without, dry: true).isEmpty
+                        // Pliki są poprawnym JSON-em, ale logika ich nie przyjmuje. Winne są te, z którymi silnik nie wstaje.
+                        let bad = try snap.files.keys.sorted().filter { name in
+                            var only = snap
+                            only.files = snap.files.filter { $0.key == name }
+                            return try !self.boot(resources, only, dry: true).isEmpty
                         }
-                        for name in bad.map({ [$0] }) ?? Array(snap.files.keys) { try self.store.reject(name, content: snap.files[name]!) }
-                        notices.append("Dane (\(bad ?? "kilka plików")) były uszkodzone, więc wczytałem ostatnią dobrą kopię. Poprzednie pliki zostały zachowane.")
+                        for name in bad.isEmpty ? Array(snap.files.keys) : bad { try self.store.reject(name, content: snap.files[name]!) }
+                        notices.append("Dane (\(bad.isEmpty ? "kilka plików" : bad.joined(separator: ", "))) były uszkodzone, więc wczytałem ostatnią dobrą kopię. Poprzednie pliki zostały zachowane.")
                         snap = try self.store.load()
                         err = try self.boot(resources, snap)
+                        try self.throwIfNotSaved()
                     }
                     if !err.isEmpty { throw EngineError(status: 500, message: err) }
                     self.store.dailyBackup(today)
@@ -75,10 +83,14 @@ public final class Engine: @unchecked Sendable {
         }
     }
 
+    private var saveError: (any Error)?
+    private func throwIfNotSaved() throws { if let e = saveError { throw e } }
+
     private func boot(_ r: Resources, _ snap: LocalStore.Snapshot, dry: Bool = false) throws -> String {
         guard let ctx = JSContext() else { throw EngineError(status: 500, message: "Nie udało się uruchomić silnika") }
         self.ctx = ctx
         lastException = ""
+        saveError = nil
         ctx.exceptionHandler = { [weak self] _, e in self?.lastException = e?.toString() ?? "błąd" }
         install(ctx, dry: dry)
         if clockOffset != 0 { // tylko testy: przesunięty zegar
@@ -95,9 +107,9 @@ public final class Engine: @unchecked Sendable {
 
     /// `dry`: próba bez zapisu na dysk (szukanie uszkodzonego pliku).
     private func install(_ ctx: JSContext, dry: Bool) {
-        let persist: @convention(block) (String) -> String = { [store] ops in
+        let persist: @convention(block) (String) -> String = { [store, weak self] ops in
             if dry { return "" }
-            do { try store.apply(ops); return "" } catch { return error.localizedDescription }
+            do { try store.apply(ops); return "" } catch { self?.saveError = error; return error.localizedDescription }
         }
         let reply: @convention(block) (Int, Int, String) -> Void = { [weak self] id, status, text in
             guard let c = self?.pending.removeValue(forKey: id) else { return }
