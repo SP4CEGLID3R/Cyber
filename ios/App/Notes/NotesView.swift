@@ -115,7 +115,7 @@ private struct TagStrip: View {
             ScrollView(.horizontal) {
                 HStack {
                     ForEach(Array(t.tags.arr.prefix(40).enumerated()), id: \.offset) { _, x in
-                        Button("#\(x.tag.str)") { onTag(x.tag.str) }.font(.callout).padding(.horizontal, 12).frame(minHeight: 44).background(Theme.panel2, in: .capsule).buttonStyle(.plain)
+                        Button("#\(x.tag.str)") { onTag(x.tag.str) }.font(.callout).buttonStyle(.tag)
                     }
                 }
                 .padding(.horizontal, 4)
@@ -281,7 +281,8 @@ private struct NoteScreen: View {
                 let n = NoteFile(model: model, path: path)
                 await n.load()
                 note = n
-                editing = Markdown.split(n.text).body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                // nowa notatka ma tylko nagłówek z tytułem: od razu do pisania
+                editing = !Markdown.split(n.text).body.components(separatedBy: .newlines).contains { let l = $0.trimmingCharacters(in: .whitespaces); return !l.isEmpty && !l.hasPrefix("# ") }
             }
         }
         .task(id: model.revision) { await note?.load() }
@@ -308,7 +309,7 @@ private struct NoteScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 if !n.planDay.isEmpty { Button { model.open(.lesson(day: n.planDay)) } label: { Label { DayName(id: n.planDay) } icon: { Image(systemName: "link") }.font(.footnote).frame(minHeight: 44) } }
                 if !n.tags.isEmpty {
-                    ScrollView(.horizontal) { HStack { ForEach(n.tags, id: \.self) { t in Button("#\(t)") { tag(t) }.font(.footnote).padding(.horizontal, 10).frame(minHeight: 44) } } }.scrollIndicators(.hidden)
+                    ScrollView(.horizontal) { HStack { ForEach(n.tags, id: \.self) { t in Button("#\(t)") { tag(t) }.font(.footnote).buttonStyle(.tag) } } }.scrollIndicators(.hidden)
                 }
                 MarkdownView(text: n.text)
             }

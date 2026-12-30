@@ -10,7 +10,7 @@ struct ProgressScreen: View {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("Widok postępu", selection: $part) { ForEach(Part.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
-                    .pickerStyle(.segmented).padding(.horizontal, 16).padding(.vertical, 8)
+                    .pickerStyle(.segmented).controlSize(.large).padding(.horizontal, 16).padding(.vertical, 8)
                 switch part {
                 case .overview: Overview()
                 case .time: TimeEntries()

@@ -31,7 +31,7 @@ struct ReviewsView: View {
     }
 
     private var how: some View {
-        DisclosureGroup("Jak to działa") {
+        Fold("Jak to działa") {
             Bullets(items: [
                 "Po odsłonięciu odpowiedzi oceniasz, jak dobrze pamiętałeś. Przy każdym przycisku widać, kiedy pytanie wróci.",
                 "Termin liczy algorytm FSRS: pytanie wraca mniej więcej wtedy, gdy szansa, że je pamiętasz, spada do 90%.",
@@ -88,7 +88,7 @@ private struct SleepCard: View {
                     ForEach(17..<24, id: \.self) { Text("\($0):00").tag($0) }
                 }
                 .frame(minHeight: 44)
-                DisclosureGroup("Dlaczego tak") { why }.tint(Theme.muted)
+                Fold("Dlaczego tak") { why }.tint(Theme.muted)
             }
         }
     }

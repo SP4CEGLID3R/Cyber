@@ -177,7 +177,7 @@ struct LessonView: View {
             if s.ii.int == 0, !st.link.str.isEmpty, !s["text"].str.contains(st.link.str) { ExternalLink(title: st.link.str.replacingOccurrences(of: "https://", with: ""), url: st.link.str) }
             if !s.cmd.isNull { CommandBox(box: s.cmd) }
             if s.last.isOn { HintPanel(stepId: st.id.str, levels: st.hints.arr) }
-            if s.last.isOn, st.done.isOn { Button("Cofnij odhaczenie kroku") { Task { _ = await setStep(st, false) } }.font(.callout).foregroundStyle(Theme.muted).frame(minHeight: 44) }
+            if s.last.isOn, st.done.isOn { Button("Cofnij odhaczenie kroku") { Task { _ = await setStep(st, false) } }.font(.callout).tint(Theme.muted).buttonStyle(.text) }
         }
     }
 
@@ -230,7 +230,7 @@ struct LessonView: View {
         if !goals.isEmpty { Bullets(items: goals).foregroundStyle(Theme.muted) }
         ForEach(Array(steps.enumerated()), id: \.offset) { i, st in stepCard(i, st) }
         if allDone { endView } else if !data.lesson.remember.arr.isEmpty {
-            DisclosureGroup("Zapamiętaj") { Bullets(items: data.lesson.remember.strings).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8) }.tint(Theme.muted)
+            Fold("Zapamiętaj") { Bullets(items: data.lesson.remember.strings).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8) }.tint(Theme.muted)
         }
     }
 
@@ -299,7 +299,7 @@ struct LessonView: View {
         if !allDone {
             Text("Nieodhaczone kroki: \(left.count). Odhacz je, kiedy je zrobisz.").foregroundStyle(Theme.muted)
             ForEach(Array(left.enumerated()), id: \.offset) { _, st in
-                Button(st["text"].str) { if let k = segs.firstIndex(where: { steps[$0.si.int].id == st.id && $0.last.isOn }) { go(k + 1) } }.frame(minHeight: 44)
+                Button(st["text"].str) { if let k = segs.firstIndex(where: { steps[$0.si.int].id == st.id && $0.last.isOn }) { go(k + 1) } }.buttonStyle(.text)
             }
         }
         if allDone, let rewards { RewardsBox(rewards: rewards, label: "w tej lekcji") }
@@ -343,7 +343,7 @@ private struct LessonStart: View {
         let goals = l.goals.arr.isEmpty ? [l.goal.str].filter { !$0.isEmpty } : l.goals.strings
         if !goals.isEmpty { SectionTitle("Po tej lekcji będziesz umieć"); Bullets(items: goals) }
         if !l.concepts.arr.isEmpty {
-            DisclosureGroup("Kluczowe pojęcia (\(l.concepts.arr.count))") {
+            Fold("Kluczowe pojęcia (\(l.concepts.arr.count))") {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(l.concepts.strings.enumerated()), id: \.offset) { _, c in
                         let (t, d) = Words.concept(c)

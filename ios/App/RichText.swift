@@ -114,7 +114,7 @@ struct CommandBox: View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(box.cmds.arr.enumerated()), id: \.offset) { _, c in CodeBox(text: c["text"].str, copy: c.copy.str) }
             if !box.rows.arr.isEmpty {
-                DisclosureGroup("Co znaczą części komendy", isExpanded: $open) {
+                Fold("Co znaczą części komendy", isExpanded: $open) {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(box.rows.arr.enumerated()), id: \.offset) { _, r in
                             VStack(alignment: .leading, spacing: 2) {

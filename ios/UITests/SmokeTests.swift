@@ -57,7 +57,7 @@ final class SmokeTests: XCTestCase {
         tap("lesson-menu")
         app.buttons["Pokaż punkt po punkcie"].tap()
         tap("next")
-        XCTAssertTrue(app.staticTexts["segment"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["segment"].firstMatch.waitForExistence(timeout: 5), "brak elementu. \(state())")
         shot("03-punkt")
         tap("note")
         let editor = app.textViews["editor"]
@@ -73,10 +73,10 @@ final class SmokeTests: XCTestCase {
 
         launch("lekcja", reset: false)
         tap("main-action")
-        XCTAssertTrue(app.staticTexts["counter"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["counter"].waitForExistence(timeout: 10), "brak elementu. \(state())")
         XCTAssertEqual(app.staticTexts["counter"].label, place, "lekcja wraca w to samo miejsce")
         tap("note")
-        XCTAssertTrue(app.textViews["editor"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textViews["editor"].waitForExistence(timeout: 5), "brak elementu. \(state())")
         XCTAssertTrue((app.textViews["editor"].value as? String ?? "").contains("Kopia 3-2-1"))
     }
 
@@ -102,7 +102,7 @@ final class SmokeTests: XCTestCase {
         launch("sen", now: "2026-12-16T06:00:00Z", reset: false)
         shot("08-dzis-rano")
         tap("main-action")
-        XCTAssertTrue(app.staticTexts["question"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["question"].firstMatch.waitForExistence(timeout: 10), "brak elementu. \(state())")
         shot("09-rano")
     }
 
@@ -111,15 +111,23 @@ final class SmokeTests: XCTestCase {
         launch("quiz", seed: true)
         openTab("Kurs")
         tap("consolidate-t0-d1")
-        tap("option-0")
-        XCTAssertTrue(app.buttons["next"].waitForExistence(timeout: 5))
-        tap("next")
-        let counter = app.staticTexts["counter"].firstMatch.label
-        tap("option-0")
+        // Link ma tylko pytanie przypisane do kroku; bierzemy dopiero drugie lub dalsze, żeby było widać powrót w to samo miejsce.
         let link = app.buttons["↩ Fragment lekcji"].firstMatch
-        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        for i in 0..<6 {
+            if app.buttons["option-0"].firstMatch.waitForExistence(timeout: 3) { tap("option-0") } else {
+                let field = app.textFields["answer"].firstMatch
+                XCTAssertTrue(field.waitForExistence(timeout: 5), "brak pola odpowiedzi. \(state())")
+                field.tap()
+                field.typeText("x\n")
+            }
+            XCTAssertTrue(app.buttons["next"].firstMatch.waitForExistence(timeout: 10), "brak „Dalej” po odpowiedzi. \(state())")
+            if i > 0, link.exists { break }
+            tap("next")
+        }
+        XCTAssertTrue(link.exists, "brak linku do fragmentu lekcji. \(state())")
+        let counter = app.staticTexts["counter"].firstMatch.label
         link.tap()
-        XCTAssertTrue(app.buttons["lesson-menu"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["lesson-menu"].firstMatch.waitForExistence(timeout: 10), "brak elementu. \(state())")
         tap("close")
         XCTAssertTrue(app.buttons["next"].firstMatch.waitForExistence(timeout: 5), "odpowiedź ma zostać")
         XCTAssertEqual(app.staticTexts["counter"].firstMatch.label, counter)
@@ -130,28 +138,28 @@ final class SmokeTests: XCTestCase {
         openTab("Notatki")
         tap("new-note")
         let title = app.textFields["note-title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "brak pola tytułu. \(state())")
         title.tap()
         title.typeText("Moja sciaga\n")
         let editor = app.textViews["editor"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertTrue(editor.waitForExistence(timeout: 10), "nowa notatka nie otworzyła się do pisania. \(state())")
         editor.tap()
         editor.typeText("Port 22 to SSH #sieci")
         tap("edit-note")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Port 22'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Port 22'")).firstMatch.waitForExistence(timeout: 5), "brak elementu. \(state())")
         shot("10-notatka")
 
         openTab("Kurs")
         tap("edit-plan")
-        XCTAssertTrue(app.staticTexts["Etap 0"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Etap 0"].waitForExistence(timeout: 10), "brak elementu. \(state())")
         shot("11-edytor-planu")
 
         openTab("Dziś")
         tap("settings")
-        XCTAssertTrue(app.buttons["account"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["account"].waitForExistence(timeout: 5), "brak elementu. \(state())")
         shot("12-ustawienia")
         tap("account")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'tylko na tym telefonie'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'tylko na tym telefonie'")).firstMatch.waitForExistence(timeout: 5), "brak elementu. \(state())")
         shot("13-konto")
         app.navigationBars.buttons.firstMatch.tap()
         while !app.buttons["backup"].isHittable { app.swipeUp() }
@@ -162,11 +170,18 @@ final class SmokeTests: XCTestCase {
 
     func testDostepnoscGlownychEkranow() throws {
         launch("dostepnosc", seed: true)
+        var found: [String] = []
         for tab in ["Dziś", "Kurs", "Powtórki", "Notatki", "Postęp"] {
             openTab(tab)
             sleep(2)
             shot("tab-\(tab)")
-            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .elementDetection])
+            // Zbieramy wszystkie znaleziska ze wszystkich ekranów, a test i tak nie przechodzi, jeśli jest choć jedno.
+            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .elementDetection]) { issue in
+                let e = issue.element
+                found.append("\(tab): \(issue.compactDescription) — \(e.map { "typ \($0.elementType.rawValue) „\($0.label.prefix(50))” \($0.identifier) \(Int($0.frame.width))×\(Int($0.frame.height))" } ?? "?")")
+                return true
+            }
         }
+        XCTAssertTrue(found.isEmpty, found.joined(separator: " | "))
     }
 }

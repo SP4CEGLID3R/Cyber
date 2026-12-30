@@ -476,7 +476,7 @@ private struct PlanImport: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Format", selection: $json) { Text("Markdown").tag(false); Text("JSON").tag(true) }.pickerStyle(.segmented)
+                    Picker("Format", selection: $json) { Text("Markdown").tag(false); Text("JSON").tag(true) }.pickerStyle(.segmented).controlSize(.large)
                     Button("Wybierz plik", systemImage: "folder") { file = true }
                 } footer: { Text(json ? "Cały plan albo wybrane tygodnie w formacie eksportu." : "Nagłówek „## Tydzień N”, pod nim „### Pon”, „### Wt”…, kroki „- [ ] tekst (25 min) [link]”.") }
                 Section("Treść") { TextField("Wklej plan", text: $text, axis: .vertical).lineLimit(6...16).font(.callout.monospaced()).autocorrectionDisabled().textInputAutocapitalization(.never) }

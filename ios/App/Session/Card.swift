@@ -164,7 +164,7 @@ struct LessonLink: View {
     var body: some View {
         if !q.step_id.str.isEmpty {
             Button("↩ Fragment lekcji") { model.open(.lesson(day: q.day_id.str, step: q.step_id.str)) }
-                .font(.callout).frame(minHeight: 44)
+                .font(.callout).buttonStyle(.text)
         }
     }
 }

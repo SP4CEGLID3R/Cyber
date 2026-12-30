@@ -82,7 +82,7 @@ struct QuizSession: View {
         }
         if !notes.isEmpty {
             Text("\(notes.count) \(Words.plural(notes.count, "odpowiedź zapisana", "odpowiedzi zapisane", "odpowiedzi zapisanych")) w notatce")
-            if let p = notes.map(\.note).first(where: { !$0.isEmpty }) { Button("Otwórz notatkę") { model.showNote(p) }.frame(minHeight: 44) }
+            if let p = notes.map(\.note).first(where: { !$0.isEmpty }) { Button("Otwórz notatkę") { model.showNote(p) }.buttonStyle(.text) }
         }
         if !missed.isEmpty {
             SectionTitle("Do poprawy (\(missed.count))")
@@ -94,7 +94,7 @@ struct QuizSession: View {
                 }
             }
         }
-        if isWeek { Button("Kopiuj prompt do AI z notatkami tygodnia") { prompt = true }.font(.callout).frame(minHeight: 44) }
+        if isWeek { Button("Kopiuj prompt do AI z notatkami tygodnia") { prompt = true }.font(.callout).buttonStyle(.text) }
     }
 
     @ViewBuilder private var empty: some View {
@@ -165,7 +165,7 @@ struct QuestionBody: View {
                     if !state.q.accept.arr.isEmpty { Text("Też dobre: \(state.q.accept.strings.joined(separator: " · "))").font(.callout.monospaced()).foregroundStyle(Theme.muted) }
                     Button("Moja też jest poprawna") {
                         Task { if let r = await send(state, model, ctx: ctx, grade: "ok") { state.ok = true; onDone(state.q, "ok", r) } }
-                    }.font(.callout).frame(minHeight: 44)
+                    }.font(.callout).buttonStyle(.text)
                 }
             } else if state.tries > 0 {
                 Verdict(ok: false, text: "✗ Nie zgadza się\(state.tries > 1 ? " (próba \(state.tries))" : "").")

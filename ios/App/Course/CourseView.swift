@@ -10,7 +10,7 @@ struct CourseView: View {
             Load(url: "/api/course") { c in
                 Page(title: "Kurs") {
                     CourseSummary(course: c)
-                    Picker("Widok kursu", selection: $part) { ForEach(Part.allCases, id: \.self) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented)
+                    Picker("Widok kursu", selection: $part) { ForEach(Part.allCases, id: \.self) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented).controlSize(.large)
                     switch part {
                     case .lessons: CourseStages(course: c)
                     case .map: SkillMap(course: c)
@@ -240,7 +240,7 @@ private struct MarketView: View {
             ForEach(Array(m.plan.strings.enumerated()), id: \.offset) { i, t in
                 HStack(alignment: .firstTextBaseline) { Text("\(i + 1).").foregroundStyle(Theme.muted); RichText(t) }
             }
-            DisclosureGroup("Dlaczego dwa kierunki naraz?") { RichText(m.why_two.str, font: .callout).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8) }.tint(Theme.muted)
+            Fold("Dlaczego dwa kierunki naraz?") { RichText(m.why_two.str, font: .callout).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8) }.tint(Theme.muted)
         }
         ForEach(Array(m.tiers.arr.enumerated()), id: \.offset) { _, t in
             Card {
@@ -256,7 +256,7 @@ private struct MarketView: View {
             }
         }
         Card {
-            DisclosureGroup("Źródła") {
+            Fold("Źródła") {
                 VStack(alignment: .leading) { ForEach(Array(m.sources.arr.enumerated()), id: \.offset) { _, s in ExternalLink(title: s.title.str, url: s.url.str) } }.frame(maxWidth: .infinity, alignment: .leading)
             }
             .tint(Theme.muted)

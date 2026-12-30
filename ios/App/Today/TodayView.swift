@@ -280,7 +280,7 @@ private struct TodayContent: View {
     }
 
     private var moreFold: some View {
-        DisclosureGroup("Tydzień, materiały, notatki", isExpanded: $more) {
+        Fold("Tydzień, materiały, notatki", isExpanded: $more) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Tydzień \(t.week.num.int): \(t.week.title.str)").font(.headline)
                 if !t.week.can_do.str.isEmpty { Text("Po tygodniu umiesz: \(t.week.can_do.str)").font(.callout).foregroundStyle(Theme.muted) }
@@ -298,7 +298,7 @@ private struct TodayContent: View {
                 Text("Notatki tego dnia").font(.headline)
                 Load(url: "/api/notes/for-day/\(Words.enc(t.day.id.str))") { r in
                     if r.notes.arr.isEmpty { Text("Brak. Notatki piszesz w lekcji.").font(.callout).foregroundStyle(Theme.muted) }
-                    ForEach(Array(r.notes.arr.enumerated()), id: \.offset) { _, n in Button(n.name.str) { model.showNote(n.path.str) }.frame(minHeight: 44) }
+                    ForEach(Array(r.notes.arr.enumerated()), id: \.offset) { _, n in Button(n.name.str) { model.showNote(n.path.str) }.buttonStyle(.text) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -34,6 +34,53 @@ struct SecondaryButton: ButtonStyle {
     }
 }
 
+/// Zwykły przycisk z tekstem, ale z polem dotyku co najmniej 44×44 (ramka wokół samego Button go nie powiększa).
+struct TextButton: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.tint)
+            .multilineTextAlignment(.leading)
+            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+            .opacity(enabled ? (configuration.isPressed ? 0.6 : 1) : 0.5)
+    }
+}
+
+/// Etykieta z „#”: mała na oko, duża pod palcem.
+struct TagButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 12).frame(minWidth: 44, minHeight: 44)
+            .background(Theme.panel2, in: .capsule)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(.capsule)
+    }
+}
+
+/// Rozwijana sekcja: cały wiersz tytułu da się dotknąć.
+struct Fold<Content: View>: View {
+    let title: String
+    var isOn: Binding<Bool>?
+    @ViewBuilder var content: () -> Content
+    @State private var open = false
+
+    init(_ title: String, isExpanded: Binding<Bool>? = nil, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        isOn = isExpanded
+        self.content = content
+    }
+
+    var body: some View {
+        DisclosureGroup(isExpanded: isOn ?? $open, content: content) {
+            Text(title).multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+        }
+    }
+}
+
+extension ButtonStyle where Self == TextButton { static var text: TextButton { TextButton() } }
+extension ButtonStyle where Self == TagButton { static var tag: TagButton { TagButton() } }
 extension ButtonStyle where Self == PrimaryButton { static var primary: PrimaryButton { PrimaryButton() } }
 extension ButtonStyle where Self == SecondaryButton { static var secondary: SecondaryButton { SecondaryButton() } }
 
